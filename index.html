@@ -112,7 +112,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; TTL to RS485 (42.8 × 15.2 mm) • Tampak Atas &amp; Bawah</p>
+                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; TTL to RS485 (42.8 × 15.2 mm) • Pin Sesuai Foto</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -151,14 +151,14 @@
                 </div>
             </div>
 
-            <!-- Status DRC & Ringkasan Skema -->
+            <!-- Status DRC & Ringkasan Pin -->
             <div id="drc-box" class="rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1">
                 <div class="flex items-center justify-between font-semibold">
-                    <span id="drc-title" class="text-emerald-300">Skema &amp; Jarak Aman (DRC)</span>
-                    <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • Rapi</span>
+                    <span id="drc-title" class="text-emerald-300">Peta Pin ESP32-32UE (USB di Atas)</span>
+                    <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    5V → ESP32 5V • 0V → GND bersama • 3V3 → RS485 V • TX2 (17) → T • RX2 (16) → R • PE terpisah.
+                    Kanan: 5V (pin 1) &amp; 3V3 (pin 19) • Kiri: 16, 17, GND • Gunakan menu Jalur Tembaga untuk menggeser atau membelokkan jalur kapan saja.
                 </p>
             </div>
 
@@ -196,15 +196,14 @@
                             <option value="n5v">5V (Terminal 5V → ESP32 5V)</option>
                             <option value="ngnd">0V / GND (Terminal 0V → ESP32 GND &amp; RS485 G)</option>
                             <option value="n3v3">3V3 (ESP32 3V3 → RS485 V)</option>
-                            <option value="ntx">TX2 / GPIO17 (ESP32 → RS485 T)</option>
-                            <option value="nrx">RX2 / GPIO16 (ESP32 → RS485 R)</option>
+                            <option value="ntx">TX2 / GPIO17 (ESP32 17 → RS485 T)</option>
+                            <option value="nrx">RX2 / GPIO16 (ESP32 16 → RS485 R)</option>
                             <option value="nap">RS485 A+ (Modul A+ → Terminal D+)</option>
                             <option value="nbm">RS485 B- (Modul B- → Terminal D-)</option>
                             <option value="npe">RS485 PE (Modul PE → Terminal GND)</option>
                         </select>
                     </div>
 
-                    <!-- Geser Jalur X/Y -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-semibold text-white">Geser Jalur (Kiri/Kanan/Atas/Bawah)</span>
@@ -234,7 +233,6 @@
                         </div>
                     </div>
 
-                    <!-- Belokan Jalur X/Y -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-semibold text-white">Belokan Jalur (Kiri/Kanan/Atas/Bawah)</span>
@@ -382,7 +380,7 @@
 
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <button id="btn-usb-bottom" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-sky-500/20 border border-sky-400 text-sky-200 transition">
-                            USB Bawah (Aman)
+                            USB Bawah
                         </button>
                         <button id="btn-usb-top" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition">
                             USB Atas
@@ -390,7 +388,6 @@
                     </div>
                 </div>
 
-                <!-- Geser Modul Utama -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Geser Modul Utama</h2>
 
@@ -434,7 +431,6 @@
                     </div>
                 </div>
 
-                <!-- Geser Masing-Masing Terminal -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Geser Tiap Terminal (X &amp; Y)</h2>
@@ -549,6 +545,10 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
 
+            // Urutan pin persis sesuai foto 1001711727_3.jpg (USB di atas, 19 pin tiap sisi, pitch 2.54 mm)
+            const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
+            const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
+
             const TERMINAL_DEFS = [
                 { key: "t5v", label: "5V", group: "PWR", color: "#38bdf8" },
                 { key: "t0v", label: "0V", group: "PWR", color: "#38bdf8" },
@@ -592,7 +592,7 @@
                 modGap: 15.0,
                 termVGap: 20.0,
                 termHGap: 14.0,
-                usbDir: "bottom",
+                usbDir: "top",
                 espDx: 0.0,
                 espDy: 0.0,
                 rsDx: 0.0,
@@ -631,7 +631,7 @@
 
             let state = cloneState(DEFAULTS);
             let activeTraceKey = "n5v";
-            let pcbSideView = "top"; // "top" | "bottom"
+            let pcbSideView = "top";
             let isBWMode = false;
             let scale = 1.0, panX = 0, panY = 0;
             let isDragging = false, dragStartX = 0, dragStartY = 0;
@@ -813,10 +813,9 @@
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
 
-                // Dimensi fisik akurat pasaran
-                const espW = 28.4;   // ESP32-32UE (38-Pin DevKit)
+                const espW = 28.4;
                 const espH = 55.0;
-                const rsW = 15.2;    // Waveshare TTL to RS485 (C): 42.8 x 15.2 mm
+                const rsW = 15.2;
                 const rsH = 42.8;
 
                 const singleTermW = 5.08;
@@ -845,16 +844,25 @@
                     tgnd: { x: rsTermStartX + singleTermW * 2.5 + state.termOffsets.tgnd.dx, y: baseTermPinY + state.termOffsets.tgnd.dy }
                 };
 
-                // Koordinat pin ESP32-32UE (baris kiri & kanan berjarak 25.4 mm, pitch 2.54 mm)
+                // Koordinat 19 pin kiri & kanan ESP32-32UE (pitch 2.54 mm, jarak baris 25.4 mm)
                 const espLeftPinX = +(espX + 1.5).toFixed(2);
                 const espRightPinX = +(espLeftPinX + 25.4).toFixed(2);
                 const espPinStartY = +(espY + 4.6).toFixed(2);
 
-                const pin5vY = espPinStartY;
-                const pinGndLeftY = +(espPinStartY + 11 * 2.54).toFixed(2);
-                const pinRx16Y = +(espPinStartY + 8 * 2.54).toFixed(2);
-                const pinTx17Y = +(espPinStartY + 9 * 2.54).toFixed(2);
-                const pin3v3Y = +(espPinStartY + 16 * 2.54).toFixed(2);
+                function leftPinY(name) {
+                    const idx = ESP_LEFT_PINS.indexOf(name);
+                    return +(espPinStartY + (idx >= 0 ? idx : 0) * 2.54).toFixed(2);
+                }
+                function rightPinY(name) {
+                    const idx = ESP_RIGHT_PINS.indexOf(name);
+                    return +(espPinStartY + (idx >= 0 ? idx : 0) * 2.54).toFixed(2);
+                }
+
+                const pin5vY = rightPinY("5V");     // indeks 0 (kanan atas saat USB di atas)
+                const pin3v3Y = rightPinY("3V3");   // indeks 18 (kanan bawah saat USB di atas)
+                const pinRx16Y = leftPinY("16");    // indeks 7 (kiri)
+                const pinTx17Y = leftPinY("17");    // indeks 8 (kiri)
+                const pinGndLeftY = leftPinY("GND"); // indeks 12 (kiri)
 
                 // Koordinat pin Waveshare TTL to RS485 (C)
                 const rsTopPinY = +(rsY + 2.4).toFixed(2);
@@ -881,7 +889,6 @@
                 document.documentElement.style.setProperty("--print-w", `${w}mm`);
                 document.documentElement.style.setProperty("--print-h", `${h}mm`);
 
-                // Mirror horizontal saat Tampak Bagian Bawah PCB (sesuai orientasi cetak sisi bawah)
                 if (pcbSideView === "bottom") {
                     mirroredGroup.setAttribute("transform", `translate(${w}, 0) scale(-1, 1)`);
                     boardBg.setAttribute("fill", "#042f2e");
@@ -896,7 +903,6 @@
                 gridLayer.setAttribute("width", String(w));
                 gridLayer.setAttribute("height", String(h));
 
-                // 4 Lubang Mounting M3
                 const pScale = state.padScale;
                 const mPad = 4.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
@@ -904,20 +910,18 @@
                     el("circle", { cx: mx, cy: my, r: +(1.6 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                // --- JALUR TEMBAGA 1-LAYER (TANPA MEMOTONG TENGAH ESP32) ---
                 const rad = state.bendRadius;
                 const leftBusX = Math.max(2.6, espLeftPinX - 4.8);
                 const bottomBusY = Math.min(h - 3.2, Math.max(espY + espH + 3.2, rsBotPinY + 6.2));
                 const termRefBotY = Math.max(termPos.t5v.y, termPos.t0v.y, termPos.tdp.y, termPos.tdm.y, termPos.tgnd.y) + 5.0;
 
-                // Jalur 0V / GND menyusuri sisi kiri-bawah tanpa memotong badan ESP32
                 const tracePaths = {
                     n5v: applyTraceOffsets([
                         [termPos.t5v.x, termPos.t5v.y],
                         [termPos.t5v.x, termRefBotY + 2.8],
                         [leftBusX, termRefBotY + 2.8],
                         [leftBusX, pin5vY],
-                        [espLeftPinX, pin5vY]
+                        [espRightPinX, pin5vY]
                     ], state.traces.n5v),
                     ngnd: applyTraceOffsets([
                         [termPos.t0v.x, termPos.t0v.y],
@@ -935,16 +939,16 @@
                         [ttlVX, rsBotPinY]
                     ], state.traces.n3v3),
                     ntx: applyTraceOffsets([
-                        [espRightPinX, pinTx17Y],
-                        [espRightPinX + 6.0, pinTx17Y],
-                        [espRightPinX + 6.0, rsBotPinY - 3.8],
+                        [espLeftPinX, pinTx17Y],
+                        [espLeftPinX + 3.2, pinTx17Y],
+                        [espLeftPinX + 3.2, rsBotPinY - 3.8],
                         [ttlTX, rsBotPinY - 3.8],
                         [ttlTX, rsBotPinY]
                     ], state.traces.ntx),
                     nrx: applyTraceOffsets([
-                        [espRightPinX, pinRx16Y],
-                        [espRightPinX + 8.5, pinRx16Y],
-                        [espRightPinX + 8.5, rsBotPinY - 6.6],
+                        [espLeftPinX, pinRx16Y],
+                        [espLeftPinX + 5.6, pinRx16Y],
+                        [espLeftPinX + 5.6, rsBotPinY - 6.6],
                         [ttlRX, rsBotPinY - 6.6],
                         [ttlRX, rsBotPinY]
                     ], state.traces.nrx),
@@ -982,7 +986,6 @@
                     }, copperLayer);
                 });
 
-                // Cabang GND ESP32 ke bus bawah (menyusuri sisi kiri, bukan memotong tengah modul)
                 el("path", {
                     class: "copper-trace is-power",
                     d: buildPath([
@@ -994,7 +997,6 @@
                     "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.7)
                 }, copperLayer);
 
-                // --- OUTLINE & SILKSCREEN ---
                 TERMINAL_DEFS.forEach(def => {
                     const tp = termPos[def.key];
                     const bx = tp.x - singleTermW * 0.5;
@@ -1007,14 +1009,32 @@
                     el("text", { x: tp.x, y: by - 1.1, "font-size": 1.9, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
                 });
 
-                // Outline ESP32-32UE
                 el("rect", { x: espX, y: espY, width: espW, height: espH, rx: 1, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
-                const usbY = state.usbDir === "bottom" ? espY + espH - 0.8 : espY - 2.4;
+                const usbY = state.usbDir === "top" ? espY - 2.4 : espY + espH - 0.8;
                 el("rect", { x: espX + espW * 0.5 - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
                 el("text", { x: espX + espW * 0.5, y: espY + 24, "font-size": 2.2, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "ESP32-32UE";
                 el("text", { x: espX + espW * 0.5, y: espY + 26.8, "font-size": 1.45, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "28.4 × 55.0 mm";
 
-                // Outline Waveshare TTL to RS485 (C)
+                // Tampilkan nama semua pin kiri & kanan sesuai foto 1001711727_3.jpg
+                ESP_LEFT_PINS.forEach((pName, idx) => {
+                    const py = +(espPinStartY + idx * 2.54).toFixed(2);
+                    const isHi = ["16", "17", "GND"].includes(pName);
+                    el("text", {
+                        x: espLeftPinX + 1.3, y: py + 0.4,
+                        "font-size": 1.15, "font-weight": isHi ? 700 : 400,
+                        "text-anchor": "start", fill: isHi ? "#34d399" : "#94a3b8"
+                    }, silkLayer).textContent = pName;
+                });
+                ESP_RIGHT_PINS.forEach((pName, idx) => {
+                    const py = +(espPinStartY + idx * 2.54).toFixed(2);
+                    const isHi = ["5V", "3V3", "GND"].includes(pName);
+                    el("text", {
+                        x: espRightPinX - 1.3, y: py + 0.4,
+                        "font-size": 1.15, "font-weight": isHi ? 700 : 400,
+                        "text-anchor": "end", fill: pName === "5V" ? "#fbbf24" : (pName === "3V3" ? "#38bdf8" : (isHi ? "#e2e8f0" : "#94a3b8"))
+                    }, silkLayer).textContent = pName;
+                });
+
                 el("rect", { x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
                 const rsCX = rsX + rsW * 0.5;
                 el("text", { x: rsCX, y: rsY + 19.5, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "WAVESHARE";
@@ -1030,7 +1050,6 @@
                 el("text", { x: ttlRX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
                 el("text", { x: ttlGX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
 
-                // --- PADS THROUGH-HOLE ---
                 function addPad(px, py, rOut, rIn, color) {
                     const g = el("g", {}, padsLayer);
                     el("circle", { cx: px, cy: py, r: +(rOut * pScale).toFixed(2), fill: color, class: "pad-ring" }, g);
@@ -1046,7 +1065,6 @@
                 [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
                 [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
 
-                // --- GARIS DIMENSI ---
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
                 drawDimH(espX, espX + espW, espY - 2.2, `28.4 mm`);
@@ -1072,7 +1090,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "5V → ESP32 5V • 0V → GND bersama • 3V3 → RS485 V • TX2 (17) → T • RX2 (16) → R • PE terpisah.";
+                    drcDesc.textContent = "Kanan: 5V (pin 1) & 3V3 (pin 19) • Kiri: 16, 17, GND • Gunakan menu Jalur Tembaga untuk menggeser atau membelokkan jalur.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
