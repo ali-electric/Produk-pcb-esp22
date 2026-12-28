@@ -1,534 +1,764 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PCB 1-Layer Editor: ESP32 38-Pin + Waveshare RS485 (C)</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1f2937;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #10b981;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    header h1 { margin: 0; font-size: 16px; }
-    header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
-    button, select, input[type="number"] {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    button.primary { background: var(--accent); color: #052e16; border-color: #34d399; font-weight: 700; }
-    button.active { outline: 2px solid #34d399; }
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 12px;
-      padding: 12px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-    .stage {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      overflow: auto;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 460px;
-    }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .panel h2 { margin: 0 0 4px; font-size: 13px; color: #6ee7b7; }
-    .row { display: grid; grid-template-columns: 1fr 84px; gap: 8px; align-items: center; font-size: 12px; }
-    .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
-    #errBox {
-      display: none;
-      background: #450a0a;
-      border: 1px solid #f87171;
-      color: #fecaca;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      margin: 12px;
-      white-space: pre-wrap;
-    }
-    @media print {
-      header, .panel, #errBox, .no-print { display: none !important; }
-      body, .stage { background: #fff !important; border: none !important; padding: 0 !important; }
-      svg#pcbSvg { width: 72mm !important; height: 76mm !important; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div>
-      <h1>PCB 1-Layer Editor: ESP32 38-Pin + Waveshare TTL-RS485 (C)</h1>
-      <p>3.3V Logic Safe • Isolasi RS485 (PM Schneider) • Edit ukuran, jarak, komponen & jalur</p>
-    </div>
-    <div class="toolbar">
-      <button id="modeFull" class="active">Full</button>
-      <button id="modeCopper">Copper</button>
-      <button id="modeMirror">Mirror 1:1</button>
-      <button id="btnUndo">Undo</button>
-      <button id="btnReset">Reset</button>
-      <button id="btnSvg">Unduh SVG</button>
-      <button id="btnJson">Export JSON</button>
-      <button id="btnPrint" class="primary">Cetak 1:1</button>
-    </div>
-  </header>
-
-  <div id="errBox"></div>
-
-  <div class="layout">
-    <div class="stage" id="stage">
-      <svg id="pcbSvg" xmlns="http://www.w3.org/2000/svg" width="460" height="490" viewBox="0 0 72 76">
-        <defs>
-          <pattern id="mmGrid" width="5" height="5" patternUnits="userSpaceOnUse">
-            <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.12" />
-          </pattern>
-        </defs>
-        <g id="boardLayer"></g>
-        <g id="copperLayer"></g>
-        <g id="padsLayer"></g>
-        <g id="silkLayer"></g>
-        <g id="handlesLayer"></g>
-        <text id="mirrorText" x="36" y="3.2" font-size="2.2" font-weight="700" fill="#dc2626" text-anchor="middle" visibility="hidden">MIRROR 1:1 (TONER TRANSFER)</text>
-      </svg>
-    </div>
-
-    <aside class="panel">
-      <h2>Ukuran & Jarak (mm)</h2>
-      <div class="row"><label>Lebar PCB</label><input id="inpW" type="number" step="1" min="50" max="140"></div>
-      <div class="row"><label>Tinggi PCB</label><input id="inpH" type="number" step="1" min="50" max="140"></div>
-      <div class="row"><label>Gap Atas → Soket</label><input id="inpGapY" type="number" step="1" min="8" max="45"></div>
-
-      <h2>Komponen Terpilih</h2>
-      <div class="row">
-        <label>Pilih</label>
-        <select id="selComp">
-          <option value="esp32">ESP32 38-Pin</option>
-          <option value="ws">Waveshare RS485</option>
-          <option value="pwr">Terminal 5V/0V</option>
-          <option value="rs">Terminal D+/D-/GND</option>
-        </select>
-      </div>
-      <div class="row"><label>Posisi X</label><input id="inpCompX" type="number" step="0.5"></div>
-      <div class="row"><label>Posisi Y</label><input id="inpCompY" type="number" step="0.5"></div>
-      <div class="row"><label>Rotasi</label>
-        <select id="selRot">
-          <option value="0">0°</option>
-          <option value="90">90°</option>
-          <option value="180">180°</option>
-          <option value="270">270°</option>
-        </select>
-      </div>
-
-      <h2>Jalur (Traces)</h2>
-      <div class="row">
-        <label>Net</label>
-        <select id="selTrace"></select>
-      </div>
-      <div class="row"><label>Lebar (mm)</label><input id="inpWidth" type="number" step="0.1" min="0.4" max="2.5"></div>
-      <div class="toolbar">
-        <button id="btnAddPt">+ Titik Tengah</button>
-        <button id="btnDelPt">- Hapus Titik</button>
-      </div>
-
-      <p class="hint">
-        • <b>Drag</b> komponen langsung di kanvas.<br>
-        • <b>Drag</b> titik putih pada jalur untuk mengatur rute.<br>
-        • Jalur <b>3.3V</b> ke Waveshare V+ menjaga logika aman untuk ESP32; <b>GND (PE)</b> dipisah dari <b>0V</b>.
-      </p>
-    </aside>
-  </div>
-
-  <script>
-    (function () {
-      const errBox = document.getElementById("errBox");
-      window.addEventListener("error", (e) => {
-        errBox.style.display = "block";
-        errBox.textContent = "Error: " + e.message;
-      });
-
-      const SVG_NS = "http://www.w3.org/2000/svg";
-      const el = (tag, attrs = {}) => {
-        const node = document.createElementNS(SVG_NS, tag);
-        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-        return node;
-      };
-
-      const defaultState = () => ({
-        board: { w: 72, h: 76, gapY: 16 },
-        mode: "full",
-        selectedComp: "esp32",
-        selectedTrace: "5v",
-        comps: {
-          esp32: { x: 9, y: 16, rot: 0, label: "ESP32-38P" },
-          ws:    { x: 51, y: 20, rot: 0, label: "WAVESHARE RS485 (C)" },
-          pwr:   { x: 14, y: 7, rot: 0, label: "5V / 0V" },
-          rs:    { x: 53, y: 7, rot: 0, label: "D+ / D- / GND" }
-        },
-        traces: [
-          { id: "5v",   name: "5V Power",  color: "#ef4444", width: 1.4, pts: [[14,7],[7,12],[7,62],[10,62]] },
-          { id: "0v",   name: "0V Logic",  color: "#38bdf8", width: 1.4, pts: [[19.08,7],[35.4,17],[43,22],[43,66],[60.6,66],[60.6,59]] },
-          { id: "3v3",  name: "3.3V Safe", color: "#fb923c", width: 1.1, pts: [[10,17],[40,17],[40,68],[53,68],[53,59]] },
-          { id: "tx2",  name: "TX2 (17)",  color: "#c084fc", width: 0.9, pts: [[35.4,42.4],[46,50],[46,64],[55.5,64],[55.5,59]] },
-          { id: "rx2",  name: "RX2 (16)",  color: "#4ade80", width: 0.9, pts: [[35.4,44.9],[44.5,52],[44.5,65],[58,65],[58,59]] },
-          { id: "ap",   name: "RS485 A+",  color: "#facc15", width: 1.0, pts: [[53,21],[53,7]] },
-          { id: "bm",   name: "RS485 B-",  color: "#eab308", width: 1.0, pts: [[58.08,7],[58.08,14],[55.54,16],[55.54,21]] },
-          { id: "pe",   name: "RS485 PE",  color: "#fde047", width: 1.0, pts: [[63.16,7],[63.16,15],[58.08,18],[58.08,21]] }
-        ]
-      });
-
-      let state = defaultState();
-      const history = [];
-
-      const pushHistory = () => {
-        history.push(JSON.stringify(state));
-        if (history.length > 30) history.shift();
-      };
-
-      const svg = document.getElementById("pcbSvg");
-      const boardLayer = document.getElementById("boardLayer");
-      const copperLayer = document.getElementById("copperLayer");
-      const padsLayer = document.getElementById("padsLayer");
-      const silkLayer = document.getElementById("silkLayer");
-      const handlesLayer = document.getElementById("handlesLayer");
-      const mirrorText = document.getElementById("mirrorText");
-
-      const selTrace = document.getElementById("selTrace");
-      state.traces.forEach((t) => {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.name;
-        selTrace.appendChild(opt);
-      });
-
-      function syncInputs() {
-        document.getElementById("inpW").value = state.board.w;
-        document.getElementById("inpH").value = state.board.h;
-        document.getElementById("inpGapY").value = state.board.gapY;
-        const c = state.comps[state.selectedComp];
-        document.getElementById("selComp").value = state.selectedComp;
-        document.getElementById("inpCompX").value = c.x;
-        document.getElementById("inpCompY").value = c.y;
-        document.getElementById("selRot").value = c.rot;
-        const tr = state.traces.find((t) => t.id === state.selectedTrace) || state.traces[0];
-        selTrace.value = tr.id;
-        document.getElementById("inpWidth").value = tr.width;
-      }
-
-      function render() {
-        const { w, h } = state.board;
-        const isBW = state.mode === "copper" || state.mode === "mirror";
-        const isMirror = state.mode === "mirror";
-
-        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-        svg.setAttribute("width", Math.max(320, w * 6.2));
-        svg.setAttribute("height", Math.max(340, h * 6.2));
-
-        const mirrorAttr = isMirror ? `translate(${w}, 0) scale(-1, 1)` : "";
-        [boardLayer, copperLayer, padsLayer, silkLayer, handlesLayer].forEach((g) => {
-          if (mirrorAttr) g.setAttribute("transform", mirrorAttr);
-          else g.removeAttribute("transform");
-        });
-        mirrorText.setAttribute("visibility", isMirror ? "visible" : "hidden");
-
-        boardLayer.innerHTML = "";
-        copperLayer.innerHTML = "";
-        padsLayer.innerHTML = "";
-        silkLayer.innerHTML = "";
-        handlesLayer.innerHTML = "";
-
-        // Board
-        boardLayer.appendChild(el("rect", {
-          x: 0, y: 0, width: w, height: h, rx: 3,
-          fill: isBW ? "#ffffff" : "#0b3b24",
-          stroke: isBW ? "#000000" : "#34d399",
-          "stroke-width": 0.4
-        }));
-        if (!isBW) {
-          boardLayer.appendChild(el("rect", { x: 0, y: 0, width: w, height: h, rx: 3, fill: "url(#mmGrid)" }));
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desain PCB 1-Layer (1:1 mm) - ESP32-32UE &amp; Waveshare RS485 (Lekukan Halus &amp; Tebal)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .eda-grid-bg {
+            background-color: #070b14;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
 
-        // Mounting holes
-        [[4,4],[w-4,4],[4,h-4],[w-4,h-4]].forEach(([mx,my]) => {
-          padsLayer.appendChild(el("circle", { cx: mx, cy: my, r: 2.8, fill: isBW ? "#000" : "#eab308" }));
-          padsLayer.appendChild(el("circle", { cx: mx, cy: my, r: 1.5, fill: isBW ? "#fff" : "#0f172a" }));
-        });
+        .highlight-power .trace-signal,
+        .highlight-power .trace-3v3,
+        .highlight-power .trace-rs485 {
+            opacity: 0.25;
+        }
+        .highlight-power .trace-5v,
+        .highlight-power .trace-gnd {
+            filter: drop-shadow(0 0 1.4px rgba(74, 222, 128, 0.75));
+        }
 
-        // Traces
-        state.traces.forEach((tr) => {
-          const ptsStr = tr.pts.map((p) => p.join(",")).join(" ");
-          const active = tr.id === state.selectedTrace;
-          copperLayer.appendChild(el("polyline", {
-            points: ptsStr,
-            fill: "none",
-            stroke: isBW ? "#000000" : tr.color,
-            "stroke-width": tr.width,
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-            opacity: active ? 1 : 0.85
-          }));
-          if (active && !isBW) {
-            tr.pts.forEach(([px, py], idx) => {
-              const dot = el("circle", {
-                cx: px, cy: py, r: 1.05,
-                fill: "#ffffff", stroke: "#0f172a", "stroke-width": 0.35,
-                style: "cursor: grab"
-              });
-              dot.dataset.traceId = tr.id;
-              dot.dataset.ptIdx = idx;
-              handlesLayer.appendChild(dot);
-            });
-          }
-        });
+        .mirror-active #pcb-svg-content {
+            transform: scaleX(-1);
+            transform-origin: 56px 52px;
+        }
+        .bw-print-mode #pcb-svg-root {
+            background-color: #ffffff !important;
+        }
+        .bw-print-mode #pcb-board-bg {
+            fill: #ffffff !important;
+            stroke: #000000 !important;
+            stroke-width: 0.45 !important;
+        }
+        .bw-print-mode .copper-trace {
+            stroke: #000000 !important;
+            opacity: 1 !important;
+            filter: none !important;
+        }
+        .bw-print-mode .pad-ring,
+        .bw-print-mode .mounting-ring {
+            fill: #000000 !important;
+            stroke: #000000 !important;
+        }
+        .bw-print-mode .pad-hole,
+        .bw-print-mode .mounting-hole {
+            fill: #ffffff !important;
+        }
+        .bw-print-mode #layer-silkscreen,
+        .bw-print-mode #layer-outlines,
+        .bw-print-mode #layer-dimensions,
+        .bw-print-mode #layer-grid-1mm {
+            display: none !important;
+        }
 
-        // Components
-        Object.entries(state.comps).forEach(([key, c]) => {
-          const isEsp = key === "esp32";
-          const isWs = key === "ws";
-          const cw = isEsp ? 27.4 : isWs ? 15.5 : key === "pwr" ? 11 : 16;
-          const ch = isEsp ? 48.5 : isWs ? 41 : 7;
-          const g = el("g", {
-            transform: `translate(${c.x},${c.y}) rotate(${c.rot})`,
-            style: "cursor: move"
-          });
-          g.dataset.compKey = key;
-
-          g.appendChild(el("rect", {
-            x: 0, y: 0, width: cw, height: ch, rx: 1,
-            fill: "rgba(255,255,255,0.03)",
-            stroke: key === state.selectedComp ? "#34d399" : (isBW ? "#000" : "#e2e8f0"),
-            "stroke-width": key === state.selectedComp ? 0.65 : 0.35,
-            "stroke-dasharray": "1.2,0.8"
-          }));
-
-          if (!isBW) {
-            const t = el("text", {
-              x: cw / 2, y: ch / 2,
-              "font-size": isEsp ? 2.6 : 1.7,
-              "font-weight": 700,
-              fill: "#f8fafc",
-              "text-anchor": "middle",
-              "dominant-baseline": "middle"
-            });
-            t.textContent = c.label;
-            g.appendChild(t);
-          }
-
-          // Sample pins
-          const pinCount = isEsp ? 19 : isWs ? 4 : key === "pwr" ? 2 : 3;
-          for (let i = 0; i < pinCount; i++) {
-            const py = isEsp || isWs ? 2 + i * 2.54 : ch / 2;
-            const px = key === "pwr" || key === "rs" ? 2 + i * 5.08 : 1;
-            padsLayer.appendChild(el("circle", {
-              cx: c.x + px, cy: c.y + py, r: 0.95,
-              fill: isBW ? "#000" : "#eab308"
-            }));
-            padsLayer.appendChild(el("circle", {
-              cx: c.x + px, cy: c.y + py, r: 0.45,
-              fill: isBW ? "#fff" : "#0f172a"
-            }));
-            if (isEsp) {
-              padsLayer.appendChild(el("circle", {
-                cx: c.x + 25.4, cy: c.y + py, r: 0.95,
-                fill: isBW ? "#000" : "#eab308"
-              }));
-              padsLayer.appendChild(el("circle", {
-                cx: c.x + 25.4, cy: c.y + py, r: 0.45,
-                fill: isBW ? "#fff" : "#0f172a"
-              }));
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
             }
-          }
-
-          silkLayer.appendChild(g);
-        });
-
-        // Isolation barrier line
-        silkLayer.appendChild(el("line", {
-          x1: state.comps.ws.x - 1,
-          y1: state.comps.ws.y + 12.5,
-          x2: state.comps.ws.x + 16.5,
-          y2: state.comps.ws.y + 12.5,
-          stroke: isBW ? "#000" : "#facc15",
-          "stroke-width": 0.45,
-          "stroke-dasharray": "1.4,0.9"
-        }));
-
-        syncInputs();
-      }
-
-      // Dragging
-      let drag = null;
-      const clientToSvg = (evt) => {
-        const pt = svg.createSVGPoint();
-        pt.x = evt.clientX;
-        pt.y = evt.clientY;
-        const m = svg.getScreenCTM();
-        return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
-      };
-
-      svg.addEventListener("pointerdown", (e) => {
-        const p = clientToSvg(e);
-        const dot = e.target.closest("circle[data-trace-id]");
-        if (dot) {
-          pushHistory();
-          drag = { type: "pt", traceId: dot.dataset.traceId, idx: Number(dot.dataset.ptIdx) };
-          svg.setPointerCapture(e.pointerId);
-          return;
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            main, #canvas-container {
+                display: block !important;
+                background: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #pan-zoom-stage {
+                transform: none !important;
+                display: inline-block !important;
+            }
+            #pcb-svg-root {
+                width: 112mm !important;
+                height: 104mm !important;
+                max-width: none !important;
+                max-height: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                display: block !important;
+            }
         }
-        const compG = e.target.closest("g[data-comp-key]");
-        if (compG) {
-          const key = compG.dataset.compKey;
-          state.selectedComp = key;
-          pushHistory();
-          drag = { type: "comp", key, ox: p.x - state.comps[key].x, oy: p.y - state.comps[key].y };
-          svg.setPointerCapture(e.pointerId);
-          render();
-        }
-      });
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
 
-      svg.addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        const p = clientToSvg(e);
-        if (drag.type === "pt") {
-          const tr = state.traces.find((t) => t.id === drag.traceId);
-          if (tr) tr.pts[drag.idx] = [Number(p.x.toFixed(1)), Number(p.y.toFixed(1))];
-          render();
-        } else if (drag.type === "comp") {
-          const c = state.comps[drag.key];
-          c.x = Number((p.x - drag.ox).toFixed(1));
-          c.y = Number((p.y - drag.oy).toFixed(1));
-          render();
-        }
-      });
+    <header class="no-print bg-slate-900 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-white leading-tight">Desain PCB 1-Layer (Skala 1:1 mm)</h1>
+                <p class="text-xs text-slate-400">ESP32-32UE (38-Pin) &amp; Waveshare TTL to RS485 (C) • Lekukan Landai &amp; Jalur Dipertebal</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <span class="text-emerald-400 font-semibold">PCB:</span>
+                <span class="text-white">112.0 × 104.0 mm</span>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <span class="text-sky-400 font-semibold">GAP TERM:</span>
+                <span class="text-white">20.0 mm</span>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
+                <span class="text-amber-400 font-semibold">GND / 5V / RS485:</span>
+                <span class="text-white">2.0 / 1.8 / 1.2 mm</span>
+            </div>
+        </div>
+    </header>
 
-      svg.addEventListener("pointerup", () => { drag = null; });
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
-      // Controls
-      ["full", "copper", "mirror"].forEach((m) => {
-        document.getElementById("mode" + m[0].toUpperCase() + m.slice(1)).addEventListener("click", () => {
-          state.mode = m;
-          ["full", "copper", "mirror"].forEach((x) => {
-            document.getElementById("mode" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", x === m);
-          });
-          render();
-        });
-      });
+        <aside class="no-print w-full lg:w-96 bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-5 overflow-y-auto shrink-0">
 
-      document.getElementById("inpW").addEventListener("change", (e) => { pushHistory(); state.board.w = Number(e.target.value) || 72; render(); });
-      document.getElementById("inpH").addEventListener("change", (e) => { pushHistory(); state.board.h = Number(e.target.value) || 76; render(); });
-      document.getElementById("inpGapY").addEventListener("change", (e) => {
-        pushHistory();
-        const gap = Number(e.target.value) || 16;
-        state.board.gapY = gap;
-        state.comps.esp32.y = gap;
-        state.comps.ws.y = gap + 4;
-        render();
-      });
+            <div class="space-y-2">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Mode Tampilan &amp; Cetak</h2>
+                <button id="btn-toggle-bw" type="button" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-sm font-medium text-left">
+                    <span class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" id="bw-indicator"></span>
+                        <span id="bw-label-text">Normal (Hijau PCB)</span>
+                    </span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700" id="bw-badge">BW Mirror</span>
+                </button>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    <strong>BW Mirror (1:1)</strong> mengubah jalur tembaga ke hitam pekat &amp; membalik arah horizontal untuk cetak setrika/sablon (Toner Transfer).
+                </p>
+            </div>
 
-      document.getElementById("selComp").addEventListener("change", (e) => { state.selectedComp = e.target.value; render(); });
-      document.getElementById("inpCompX").addEventListener("change", (e) => { pushHistory(); state.comps[state.selectedComp].x = Number(e.target.value) || 0; render(); });
-      document.getElementById("inpCompY").addEventListener("change", (e) => { pushHistory(); state.comps[state.selectedComp].y = Number(e.target.value) || 0; render(); });
-      document.getElementById("selRot").addEventListener("change", (e) => { pushHistory(); state.comps[state.selectedComp].rot = Number(e.target.value) || 0; render(); });
+            <div class="space-y-2">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Layer &amp; Highlight Jalur</h2>
+                <div class="space-y-1.5">
+                    <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5 text-sm">
+                            <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                            Copper 1-Layer (Bottom)
+                        </span>
+                        <input type="checkbox" id="chk-copper" checked class="w-4 h-4 accent-emerald-500 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5 text-sm">
+                            <span class="w-3 h-3 rounded-sm bg-slate-200"></span>
+                            Silkscreen &amp; Outline
+                        </span>
+                        <input type="checkbox" id="chk-silkscreen" checked class="w-4 h-4 accent-emerald-500 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5 text-sm">
+                            <span class="w-3 h-3 rounded-sm bg-sky-400"></span>
+                            Dimension Lines (mm)
+                        </span>
+                        <input type="checkbox" id="chk-dim" checked class="w-4 h-4 accent-emerald-500 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5 text-sm">
+                            <span class="w-3 h-3 rounded-sm bg-amber-400"></span>
+                            Highlight Jalur 5V &amp; GND
+                        </span>
+                        <input type="checkbox" id="chk-highlight-pwr" class="w-4 h-4 accent-amber-400 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/70 cursor-pointer hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5 text-sm">
+                            <span class="w-3 h-3 rounded-sm bg-slate-500"></span>
+                            Grid Referensi 1 mm / 5 mm
+                        </span>
+                        <input type="checkbox" id="chk-grid" checked class="w-4 h-4 accent-emerald-500 rounded">
+                    </label>
+                </div>
+            </div>
 
-      selTrace.addEventListener("change", (e) => { state.selectedTrace = e.target.value; render(); });
-      document.getElementById("inpWidth").addEventListener("change", (e) => {
-        pushHistory();
-        const tr = state.traces.find((t) => t.id === state.selectedTrace);
-        if (tr) tr.width = Number(e.target.value) || 1.0;
-        render();
-      });
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pan &amp; Zoom</h2>
+                    <span class="text-[11px] font-mono text-slate-400" id="zoom-readout">100%</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="btn-zoom-out" type="button" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold transition">−</button>
+                    <button id="btn-reset-view" type="button" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono transition">Reset View</button>
+                    <button id="btn-zoom-in" type="button" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-semibold transition">+</button>
+                </div>
+                <p class="text-[11px] text-slate-400">
+                    Tips: Drag mouse/sentuh untuk menggeser (Pan), gunakan scroll wheel untuk Zoom.
+                </p>
+            </div>
 
-      document.getElementById("btnAddPt").addEventListener("click", () => {
-        const tr = state.traces.find((t) => t.id === state.selectedTrace);
-        if (!tr || tr.pts.length < 2) return;
-        pushHistory();
-        const a = tr.pts[0], b = tr.pts[1];
-        tr.pts.splice(1, 0, [Number(((a[0] + b[0]) / 2).toFixed(1)), Number(((a[1] + b[1]) / 2).toFixed(1))]);
-        render();
-      });
+            <div class="space-y-2 pt-2 border-t border-slate-800">
+                <button id="btn-download-svg" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-emerald-900/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Download SVG (Skala 1:1 mm)
+                </button>
+                <button id="btn-print" type="button" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-sky-900/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    Cetak / Print PDF (1:1)
+                </button>
+            </div>
 
-      document.getElementById("btnDelPt").addEventListener("click", () => {
-        const tr = state.traces.find((t) => t.id === state.selectedTrace);
-        if (!tr || tr.pts.length <= 2) return;
-        pushHistory();
-        tr.pts.splice(tr.pts.length - 2, 1);
-        render();
-      });
+            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Spesifikasi Jalur &amp; Rute</h3>
+                    <span class="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full">Arc Smooth • 0 Cross</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Radius lengkung diperhalus (<span class="font-mono text-slate-200">R 3.0–4.0 mm</span>) dan jalur RS485 (<span class="font-mono text-slate-200">A+/B-/PE</span>) dipertebal menjadi <span class="font-mono text-slate-200">1.2 mm</span> dengan jarak aman antar jalur.
+                </p>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-[11px] font-mono text-left border-collapse">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-700">
+                                <th class="py-1 pr-2">Jalur</th>
+                                <th class="py-1 pr-2">Rute 1-Layer</th>
+                                <th class="py-1 text-right">Lebar</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80 text-slate-300">
+                            <tr>
+                                <td class="py-1.5 pr-2 text-sky-400 font-semibold">GND (0V)</td>
+                                <td class="py-1.5 pr-2">Term [0V] → Tengah ESP → ESP GND &amp; RS485 G</td>
+                                <td class="py-1.5 text-right font-bold text-white">2.0 mm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-red-400 font-semibold">5V</td>
+                                <td class="py-1.5 pr-2">Term [5V] → Kiri Luar → ESP 5V</td>
+                                <td class="py-1.5 text-right font-bold text-white">1.8 mm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-amber-400 font-semibold">3V3</td>
+                                <td class="py-1.5 pr-2">ESP 3V3 → RS485 V</td>
+                                <td class="py-1.5 text-right">1.0 mm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-emerald-400 font-semibold">TX2 (17)</td>
+                                <td class="py-1.5 pr-2">GPIO17 → RS485 T</td>
+                                <td class="py-1.5 text-right">0.6 mm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-teal-400 font-semibold">RX2 (16)</td>
+                                <td class="py-1.5 pr-2">GPIO16 → RS485 R</td>
+                                <td class="py-1.5 text-right">0.6 mm</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-purple-400 font-semibold">A+/B-/PE</td>
+                                <td class="py-1.5 pr-2">RS485 → Term D+/D-/GND (lengkungan landai)</td>
+                                <td class="py-1.5 text-right font-bold text-white">1.2 mm</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-      document.getElementById("btnUndo").addEventListener("click", () => {
-        const prev = history.pop();
-        if (prev) { state = JSON.parse(prev); render(); }
-      });
+        </aside>
 
-      document.getElementById("btnReset").addEventListener("click", () => {
-        pushHistory();
-        state = defaultState();
-        render();
-      });
+        <section id="canvas-container" class="flex-1 eda-grid-bg overflow-hidden flex items-center justify-center p-6 sm:p-10 relative cursor-grab active:cursor-grabbing">
+            <div id="pan-zoom-stage" class="origin-center will-change-transform">
+                <svg id="pcb-svg-root" xmlns="http://www.w3.org/2000/svg"
+                     width="144mm" height="128mm" viewBox="-16 -12 144 128"
+                     class="shadow-2xl rounded-sm select-none"
+                     style="background: #0b1120;">
 
-      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+                    <defs>
+                        <pattern id="grid1mm" width="1" height="1" patternUnits="userSpaceOnUse">
+                            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="0.06"/>
+                        </pattern>
+                        <pattern id="grid5mm" width="5" height="5" patternUnits="userSpaceOnUse">
+                            <rect width="5" height="5" fill="url(#grid1mm)"/>
+                            <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.1"/>
+                        </pattern>
+                        <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                        </marker>
+                    </defs>
 
-      document.getElementById("btnSvg").addEventListener("click", () => {
-        const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `pcb_1layer_${state.mode}.svg`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
+                    <g id="pcb-svg-content">
+                        <rect id="pcb-board-bg" x="0" y="0" width="112" height="104" rx="3" ry="3"
+                              fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
 
-      document.getElementById("btnJson").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "pcb_layout_state.json";
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
+                        <rect id="layer-grid-1mm" x="0" y="0" width="112" height="104" rx="3" ry="3"
+                              fill="url(#grid5mm)" pointer-events="none"/>
 
-      render();
-    })();
-  </script>
+                        <g id="layer-mounting">
+                            <circle cx="4.5" cy="4.5" r="2.7" fill="#eab308" class="mounting-ring"/>
+                            <circle cx="4.5" cy="4.5" r="1.6" fill="#0b1120" class="mounting-hole"/>
+                            <circle cx="107.5" cy="4.5" r="2.7" fill="#eab308" class="mounting-ring"/>
+                            <circle cx="107.5" cy="4.5" r="1.6" fill="#0b1120" class="mounting-hole"/>
+                            <circle cx="4.5" cy="99.5" r="2.7" fill="#eab308" class="mounting-ring"/>
+                            <circle cx="4.5" cy="99.5" r="1.6" fill="#0b1120" class="mounting-hole"/>
+                            <circle cx="107.5" cy="99.5" r="2.7" fill="#eab308" class="mounting-ring"/>
+                            <circle cx="107.5" cy="99.5" r="1.6" fill="#0b1120" class="mounting-hole"/>
+                        </g>
+
+                        <!-- LAYER: BOTTOM COPPER (1-Layer, ZERO CROSSINGS) -->
+                        <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+                            <!-- 1. JALUR 5V TEBAL (1.8 mm) -->
+                            <path class="copper-trace trace-5v"
+                                  d="M 22.0 11.0
+                                     L 22.0 18.0
+                                     A 3.5 3.5 0 0 1 18.5 21.5
+                                     L 14.5 21.5
+                                     A 3.5 3.5 0 0 0 11.0 25.0
+                                     L 11.0 39.18
+                                     A 3.5 3.5 0 0 0 14.5 42.68
+                                     L 16.5 42.68"
+                                  stroke="#22c55e" stroke-width="1.8"/>
+
+                            <!-- 2. JALUR GND / 0V TEBAL (2.0 mm) - LEWAT TENGAH ESP32 -->
+                            <path class="copper-trace trace-gnd"
+                                  d="M 27.08 11.0
+                                     L 27.08 23.0
+                                     A 3.0 3.0 0 0 0 29.2 25.5
+                                     L 29.2 90.5
+                                     A 3.5 3.5 0 0 0 32.7 94.0
+                                     L 81.0 94.0
+                                     A 3.5 3.5 0 0 0 84.50 90.5
+                                     L 84.50 81.2"
+                                  stroke="#22c55e" stroke-width="2.0"/>
+
+                            <path class="copper-trace trace-gnd"
+                                  d="M 29.2 52.84 L 41.9 52.84"
+                                  stroke="#22c55e" stroke-width="1.4"/>
+
+                            <path class="copper-trace trace-gnd"
+                                  d="M 29.2 73.16 L 16.5 73.16"
+                                  stroke="#22c55e" stroke-width="1.4"/>
+
+                            <!-- 3. JALUR 3V3 (1.0 mm) -->
+                            <path class="copper-trace trace-3v3"
+                                  d="M 41.9 88.4
+                                     L 63.5 88.4
+                                     A 3.0 3.0 0 0 0 66.5 85.4
+                                     L 66.5 84.2
+                                     A 3.0 3.0 0 0 1 69.5 81.2
+                                     L 76.88 81.2"
+                                  stroke="#22c55e" stroke-width="1.0"/>
+
+                            <!-- 4. JALUR TX2 (GPIO17 -> Pin T Waveshare) (0.6 mm) -->
+                            <path class="copper-trace trace-signal"
+                                  d="M 41.9 68.08
+                                     L 66.8 68.08
+                                     A 2.4 2.4 0 0 1 69.2 70.48
+                                     L 69.2 72.6
+                                     A 2.4 2.4 0 0 0 71.6 75.0
+                                     L 77.02 75.0
+                                     A 2.4 2.4 0 0 1 79.42 77.4
+                                     L 79.42 81.2"
+                                  stroke="#22c55e" stroke-width="0.6"/>
+
+                            <!-- 5. JALUR RX2 (GPIO16 -> Pin R Waveshare) (0.6 mm) -->
+                            <path class="copper-trace trace-signal"
+                                  d="M 41.9 65.54
+                                     L 69.4 65.54
+                                     A 2.4 2.4 0 0 1 71.8 67.94
+                                     L 71.8 69.8
+                                     A 2.4 2.4 0 0 0 74.2 72.2
+                                     L 79.56 72.2
+                                     A 2.4 2.4 0 0 1 81.96 74.6
+                                     L 81.96 81.2"
+                                  stroke="#22c55e" stroke-width="0.6"/>
+
+                            <!--
+                                6. JALUR RS485 DIPERTEBAL (1.2 mm) & LEKUKAN LANDAI (R 3.5 mm):
+                                Jarak horizontal antar jalur dijaga agar tidak menyatu.
+                            -->
+                            <!-- A+ (75.61, 38.4) -> D+ (55.0, 11.0) -->
+                            <path class="copper-trace trace-rs485"
+                                  d="M 75.61 38.4
+                                     L 75.61 29.0
+                                     A 3.5 3.5 0 0 1 72.11 25.5
+                                     L 58.5 25.5
+                                     A 3.5 3.5 0 0 1 55.0 22.0
+                                     L 55.0 11.0"
+                                  stroke="#22c55e" stroke-width="1.2"/>
+
+                            <!-- B- (80.69, 38.4) -> D- (60.08, 11.0) -->
+                            <path class="copper-trace trace-rs485"
+                                  d="M 80.69 38.4
+                                     L 80.69 24.5
+                                     A 3.5 3.5 0 0 1 77.19 21.0
+                                     L 63.58 21.0
+                                     A 3.5 3.5 0 0 1 60.08 17.5
+                                     L 60.08 11.0"
+                                  stroke="#22c55e" stroke-width="1.2"/>
+
+                            <!-- PE (85.77, 38.4) -> GND (65.16, 11.0) -->
+                            <path class="copper-trace trace-rs485"
+                                  d="M 85.77 38.4
+                                     L 85.77 20.0
+                                     A 3.5 3.5 0 0 1 82.27 16.5
+                                     L 68.66 16.5
+                                     A 3.5 3.5 0 0 1 65.16 13.0
+                                     L 65.16 11.0"
+                                  stroke="#22c55e" stroke-width="1.2"/>
+                        </g>
+
+                        <!-- LAYER: OUTLINE KOMPONEN -->
+                        <g id="layer-outlines" fill="none">
+                            <rect x="18.2" y="6" width="12.68" height="10" rx="0.6" fill="#0284c7" fill-opacity="0.22" stroke="#38bdf8" stroke-width="0.4"/>
+                            <line x1="18.2" y1="8.2" x2="30.88" y2="8.2" stroke="#38bdf8" stroke-width="0.25"/>
+
+                            <rect x="50.88" y="6" width="18.40" height="10" rx="0.6" fill="#16a34a" fill-opacity="0.22" stroke="#4ade80" stroke-width="0.4"/>
+                            <line x1="50.88" y1="8.2" x2="69.28" y2="8.2" stroke="#4ade80" stroke-width="0.25"/>
+
+                            <rect x="15.0" y="36.0" width="28.4" height="55.0" rx="1" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="1.2,0.8"/>
+                            <rect x="25.2" y="34.8" width="8.0" height="3.2" stroke="#e2e8f0" stroke-width="0.3"/>
+                            <rect x="20.0" y="79.0" width="18.4" height="12.0" stroke="#94a3b8" stroke-width="0.25"/>
+
+                            <rect x="73.09" y="36.0" width="15.2" height="42.8" rx="0.8" stroke="#e2e8f0" stroke-width="0.35" stroke-dasharray="1.2,0.8"/>
+                        </g>
+
+                        <!-- LAYER: SILKSCREEN & LABEL -->
+                        <g id="layer-silkscreen" font-family="JetBrains Mono">
+                            <g font-size="2.2" font-weight="700" text-anchor="middle" fill="#38bdf8">
+                                <text x="22.0" y="4.6">5V</text>
+                                <text x="27.08" y="4.6">0V</text>
+                                <text x="24.54" y="18.2" font-size="1.45" fill="#7dd3fc">PWR (BIRU)</text>
+                            </g>
+
+                            <g font-size="2.2" font-weight="700" text-anchor="middle" fill="#4ade80">
+                                <text x="55.0" y="4.6">D+</text>
+                                <text x="60.08" y="4.6">D-</text>
+                                <text x="65.16" y="4.6">GND</text>
+                                <text x="60.08" y="18.2" font-size="1.45" fill="#86efac">RS485 (HIJAU)</text>
+                            </g>
+
+                            <g text-anchor="middle" fill="#e2e8f0">
+                                <text x="29.2" y="60.5" font-size="2.4" font-weight="700">ESP32-32UE</text>
+                                <text x="29.2" y="63.3" font-size="1.6" fill="#cbd5e1">38-PIN DEVKIT</text>
+                                <text x="29.2" y="65.7" font-size="1.25" fill="#86efac">GND 2.0mm TENGAH</text>
+                                <text x="29.2" y="85.5" font-size="1.45" fill="#94a3b8">RF / ANTENA</text>
+                            </g>
+
+                            <g font-size="1.4" font-weight="700">
+                                <text x="18.4" y="43.2" fill="#f87171">5V</text>
+                                <text x="18.4" y="73.6" fill="#38bdf8">GND</text>
+                                <text x="40.1" y="53.3" text-anchor="end" fill="#38bdf8">GND</text>
+                                <text x="40.1" y="66.0" text-anchor="end" fill="#2dd4bf">RX16</text>
+                                <text x="40.1" y="68.6" text-anchor="end" fill="#34d399">TX17</text>
+                                <text x="40.1" y="88.9" text-anchor="end" fill="#fbbf24">3V3</text>
+                            </g>
+
+                            <g text-anchor="middle" fill="#e2e8f0">
+                                <text x="80.69" y="55.5" font-size="1.95" font-weight="700">WAVESHARE</text>
+                                <text x="80.69" y="58.1" font-size="1.6" fill="#cbd5e1">TTL to RS485</text>
+                                <text x="80.69" y="60.4" font-size="1.35" fill="#94a3b8">42.8 × 15.2 mm</text>
+                                <text x="75.61" y="42.2" font-size="1.65" font-weight="700" fill="#c084fc">A+</text>
+                                <text x="80.69" y="42.2" font-size="1.65" font-weight="700" fill="#c084fc">B-</text>
+                                <text x="85.77" y="42.2" font-size="1.65" font-weight="700" fill="#c084fc">PE</text>
+                                <text x="76.88" y="76.9" font-size="1.65" font-weight="700" fill="#fbbf24">V</text>
+                                <text x="79.42" y="76.9" font-size="1.65" font-weight="700" fill="#34d399">T</text>
+                                <text x="81.96" y="76.9" font-size="1.65" font-weight="700" fill="#2dd4bf">R</text>
+                                <text x="84.50" y="76.9" font-size="1.65" font-weight="700" fill="#38bdf8">G</text>
+                            </g>
+
+                            <g font-size="1.35" font-weight="700" fill="#a7f3d0">
+                                <text x="12.5" y="33.0" transform="rotate(-90 12.5 33.0)">5V: 1.8mm</text>
+                                <text x="31.2" y="42.0" transform="rotate(-90 31.2 42.0)">GND: 2.0mm</text>
+                                <text x="74.2" y="33.5" transform="rotate(-90 74.2 33.5)">RS485: 1.2mm</text>
+                            </g>
+
+                            <text x="56" y="100.4" font-size="1.95" font-weight="700" text-anchor="middle" fill="#cbd5e1">
+                                ESP32-32UE + WAVESHARE RS485 (1-LAYER • 112×104mm • RS485 1.2mm)
+                            </text>
+                        </g>
+
+                        <g id="layer-pads"></g>
+
+                        <g id="layer-dimensions" font-family="JetBrains Mono" fill="#38bdf8" stroke="#38bdf8">
+                            <line x1="30.88" y1="11.0" x2="50.88" y2="11.0" stroke-width="0.3" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <text x="40.88" y="9.8" font-size="2.1" stroke="none" text-anchor="middle" font-weight="700">20.0 mm</text>
+                            <text x="40.88" y="13.4" font-size="1.5" stroke="none" text-anchor="middle">(2 cm)</text>
+
+                            <line x1="94.5" y1="16.0" x2="94.5" y2="36.0" stroke-width="0.32" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <line x1="69.5" y1="16.0" x2="97.0" y2="16.0" stroke-width="0.18" stroke-dasharray="0.8,0.8"/>
+                            <line x1="88.8" y1="36.0" x2="97.0" y2="36.0" stroke-width="0.18" stroke-dasharray="0.8,0.8"/>
+                            <text x="95.8" y="25.5" font-size="2.0" stroke="none" font-weight="700">20.0 mm</text>
+                            <text x="95.8" y="28.0" font-size="1.7" stroke="none">(2 cm)</text>
+
+                            <line x1="91.0" y1="36.0" x2="91.0" y2="78.8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <text x="92.8" y="57.4" font-size="1.7" stroke="none" text-anchor="middle" transform="rotate(-90 92.8 57.4)">42.8 mm</text>
+                            <line x1="73.09" y1="84.8" x2="88.29" y2="84.8" stroke-width="0.25" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <text x="80.69" y="87.2" font-size="1.65" stroke="none" text-anchor="middle">15.2 mm</text>
+
+                            <line x1="0" y1="-5.0" x2="112" y2="-5.0" stroke-width="0.32" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <line x1="0" y1="0" x2="0" y2="-6.5" stroke-width="0.2" stroke-dasharray="0.8,0.8"/>
+                            <line x1="112" y1="0" x2="112" y2="-6.5" stroke-width="0.2" stroke-dasharray="0.8,0.8"/>
+                            <text x="56" y="-6.4" font-size="2.8" stroke="none" text-anchor="middle" font-weight="700">112.0 mm</text>
+
+                            <line x1="-6.5" y1="0" x2="-6.5" y2="104" stroke-width="0.32" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+                            <line x1="0" y1="0" x2="-8.0" y2="0" stroke-width="0.2" stroke-dasharray="0.8,0.8"/>
+                            <line x1="0" y1="104" x2="-8.0" y2="104" stroke-width="0.2" stroke-dasharray="0.8,0.8"/>
+                            <text x="-8.2" y="52" font-size="2.8" stroke="none" text-anchor="middle" font-weight="700" transform="rotate(-90 -8.2 52)">104.0 mm</text>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="no-print fixed bottom-5 right-5 bg-emerald-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Berhasil!
+    </div>
+
+    <script>
+        (function() {
+            const SVG_NS = "http://www.w3.org/2000/svg";
+            const padsLayer = document.getElementById("layer-pads");
+
+            function addPad(x, y, outerR, holeR, ringColor) {
+                const g = document.createElementNS(SVG_NS, "g");
+                const ring = document.createElementNS(SVG_NS, "circle");
+                ring.setAttribute("cx", x);
+                ring.setAttribute("cy", y);
+                ring.setAttribute("r", outerR);
+                ring.setAttribute("fill", ringColor);
+                ring.setAttribute("class", "pad-ring");
+
+                const hole = document.createElementNS(SVG_NS, "circle");
+                hole.setAttribute("cx", x);
+                hole.setAttribute("cy", y);
+                hole.setAttribute("r", holeR);
+                hole.setAttribute("fill", "#0b1120");
+                hole.setAttribute("class", "pad-hole");
+
+                g.appendChild(ring);
+                g.appendChild(hole);
+                padsLayer.appendChild(g);
+            }
+
+            [22.0, 27.08].forEach(x => addPad(x, 11.0, 1.55, 0.72, "#38bdf8"));
+            [55.0, 60.08, 65.16].forEach(x => addPad(x, 11.0, 1.55, 0.72, "#4ade80"));
+
+            const espLeftX = 16.5;
+            const espRightX = 41.9;
+            const espStartY = 42.68;
+            for (let i = 0; i < 19; i++) {
+                const y = +(espStartY + i * 2.54).toFixed(2);
+                addPad(espLeftX, y, 0.95, 0.45, "#eab308");
+                addPad(espRightX, y, 0.95, 0.45, "#eab308");
+            }
+
+            [75.61, 80.69, 85.77].forEach(x => addPad(x, 38.4, 1.3, 0.62, "#a855f7"));
+            [76.88, 79.42, 81.96, 84.50].forEach(x => addPad(x, 81.2, 0.95, 0.45, "#eab308"));
+
+            const btnToggleBW = document.getElementById("btn-toggle-bw");
+            const bwIndicator = document.getElementById("bw-indicator");
+            const bwLabelText = document.getElementById("bw-label-text");
+            const bwBadge = document.getElementById("bw-badge");
+            const canvasContainer = document.getElementById("canvas-container");
+            const panZoomStage = document.getElementById("pan-zoom-stage");
+            const zoomReadout = document.getElementById("zoom-readout");
+            const svgRoot = document.getElementById("pcb-svg-root");
+
+            let isBWMode = false;
+            let scale = 1.0;
+            let panX = 0;
+            let panY = 0;
+            let isDragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+
+            function showToast(msg) {
+                const toast = document.getElementById("toast");
+                toast.textContent = msg;
+                toast.classList.remove("opacity-0");
+                setTimeout(() => toast.classList.add("opacity-0"), 2200);
+            }
+
+            function applyTransform() {
+                panZoomStage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+                zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+            }
+
+            document.getElementById("btn-zoom-in").addEventListener("click", () => {
+                scale = Math.min(3.0, +(scale + 0.2).toFixed(2));
+                applyTransform();
+            });
+            document.getElementById("btn-zoom-out").addEventListener("click", () => {
+                scale = Math.max(0.45, +(scale - 0.2).toFixed(2));
+                applyTransform();
+            });
+            document.getElementById("btn-reset-view").addEventListener("click", () => {
+                scale = 1.0;
+                panX = 0;
+                panY = 0;
+                applyTransform();
+                showToast("Tampilan direset ke 100%.");
+            });
+
+            canvasContainer.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                const delta = e.deltaY < 0 ? 0.12 : -0.12;
+                scale = Math.min(3.0, Math.max(0.45, +(scale + delta).toFixed(2)));
+                applyTransform();
+            }, { passive: false });
+
+            canvasContainer.addEventListener("pointerdown", (e) => {
+                if (e.button !== 0 && e.pointerType === "mouse") return;
+                isDragging = true;
+                dragStartX = e.clientX - panX;
+                dragStartY = e.clientY - panY;
+                canvasContainer.setPointerCapture(e.pointerId);
+            });
+
+            canvasContainer.addEventListener("pointermove", (e) => {
+                if (!isDragging) return;
+                panX = e.clientX - dragStartX;
+                panY = e.clientY - dragStartY;
+                applyTransform();
+            });
+
+            function stopDragging(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                if (e && canvasContainer.hasPointerCapture(e.pointerId)) {
+                    canvasContainer.releasePointerCapture(e.pointerId);
+                }
+            }
+            canvasContainer.addEventListener("pointerup", stopDragging);
+            canvasContainer.addEventListener("pointercancel", stopDragging);
+
+            btnToggleBW.addEventListener("click", () => {
+                isBWMode = !isBWMode;
+                if (isBWMode) {
+                    canvasContainer.classList.add("bw-print-mode", "mirror-active");
+                    bwIndicator.classList.replace("bg-emerald-400", "bg-slate-200");
+                    bwLabelText.textContent = "Hitam-Putih Mirror (1:1)";
+                    bwBadge.textContent = "Normal";
+                    svgRoot.setAttribute("viewBox", "0 0 112 104");
+                    svgRoot.setAttribute("width", "112mm");
+                    svgRoot.setAttribute("height", "104mm");
+                    showToast("Mode Cetak Hitam-Putih Mirror (1:1) aktif.");
+                } else {
+                    canvasContainer.classList.remove("bw-print-mode", "mirror-active");
+                    bwIndicator.classList.replace("bg-slate-200", "bg-emerald-400");
+                    bwLabelText.textContent = "Normal (Hijau PCB)";
+                    bwBadge.textContent = "BW Mirror";
+                    svgRoot.setAttribute("viewBox", "-16 -12 144 128");
+                    svgRoot.setAttribute("width", "144mm");
+                    svgRoot.setAttribute("height", "128mm");
+                    showToast("Kembali ke tampilan normal.");
+                }
+            });
+
+            document.getElementById("chk-copper").addEventListener("change", (e) => {
+                document.getElementById("layer-copper").style.display = e.target.checked ? "inline" : "none";
+            });
+            document.getElementById("chk-silkscreen").addEventListener("change", (e) => {
+                const display = e.target.checked ? "inline" : "none";
+                document.getElementById("layer-silkscreen").style.display = display;
+                document.getElementById("layer-outlines").style.display = display;
+            });
+            document.getElementById("chk-dim").addEventListener("change", (e) => {
+                document.getElementById("layer-dimensions").style.display = e.target.checked ? "inline" : "none";
+            });
+            document.getElementById("chk-highlight-pwr").addEventListener("change", (e) => {
+                document.getElementById("layer-copper").classList.toggle("highlight-power", e.target.checked);
+            });
+            document.getElementById("chk-grid").addEventListener("change", (e) => {
+                document.getElementById("layer-grid-1mm").style.display = e.target.checked ? "inline" : "none";
+            });
+
+            document.getElementById("btn-download-svg").addEventListener("click", () => {
+                try {
+                    const clone = svgRoot.cloneNode(true);
+                    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+
+                    if (isBWMode) {
+                        clone.setAttribute("viewBox", "0 0 112 104");
+                        clone.setAttribute("width", "112mm");
+                        clone.setAttribute("height", "104mm");
+                        clone.style.background = "#ffffff";
+                        const content = clone.querySelector("#pcb-svg-content");
+                        if (content) content.setAttribute("transform", "translate(112,0) scale(-1,1)");
+                        const bg = clone.querySelector("#pcb-board-bg");
+                        if (bg) {
+                            bg.setAttribute("fill", "#ffffff");
+                            bg.setAttribute("stroke", "#000000");
+                            bg.setAttribute("stroke-width", "0.45");
+                        }
+                        clone.querySelectorAll(".copper-trace").forEach(el => {
+                            el.setAttribute("stroke", "#000000");
+                            el.style.opacity = "1";
+                            el.style.filter = "none";
+                        });
+                        clone.querySelectorAll(".pad-ring, .mounting-ring").forEach(el => {
+                            el.setAttribute("fill", "#000000");
+                            el.setAttribute("stroke", "#000000");
+                        });
+                        clone.querySelectorAll(".pad-hole, .mounting-hole").forEach(el => el.setAttribute("fill", "#ffffff"));
+                        ["#layer-silkscreen", "#layer-outlines", "#layer-dimensions", "#layer-grid-1mm"].forEach(sel => {
+                            const node = clone.querySelector(sel);
+                            if (node) node.remove();
+                        });
+                    }
+
+                    const serializer = new XMLSerializer();
+                    const source = '<?xml version="1.0" encoding="utf-8"?>\n' + serializer.serializeToString(clone);
+                    const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = isBWMode ? "PCB_ESP32_RS485_112x104mm_CURVED_12MM_BW_MIRROR.svg" : "PCB_ESP32_RS485_112x104mm_CURVED_12MM_1to1.svg";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast("File SVG (Skala 1:1 mm) berhasil diunduh.");
+                } catch (err) {
+                    showToast("Gagal mengunduh SVG.");
+                }
+            });
+
+            document.getElementById("btn-print").addEventListener("click", () => {
+                const prevViewBox = svgRoot.getAttribute("viewBox");
+                const prevWidth = svgRoot.getAttribute("width");
+                const prevHeight = svgRoot.getAttribute("height");
+
+                svgRoot.setAttribute("viewBox", "0 0 112 104");
+                svgRoot.setAttribute("width", "112mm");
+                svgRoot.setAttribute("height", "104mm");
+
+                window.print();
+
+                setTimeout(() => {
+                    svgRoot.setAttribute("viewBox", prevViewBox);
+                    svgRoot.setAttribute("width", prevWidth);
+                    svgRoot.setAttribute("height", prevHeight);
+                }, 500);
+            });
+        })();
+    </script>
 </body>
 </html>
