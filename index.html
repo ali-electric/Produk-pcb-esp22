@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Routing Rapi Anti-Short</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Routing Anti-Bentrok</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -28,8 +28,14 @@
         .highlight-power .copper-trace.is-power {
             filter: drop-shadow(0 0 1.4px rgba(74, 222, 128, 0.9));
         }
-        .copper-trace.is-selected {
-            filter: drop-shadow(0 0 1.8px rgba(250, 204, 21, 0.95));
+        .copper-trace.is-selected-seg {
+            filter: drop-shadow(0 0 1.9px rgba(250, 204, 21, 0.95));
+        }
+        .trace-hit-seg {
+            cursor: grab;
+        }
+        .trace-hit-seg:active {
+            cursor: grabbing;
         }
         .bw-print-mode #pcb-svg-root {
             background-color: #ffffff !important;
@@ -112,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">17 ke Tengah RS485 → T • D+/D-/GND Rapi • 16 ke R Tanpa Lewat G/0V</p>
+                <p class="text-xs text-slate-400">17 ke Tengah ESP32 → Atas CLK → T • D+/D-/GND Rapi • 16 ke R</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -133,7 +139,7 @@
     <main class="flex-1 flex flex-col lg:flex-row overflow-x-hidden">
 
         <!-- Sidebar Kontrol -->
-        <aside class="no-print w-full lg:w-[445px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+        <aside class="no-print w-full lg:w-[450px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
 
             <!-- Menu Tampak Atas / Tampak Bawah PCB -->
             <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -158,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Pin 17 ke tengah RS485 lalu ke T • D+/D-/GND ke A+/B-/PE terpisah • Pin 16 ke R tanpa melewati G atau 0V.
+                    Pin 17 ke tengah ESP32 lalu ke atas CLK → T • D+/D-/GND ↔ A+/B-/PE terpisah • Pin 16 ke R tanpa melewati G atau 0V.
                 </p>
             </div>
 
@@ -179,8 +185,11 @@
             <div id="tab-traces" class="tab-panel space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Edit Jalur Individual</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Atur Jalur &amp; Tarik Satu Garis</h2>
                         <div class="flex gap-1.5">
+                            <button id="btn-reset-seg" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-200 transition">
+                                Reset Garis
+                            </button>
                             <button id="btn-reset-trace" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                                 Reset Jalur
                             </button>
@@ -190,24 +199,69 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1">
-                        <label for="sel-active-trace" class="text-xs text-slate-300 block">Pilih Jalur Tembaga:</label>
-                        <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                            <option value="n5v">5V (Terminal 5V → ESP32 5V)</option>
-                            <option value="ngnd">0V / GND (Terminal 0V → ESP32 GND &amp; RS485 G)</option>
-                            <option value="n3v3">3V3 (ESP32 3V3 → Turun Bawah → RS485 V)</option>
-                            <option value="ntx">TX2 / GPIO17 (ESP32 17 → Tengah RS485 → T)</option>
-                            <option value="nrx">RX2 / GPIO16 (ESP32 16 → Samping → R)</option>
-                            <option value="nap">RS485 A+ (Modul A+ → Terminal D+)</option>
-                            <option value="nbm">RS485 B- (Modul B- → Terminal D-)</option>
-                            <option value="npe">RS485 PE (Modul PE → Terminal GND)</option>
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="space-y-1">
+                            <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
+                            <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                                <option value="n5v">5V (Terminal → ESP32)</option>
+                                <option value="ngnd">0V / GND (Terminal → G)</option>
+                                <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
+                                <option value="n3v3">3V3 (ESP32 → V)</option>
+                                <option value="ntx">TX2 / GPIO17 (Tengah → Atas CLK → T)</option>
+                                <option value="nrx">RX2 / GPIO16 (ESP32 → R)</option>
+                                <option value="nap">RS485 A+ (A+ → D+)</option>
+                                <option value="nbm">RS485 B- (B- → D-)</option>
+                                <option value="npe">RS485 PE (PE → GND)</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="sel-active-seg" class="text-[11px] text-slate-300 block">Pilih Garis / Segmen:</label>
+                            <select id="sel-active-seg" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-2 text-xs text-amber-200 font-mono focus:outline-none focus:border-amber-400"></select>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-500/10 border border-amber-500/35 rounded-lg p-2.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span id="label-seg-box" class="font-semibold text-amber-300">Tarik Garis Segmen #1 (Independen)</span>
+                            <span id="readout-seg-xy" class="font-mono text-[11px] text-amber-200">X: +0.0 | Y: +0.0 mm</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
+                            <button id="btn-seg-left" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">← Kiri</button>
+                            <button id="btn-seg-right" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">Kanan →</button>
+                            <button id="btn-seg-up" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">↑ Atas</button>
+                            <button id="btn-seg-down" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">↓ Bawah</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-300">
+                                    <label for="inp-seg-dx">Tarik X Garis</label>
+                                    <span id="val-seg-dx" class="font-mono text-amber-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-seg-dx" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-300">
+                                    <label for="inp-seg-dy">Tarik Y Garis</label>
+                                    <span id="val-seg-dy" class="font-mono text-amber-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-seg-dy" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div class="pt-1 border-t border-amber-500/20 space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <label for="inp-seg-width" class="text-amber-200 font-medium">Ketebalan Garis Segmen Ini</label>
+                                <span id="val-seg-width" class="font-mono text-emerald-300">1.5 mm</span>
+                            </div>
+                            <input id="inp-seg-width" type="range" min="0.4" max="3.0" step="0.1" value="1.5" class="w-full accent-emerald-400 cursor-pointer">
+                        </div>
                     </div>
 
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-white">Geser Jalur (Kiri/Kanan/Atas/Bawah)</span>
-                            <span id="readout-trace-xy" class="font-mono text-[11px] text-amber-300">X: +0.0 | Y: +0.0 mm</span>
+                            <span class="font-semibold text-white">Geser Seluruh Jalur</span>
+                            <span id="readout-trace-xy" class="font-mono text-[11px] text-sky-300">X: +0.0 | Y: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
                             <button id="btn-tr-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
@@ -218,46 +272,17 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-dx">Offset X</label>
+                                    <label for="inp-tr-dx">Offset X Jalur</label>
                                     <span id="val-tr-dx" class="font-mono text-slate-200">0.0 mm</span>
                                 </div>
-                                <input id="inp-tr-dx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                                <input id="inp-tr-dx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                             </div>
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-dy">Offset Y</label>
+                                    <label for="inp-tr-dy">Offset Y Jalur</label>
                                     <span id="val-tr-dy" class="font-mono text-slate-200">0.0 mm</span>
                                 </div>
-                                <input id="inp-tr-dy" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-white">Belokan Jalur (Kiri/Kanan/Atas/Bawah)</span>
-                            <span id="readout-trace-bend" class="font-mono text-[11px] text-sky-300">BX: +0.0 | BY: +0.0 mm</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-                            <button id="btn-bend-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Belok</button>
-                            <button id="btn-bend-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Belok →</button>
-                            <button id="btn-bend-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Belok</button>
-                            <button id="btn-bend-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Belok</button>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-bx">Belok X</label>
-                                    <span id="val-tr-bx" class="font-mono text-slate-200">0.0 mm</span>
-                                </div>
-                                <input id="inp-tr-bx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-by">Belok Y</label>
-                                    <span id="val-tr-by" class="font-mono text-slate-200">0.0 mm</span>
-                                </div>
-                                <input id="inp-tr-by" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                                <input id="inp-tr-dy" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                             </div>
                         </div>
                     </div>
@@ -265,7 +290,7 @@
                     <div class="space-y-2 pt-1">
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
-                                <label for="inp-tr-width" class="text-slate-300">Ketebalan Jalur Terpilih</label>
+                                <label for="inp-tr-width" class="text-slate-300">Ketebalan Dasar Jalur Terpilih</label>
                                 <span id="val-tr-width" class="font-mono text-emerald-300">1.5 mm</span>
                             </div>
                             <input id="inp-tr-width" type="range" min="0.4" max="3.0" step="0.1" value="1.5" class="w-full accent-emerald-400 cursor-pointer">
@@ -365,9 +390,9 @@
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-term-vgap" class="text-slate-300">Term → Modul</label>
-                                <span id="val-term-vgap" class="font-mono text-white">32.0</span>
+                                <span id="val-term-vgap" class="font-mono text-white">34.0</span>
                             </div>
-                            <input id="inp-term-vgap" type="range" min="26" max="44" step="0.5" value="32" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-term-vgap" type="range" min="26" max="46" step="0.5" value="34" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
@@ -545,11 +570,9 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
 
-            // Urutan pin ESP32-32UE (USB di atas, 19 pin tiap sisi, pitch 2.54 mm)
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
 
-            // Terminal: Kiri = D+, D-, GND (RS485); Kanan = 0V, 5V (PWR)
             const TERMINAL_DEFS = [
                 { key: "tdp", label: "D+", group: "RS485", color: "#4ade80" },
                 { key: "tdm", label: "D-", group: "RS485", color: "#4ade80" },
@@ -558,19 +581,28 @@
                 { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
-            const TRACE_KEYS = ["n5v", "ngnd", "n3v3", "ntx", "nrx", "nap", "nbm", "npe"];
+            const TRACE_KEYS = ["n5v", "ngnd", "ngnd_branch", "n3v3", "ntx", "nrx", "nap", "nbm", "npe"];
 
             function makeDefaultTraces() {
                 return {
-                    n5v:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.5, bend: "arc", power: true },
-                    ngnd: { dx: 0, dy: 0, bx: 0, by: 0, width: 1.7, bend: "arc", power: true },
-                    n3v3: { dx: 0, dy: 0, bx: 0, by: 0, width: 0.9, bend: "arc", power: false },
-                    ntx:  { dx: 0, dy: 0, bx: 0, by: 0, width: 0.65, bend: "arc", power: false },
-                    nrx:  { dx: 0, dy: 0, bx: 0, by: 0, width: 0.65, bend: "arc", power: false },
-                    nap:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.0, bend: "arc", power: false },
-                    nbm:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.0, bend: "arc", power: false },
-                    npe:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.0, bend: "arc", power: false }
+                    n5v:         { dx: 0, dy: 0, width: 1.5,  bend: "arc", power: true,  segs: {} },
+                    ngnd:        { dx: 0, dy: 0, width: 1.7,  bend: "arc", power: true,  segs: {} },
+                    ngnd_branch: { dx: 0, dy: 0, width: 1.3,  bend: "arc", power: true,  segs: {} },
+                    n3v3:        { dx: 0, dy: 0, width: 0.9,  bend: "arc", power: false, segs: {} },
+                    ntx:         { dx: 0, dy: 0, width: 0.65, bend: "arc", power: false, segs: {} },
+                    nrx:         { dx: 0, dy: 0, width: 0.65, bend: "arc", power: false, segs: {} },
+                    nap:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} },
+                    nbm:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} },
+                    npe:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} }
                 };
+            }
+
+            function getSegCfg(traceKey, segIdx) {
+                const tr = state.traces[traceKey];
+                if (!tr.segs[segIdx]) {
+                    tr.segs[segIdx] = { dx: 0, dy: 0, width: null };
+                }
+                return tr.segs[segIdx];
             }
 
             function makeDefaultTerms() {
@@ -591,7 +623,7 @@
                 sideLeft: 0.0,
                 sideRight: 0.0,
                 modGap: 28.0,
-                termVGap: 32.0,
+                termVGap: 34.0,
                 termHGap: 20.0,
                 usbDir: "top",
                 espDx: 0.0,
@@ -625,17 +657,27 @@
                     traces: {},
                     termOffsets: {}
                 };
-                TRACE_KEYS.forEach(k => { copy.traces[k] = Object.assign({}, src.traces[k]); });
+                TRACE_KEYS.forEach(k => {
+                    const t = src.traces[k];
+                    const segCopy = {};
+                    if (t && t.segs) {
+                        Object.keys(t.segs).forEach(s => { segCopy[s] = Object.assign({}, t.segs[s]); });
+                    }
+                    copy.traces[k] = Object.assign({}, t, { segs: segCopy });
+                });
                 TERMINAL_DEFS.forEach(d => { copy.termOffsets[d.key] = Object.assign({}, src.termOffsets[d.key]); });
                 return copy;
             }
 
             let state = cloneState(DEFAULTS);
-            let activeTraceKey = "n5v";
+            let activeTraceKey = "ntx";
+            let activeSegIdx = 0;
+            let currentSegCounts = {};
             let pcbSideView = "top";
             let isBWMode = false;
             let scale = 1.0, panX = 0, panY = 0;
-            let isDragging = false, dragStartX = 0, dragStartY = 0;
+            let isPanning = false, panStartX = 0, panStartY = 0;
+            let draggingSeg = null;
 
             const svgRoot = document.getElementById("pcb-svg-root");
             const mirroredGroup = document.getElementById("pcb-mirrored-group");
@@ -674,7 +716,6 @@
                 return (n >= 0 ? "+" : "") + n.toFixed(1);
             }
 
-            // Deteksi perpotongan segmen antar jalur (DRC)
             function segmentsIntersect(a, b, c, d) {
                 function ccw(p1, p2, p3) {
                     return (p3[1] - p1[1]) * (p2[0] - p1[0]) > (p2[1] - p1[1]) * (p3[0] - p1[0]);
@@ -825,44 +866,29 @@
                 });
             }
 
-            function buildPath(points, mode, radius) {
-                if (!points || points.length < 2) return "";
-                if (mode === "ortho" || points.length === 2 || radius <= 0.05) {
-                    return points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
+            function buildTraceSegments(traceKey, basePts) {
+                const cfg = state.traces[traceKey];
+                const shiftedBase = basePts.map(p => [+(p[0] + cfg.dx).toFixed(2), +(p[1] + cfg.dy).toFixed(2)]);
+                const segCount = Math.max(1, shiftedBase.length - 1);
+                currentSegCounts[traceKey] = segCount;
+
+                const segments = [];
+                for (let s = 0; s < segCount; s++) {
+                    const sc = getSegCfg(traceKey, s);
+                    const pA = [+(shiftedBase[s][0] + sc.dx).toFixed(2), +(shiftedBase[s][1] + sc.dy).toFixed(2)];
+                    const pB = [+(shiftedBase[s + 1][0] + sc.dx).toFixed(2), +(shiftedBase[s + 1][1] + sc.dy).toFixed(2)];
+                    segments.push({
+                        segIdx: s,
+                        pts: [pA, pB],
+                        width: sc.width !== null ? sc.width : cfg.width
+                    });
                 }
-                let d = `M ${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`;
-                for (let i = 1; i < points.length - 1; i++) {
-                    const prev = points[i - 1], curr = points[i], next = points[i + 1];
-                    const v1x = curr[0] - prev[0], v1y = curr[1] - prev[1];
-                    const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
-                    const len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
-                    if (len1 < 0.01 || len2 < 0.01) continue;
-                    const r = Math.min(radius, len1 * 0.45, len2 * 0.45);
-                    const sx = curr[0] - (v1x / len1) * r, sy = curr[1] - (v1y / len1) * r;
-                    const ex = curr[0] + (v2x / len2) * r, ey = curr[1] + (v2y / len2) * r;
-                    d += ` L ${sx.toFixed(2)} ${sy.toFixed(2)}`;
-                    if (mode === "chamfer") {
-                        d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
-                    } else {
-                        const cross = v1x * v2y - v1y * v2x;
-                        const sweep = cross >= 0 ? 1 : 0;
-                        d += ` A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 ${sweep} ${ex.toFixed(2)} ${ey.toFixed(2)}`;
-                    }
-                }
-                const last = points[points.length - 1];
-                d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
-                return d;
+                return segments;
             }
 
-            function applyTraceOffsets(pts, cfg) {
-                if (!pts || pts.length <= 2) return pts;
-                const mid = Math.floor(pts.length / 2);
-                return pts.map((p, idx) => {
-                    if (idx === 0 || idx === pts.length - 1) return [p[0], p[1]];
-                    const ex = idx === mid ? cfg.bx : 0;
-                    const ey = idx === mid ? cfg.by : 0;
-                    return [+(p[0] + cfg.dx + ex).toFixed(2), +(p[1] + cfg.dy + ey).toFixed(2)];
-                });
+            function buildSingleSegPath(pts) {
+                if (!pts || pts.length < 2) return "";
+                return `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)} L ${pts[1][0].toFixed(2)} ${pts[1][1].toFixed(2)}`;
             }
 
             function drawDimH(x1, x2, y, label, textOffsetY = -1.3) {
@@ -879,6 +905,19 @@
                 }, dimLayer).textContent = label;
             }
 
+            function clientToBoardCoords(clientX, clientY) {
+                const rect = boardBg.getBoundingClientRect();
+                const boardW = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
+                const boardH = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
+                if (!rect.width || !rect.height) return { x: 0, y: 0 };
+                let x = ((clientX - rect.left) / rect.width) * boardW;
+                const y = ((clientY - rect.top) / rect.height) * boardH;
+                if (pcbSideView === "bottom") {
+                    x = boardW - x;
+                }
+                return { x, y };
+            }
+
             function renderPCB() {
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
@@ -892,7 +931,6 @@
                 const termH = 10.0;
                 const baseTermPinY = +(10.5 + state.sideTop).toFixed(2);
 
-                // Kiri = TTL to RS485, Kanan = ESP32-32UE
                 const totalModSpan = rsW + state.modGap + espW;
                 const baseRsX = +Math.max(10.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
                 const baseEspX = +(baseRsX + rsW + state.modGap).toFixed(2);
@@ -903,7 +941,6 @@
                 const espX = +(baseEspX + state.espDx).toFixed(2);
                 const espY = +(baseModY + state.espDy).toFixed(2);
 
-                // Terminal: Kiri = D+, D-, GND (RS485); Kanan = 0V, 5V (PWR)
                 const totalTermSpan = singleTermW * 3 + state.termHGap + singleTermW * 2;
                 const rsTermStartX = +Math.max(9.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
                 const pwrStartX = +(rsTermStartX + singleTermW * 3 + state.termHGap).toFixed(2);
@@ -916,7 +953,6 @@
                     t5v:  { x: pwrStartX + singleTermW * 1.5 + state.termOffsets.t5v.dx,  y: baseTermPinY + state.termOffsets.t5v.dy }
                 };
 
-                // Koordinat 19 pin kiri & kanan ESP32-32UE (pitch 2.54 mm, jarak baris 25.4 mm)
                 const espLeftPinX = +(espX + 1.5).toFixed(2);
                 const espRightPinX = +(espLeftPinX + 25.4).toFixed(2);
                 const espPinStartY = +(espY + 4.6).toFixed(2);
@@ -937,7 +973,6 @@
                 const pin5vY = rightPinY("5V");
                 const pin3v3Y = rightPinY("3V3");
 
-                // Koordinat pin TTL to RS485
                 const rsTopPinY = +(rsY + 2.4).toFixed(2);
                 const rsApX = +(rsX + 2.52).toFixed(2);
                 const rsBmX = +(rsApX + 5.08).toFixed(2);
@@ -983,148 +1018,174 @@
                     el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                const rad = state.bendRadius;
-
                 // Koridor atas bertingkat (di antara bawah terminal dan atas modul)
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(12.0, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(14.0, modTopEdgeY - termBottomEdgeY);
 
-                // Tingkat koridor atas dari atas ke bawah:
-                // yTopPE : PE -> terminal GND
-                // yTopBM : B- -> terminal D-
-                // yTopAP : A+ -> terminal D+
-                // yTop0V : 0V -> masuk koridor tengah ESP32
-                // yTop5V : 5V -> sisi kanan luar ESP32 -> pin 5V
-                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.16).toFixed(2);
-                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.32).toFixed(2);
-                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
-                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.64).toFixed(2);
-                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.80).toFixed(2);
+                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.14).toFixed(2);
+                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.28).toFixed(2);
+                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
+                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.56).toFixed(2);
+                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.70).toFixed(2);
+                // Tingkat koridor untuk pin 17 setelah naik melewati atas pin CLK
+                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.84).toFixed(2);
 
-                // Koridor tengah di antara dua baris pin ESP32 untuk 0V
-                const xMid0V = +(espLeftPinX + 12.7).toFixed(2);
+                // Koridor tengah di antara dua baris pin ESP32
+                const xMid17 = +(espLeftPinX + 9.2).toFixed(2);
+                const xMid0V = +(espLeftPinX + 15.8).toFixed(2);
 
-                // Koridor samping di antara RS485 dan ESP32:
-                // xSide16 : jalur 16 (RX2) bergerak ke samping menuju bawah pin R
-                // xSide17 : jalur 17 (TX2) bergerak ke samping menuju tengah bawah RS485 lalu ke pin T
+                // Titik di atas pin CLK untuk dilewati jalur 17
+                const yAboveClk = +(pinClkY - 2.2).toFixed(2);
+
+                // Koridor samping di antara RS485 dan ESP32
                 const gapLeft = rsX + rsW;
                 const gapRight = espX;
-                const xSide16 = +((gapLeft + gapRight) * 0.5 - 3.2).toFixed(2);
-                const xSide17 = +((gapLeft + gapRight) * 0.5 + 3.2).toFixed(2);
-
-                // Titik tengah bawah modul TTL-to-RS485 (di antara T dan R)
+                const xSide16 = +((gapLeft + gapRight) * 0.5 - 2.4).toFixed(2);
+                const xSide17 = +((gapLeft + gapRight) * 0.5 + 2.4).toFixed(2);
                 const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
-                // Koridor kanan luar: 3V3 turun & 5V naik ke pin 5V
+                // Koridor kanan luar
                 const xRight3V3 = +(espRightPinX + 3.0).toFixed(2);
                 const xRight5V  = +(espRightPinX + 6.0).toFixed(2);
 
                 // Koridor bawah bertingkat:
-                // yBot16  : jalur 16 (RX2) masuk ke pin R dari bawah tanpa melewati pad G (ttlGX) atau jalur 0V
-                // yBot0V  : jalur 0V/GND menuju pin G
-                // yBot3V3 : jalur 3V3 diturunkan paling bawah agar tidak bentrok dengan 0V/GND
+                // yBot16 : jalur 16 ke pin R (tidak melewati G atau 0V)
+                // yBot0V : jalur 0V ke pin G
+                // yBot3V3: jalur 3V3 ke pin V
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
                 const botFloorY = Math.min(h - 2.6, modMaxBotY + 1.8);
                 const yBot16  = +(botFloorY).toFixed(2);
                 const yBot0V  = +(botFloorY + 2.6).toFixed(2);
                 const yBot3V3 = +(botFloorY + 5.2).toFixed(2);
 
-                const tracePaths = {
-                    // RS485 A+, B-, PE -> koridor atas terpisah -> terminal D+, D-, GND
-                    nap: applyTraceOffsets([
+                const baseTracePts = {
+                    // D+, D-, GND ke A+, B-, PE memakai tingkat terpisah agar tidak bentrok/short
+                    nap: [
                         [rsApX, rsTopPinY],
                         [rsApX, yTopAP],
                         [termPos.tdp.x, yTopAP],
                         [termPos.tdp.x, termPos.tdp.y]
-                    ], state.traces.nap),
-
-                    nbm: applyTraceOffsets([
+                    ],
+                    nbm: [
                         [rsBmX, rsTopPinY],
                         [rsBmX, yTopBM],
                         [termPos.tdm.x, yTopBM],
                         [termPos.tdm.x, termPos.tdm.y]
-                    ], state.traces.nbm),
-
-                    npe: applyTraceOffsets([
+                    ],
+                    npe: [
                         [rsPeX, rsTopPinY],
                         [rsPeX, yTopPE],
                         [termPos.tgnd.x, yTopPE],
                         [termPos.tgnd.x, termPos.tgnd.y]
-                    ], state.traces.npe),
+                    ],
 
-                    // 5V (terminal kanan) -> koridor atas -> sisi kanan luar ESP32 -> pin 5V
-                    n5v: applyTraceOffsets([
+                    // 5V -> koridor atas -> sisi kanan luar ESP32 -> pin 5V
+                    n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
                         [termPos.t5v.x, yTop5V],
                         [xRight5V, yTop5V],
                         [xRight5V, pin5vY],
                         [espRightPinX, pin5vY]
-                    ], state.traces.n5v),
+                    ],
 
-                    // 0V (terminal kanan) -> koridor atas -> masuk koridor tengah ESP32 -> turun ke yBot0V -> naik ke TTL G
-                    ngnd: applyTraceOffsets([
+                    // 0V -> koridor atas -> koridor tengah kanan ESP32 -> turun ke yBot0V -> naik ke TTL G
+                    ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
                         [termPos.t0v.x, yTop0V],
                         [xMid0V, yTop0V],
                         [xMid0V, yBot0V],
                         [ttlGX, yBot0V],
                         [ttlGX, rsBotPinY]
-                    ], state.traces.ngnd),
+                    ],
 
-                    // Pin 17 (TX2) -> langsung ke samping ke xSide17 -> ke tengah bawah RS485 -> naik ke pin T
-                    ntx: applyTraceOffsets([
+                    // Cabang GND kiri ESP32 ke jalur 0V di tengah
+                    ngnd_branch: [
+                        [espLeftPinX, pinGndLeftY],
+                        [xMid0V, pinGndLeftY]
+                    ],
+
+                    // Pin 17 -> masuk ke tengah ESP32 -> naik ke atas pin CLK -> ke koridor atas yTop17 -> ke RS485 -> ke pin T
+                    ntx: [
                         [espLeftPinX, pinTx17Y],
-                        [xSide17, pinTx17Y],
-                        [xSide17, rsBotPinY + 1.2],
-                        [rsMidBottomX, rsBotPinY + 1.2],
+                        [xMid17, pinTx17Y],
+                        [xMid17, yAboveClk],
+                        [xSide17, yAboveClk],
+                        [xSide17, yTop17],
+                        [rsMidBottomX, yTop17],
                         [ttlTX, rsBotPinY]
-                    ], state.traces.ntx),
+                    ],
 
-                    // Pin 16 (RX2) -> ke samping ke xSide16 -> turun ke yBot16 -> ke bawah ttlRX -> naik ke pin R (tidak melewati G/0V)
-                    nrx: applyTraceOffsets([
+                    // Pin 16 -> ke samping xSide16 -> turun ke yBot16 -> ke bawah ttlRX -> naik ke pin R (tanpa lewat G atau 0V)
+                    nrx: [
                         [espLeftPinX, pinRx16Y],
                         [xSide16, pinRx16Y],
                         [xSide16, yBot16],
                         [ttlRX, yBot16],
                         [ttlRX, rsBotPinY]
-                    ], state.traces.nrx),
+                    ],
 
-                    // 3V3 (kanan bawah ESP32) -> turun ke koridor bawah tingkat terendah (yBot3V3) -> naik ke TTL V
-                    n3v3: applyTraceOffsets([
+                    // 3V3 -> koridor bawah tingkat terbawah -> naik ke TTL V
+                    n3v3: [
                         [espRightPinX, pin3v3Y],
                         [xRight3V3, pin3v3Y],
                         [xRight3V3, yBot3V3],
                         [ttlVX, yBot3V3],
                         [ttlVX, rsBotPinY]
-                    ], state.traces.n3v3)
+                    ]
                 };
 
-                // Cabang GND dari pin GND kiri ESP32 ke jalur 0V di koridor tengah
-                const gndBranchPts = applyTraceOffsets([
-                    [espLeftPinX, pinGndLeftY],
-                    [xMid0V, pinGndLeftY]
-                ], state.traces.ngnd);
-
+                const allTraceSegsMap = {};
                 TRACE_KEYS.forEach(k => {
                     const cfg = state.traces[k];
-                    const cls = ["copper-trace", cfg.power ? "is-power" : "", k === activeTraceKey ? "is-selected" : ""].filter(Boolean).join(" ");
-                    el("path", {
-                        class: cls,
-                        d: buildPath(tracePaths[k], cfg.bend, rad),
-                        stroke: k === activeTraceKey && !isBWMode ? "#facc15" : "#22c55e",
-                        "stroke-width": cfg.width
-                    }, copperLayer);
+                    const segs = buildTraceSegments(k, baseTracePts[k]);
+                    allTraceSegsMap[k] = segs;
+
+                    segs.forEach(seg => {
+                        const isSelected = (k === activeTraceKey && seg.segIdx === activeSegIdx);
+                        const cls = [
+                            "copper-trace",
+                            cfg.power ? "is-power" : "",
+                            isSelected ? "is-selected-seg" : ""
+                        ].filter(Boolean).join(" ");
+
+                        el("path", {
+                            class: cls,
+                            d: buildSingleSegPath(seg.pts),
+                            stroke: isSelected && !isBWMode ? "#facc15" : (k === activeTraceKey && !isBWMode ? "#4ade80" : "#22c55e"),
+                            "stroke-width": seg.width
+                        }, copperLayer);
+
+                        const hit = el("path", {
+                            class: "trace-hit-seg no-print",
+                            d: buildSingleSegPath(seg.pts),
+                            stroke: "transparent",
+                            "stroke-width": Math.max(2.6, seg.width + 1.8)
+                        }, copperLayer);
+
+                        hit.addEventListener("pointerdown", ev => {
+                            if (ev.button !== 0 && ev.pointerType === "mouse") return;
+                            ev.stopPropagation();
+                            activeTraceKey = k;
+                            activeSegIdx = seg.segIdx;
+                            const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+                            const sc = getSegCfg(k, seg.segIdx);
+                            draggingSeg = {
+                                traceKey: k,
+                                segIdx: seg.segIdx,
+                                startBoardX: pt.x,
+                                startBoardY: pt.y,
+                                origDx: sc.dx,
+                                origDy: sc.dy
+                            };
+                            document.getElementById("sel-active-trace").value = k;
+                            populateSegSelect();
+                            syncControls();
+                            renderPCB();
+                        });
+                    });
                 });
 
-                el("path", {
-                    class: ["copper-trace is-power", activeTraceKey === "ngnd" ? "is-selected" : ""].filter(Boolean).join(" "),
-                    d: buildPath(gndBranchPts, state.traces.ngnd.bend, rad),
-                    stroke: activeTraceKey === "ngnd" && !isBWMode ? "#facc15" : "#22c55e",
-                    "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.75)
-                }, copperLayer);
-
-                // Gambar Terminal Blok
                 TERMINAL_DEFS.forEach(def => {
                     const tp = termPos[def.key];
                     const bx = tp.x - singleTermW * 0.5;
@@ -1137,7 +1198,6 @@
                     el("text", { x: tp.x, y: by - 1.1, "font-size": 1.9, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
                 });
 
-                // Outline & silkscreen TTL to RS485
                 const espRect = { x: espX, y: espY, w: espW, h: espH };
                 const rsRect = { x: rsX, y: rsY, w: rsW, h: rsH };
                 const padRecords = [];
@@ -1157,7 +1217,6 @@
                 el("text", { x: ttlRX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
                 el("text", { x: ttlGX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
 
-                // Outline & silkscreen ESP32-32UE
                 el("rect", { x: espX, y: espY, width: espW, height: espH, rx: 1, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
                 const usbY = state.usbDir === "top" ? espY - 2.4 : espY + espH - 0.8;
                 el("rect", { x: espX + espW * 0.5 - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
@@ -1214,21 +1273,25 @@
                 document.getElementById("badge-pcb-size").innerHTML = `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
                 document.getElementById("readout-pcb-total").textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
 
-                // DRC: cek tepi papan, potongan bodi modul, jarak pad kaki, dan persilangan jalur
                 const issues = [];
                 if (espX < 2 || espX + espW > w - 2 || espY < 2 || espY + espH > h - 2) issues.push("ESP32 dekat/melewati batas tepi PCB.");
                 if (rsX < 2 || rsX + rsW > w - 2 || rsY < 2 || rsY + rsH > h - 2) issues.push("RS485 dekat/melewati batas tepi PCB.");
 
-                const allPolys = TRACE_KEYS.map(k => ({ key: k, pts: tracePaths[k] })).concat([{ key: "ngnd_branch", pts: gndBranchPts }]);
-                allPolys.forEach(item => {
-                    if (polylineCutsBox(item.pts, espRect)) issues.push(`Jalur ${item.key} memotong area ESP32.`);
-                    if (polylineCutsBox(item.pts, rsRect)) issues.push(`Jalur ${item.key} memotong area RS485.`);
-                    if (polylineHitsPad(item.pts, padRecords, 0.3)) issues.push(`Jalur ${item.key} terlalu dekat pad kaki.`);
+                const flatSegs = [];
+                TRACE_KEYS.forEach(k => {
+                    (allTraceSegsMap[k] || []).forEach(s => {
+                        flatSegs.push({ key: k, segIdx: s.segIdx, pts: s.pts });
+                        if (polylineCutsBox(s.pts, espRect)) issues.push(`${k} segmen #${s.segIdx + 1} memotong ESP32.`);
+                        if (polylineCutsBox(s.pts, rsRect)) issues.push(`${k} segmen #${s.segIdx + 1} memotong RS485.`);
+                        if (polylineHitsPad(s.pts, padRecords, 0.25)) issues.push(`${k} segmen #${s.segIdx + 1} dekat pad.`);
+                    });
                 });
-                for (let i = 0; i < allPolys.length; i++) {
-                    for (let j = i + 1; j < allPolys.length; j++) {
-                        if (polylineCrossesPolyline(allPolys[i].pts, allPolys[j].pts)) {
-                            issues.push(`Jalur ${allPolys[i].key} bersilangan dengan ${allPolys[j].key}.`);
+
+                for (let i = 0; i < flatSegs.length; i++) {
+                    for (let j = i + 1; j < flatSegs.length; j++) {
+                        if (flatSegs[i].key === flatSegs[j].key) continue;
+                        if (polylineCrossesPolyline(flatSegs[i].pts, flatSegs[j].pts)) {
+                            issues.push(`${flatSegs[i].key} silang dengan ${flatSegs[j].key}.`);
                         }
                     }
                 }
@@ -1241,7 +1304,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Pin 17 ke tengah RS485 lalu ke T • D+/D-/GND ke A+/B-/PE terpisah • Pin 16 ke R tanpa melewati G atau 0V.";
+                    drcDesc.textContent = "Pin 17 ke tengah ESP32 & atas CLK → T • D+/D-/GND terpisah • Pin 16 ke R tanpa melewati G atau 0V.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1253,22 +1316,45 @@
                 }
             }
 
+            function populateSegSelect() {
+                const selSeg = document.getElementById("sel-active-seg");
+                const count = currentSegCounts[activeTraceKey] || 1;
+                if (activeSegIdx >= count) activeSegIdx = 0;
+                selSeg.innerHTML = "";
+                for (let i = 0; i < count; i++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(i);
+                    opt.textContent = `Garis / Segmen #${i + 1}`;
+                    if (i === activeSegIdx) opt.selected = true;
+                    selSeg.appendChild(opt);
+                }
+            }
+
             function syncControls() {
+                populateSegSelect();
                 const tr = state.traces[activeTraceKey];
+                const sc = getSegCfg(activeTraceKey, activeSegIdx);
+                const effSegW = sc.width !== null ? sc.width : tr.width;
+
+                document.getElementById("label-seg-box").textContent = `Tarik Garis Segmen #${activeSegIdx + 1} (Independen)`;
+                document.getElementById("inp-seg-dx").value = String(sc.dx);
+                document.getElementById("inp-seg-dy").value = String(sc.dy);
+                document.getElementById("inp-seg-width").value = String(effSegW);
+
+                document.getElementById("val-seg-dx").textContent = `${sc.dx.toFixed(1)} mm`;
+                document.getElementById("val-seg-dy").textContent = `${sc.dy.toFixed(1)} mm`;
+                document.getElementById("val-seg-width").textContent = `${effSegW.toFixed(1)} mm`;
+                document.getElementById("readout-seg-xy").textContent = `X: ${fmtSigned(sc.dx)} | Y: ${fmtSigned(sc.dy)} mm`;
+
                 document.getElementById("inp-tr-dx").value = String(tr.dx);
                 document.getElementById("inp-tr-dy").value = String(tr.dy);
-                document.getElementById("inp-tr-bx").value = String(tr.bx);
-                document.getElementById("inp-tr-by").value = String(tr.by);
                 document.getElementById("inp-tr-width").value = String(tr.width);
                 document.getElementById("sel-tr-bend").value = tr.bend;
 
                 document.getElementById("val-tr-dx").textContent = `${tr.dx.toFixed(1)} mm`;
                 document.getElementById("val-tr-dy").textContent = `${tr.dy.toFixed(1)} mm`;
-                document.getElementById("val-tr-bx").textContent = `${tr.bx.toFixed(1)} mm`;
-                document.getElementById("val-tr-by").textContent = `${tr.by.toFixed(1)} mm`;
                 document.getElementById("val-tr-width").textContent = `${tr.width.toFixed(1)} mm`;
                 document.getElementById("readout-trace-xy").textContent = `X: ${fmtSigned(tr.dx)} | Y: ${fmtSigned(tr.dy)} mm`;
-                document.getElementById("readout-trace-bend").textContent = `BX: ${fmtSigned(tr.bx)} | BY: ${fmtSigned(tr.by)} mm`;
 
                 document.getElementById("inp-bend-radius").value = String(state.bendRadius);
                 document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
@@ -1308,20 +1394,74 @@
 
             document.getElementById("sel-active-trace").addEventListener("change", e => {
                 activeTraceKey = e.target.value;
+                activeSegIdx = 0;
                 syncControls();
                 renderPCB();
             });
-            ["dx", "dy", "bx", "by", "width"].forEach(prop => {
+
+            document.getElementById("sel-active-seg").addEventListener("change", e => {
+                activeSegIdx = parseInt(e.target.value, 10) || 0;
+                syncControls();
+                renderPCB();
+            });
+
+            function stepSeg(axis, delta) {
+                const sc = getSegCfg(activeTraceKey, activeSegIdx);
+                sc[axis] = Math.max(-25, Math.min(25, +(sc[axis] + delta).toFixed(1)));
+                syncControls();
+                renderPCB();
+            }
+
+            document.getElementById("btn-seg-left").addEventListener("click", () => stepSeg("dx", -0.5));
+            document.getElementById("btn-seg-right").addEventListener("click", () => stepSeg("dx", 0.5));
+            document.getElementById("btn-seg-up").addEventListener("click", () => stepSeg("dy", -0.5));
+            document.getElementById("btn-seg-down").addEventListener("click", () => stepSeg("dy", 0.5));
+
+            document.getElementById("inp-seg-dx").addEventListener("input", e => {
+                getSegCfg(activeTraceKey, activeSegIdx).dx = parseFloat(e.target.value) || 0;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("inp-seg-dy").addEventListener("input", e => {
+                getSegCfg(activeTraceKey, activeSegIdx).dy = parseFloat(e.target.value) || 0;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("inp-seg-width").addEventListener("input", e => {
+                getSegCfg(activeTraceKey, activeSegIdx).width = parseFloat(e.target.value) || 1.0;
+                syncControls();
+                renderPCB();
+            });
+
+            document.getElementById("btn-reset-seg").addEventListener("click", () => {
+                state.traces[activeTraceKey].segs[activeSegIdx] = { dx: 0, dy: 0, width: null };
+                syncControls();
+                renderPCB();
+                showToast(`Garis #${activeSegIdx + 1} direset.`);
+            });
+
+            ["dx", "dy"].forEach(prop => {
                 document.getElementById(`inp-tr-${prop}`).addEventListener("input", e => {
                     state.traces[activeTraceKey][prop] = parseFloat(e.target.value) || 0;
                     syncControls();
                     renderPCB();
                 });
             });
+
+            document.getElementById("inp-tr-width").addEventListener("input", e => {
+                const nw = parseFloat(e.target.value) || 1.0;
+                state.traces[activeTraceKey].width = nw;
+                const sc = getSegCfg(activeTraceKey, activeSegIdx);
+                if (sc.width === null) sc.width = nw;
+                syncControls();
+                renderPCB();
+            });
+
             document.getElementById("sel-tr-bend").addEventListener("change", e => {
                 state.traces[activeTraceKey].bend = e.target.value;
                 renderPCB();
             });
+
             function stepTrace(prop, delta) {
                 state.traces[activeTraceKey][prop] = Math.max(-20, Math.min(20, +(state.traces[activeTraceKey][prop] + delta).toFixed(1)));
                 syncControls();
@@ -1331,13 +1471,10 @@
             document.getElementById("btn-tr-right").addEventListener("click", () => stepTrace("dx", 0.5));
             document.getElementById("btn-tr-up").addEventListener("click", () => stepTrace("dy", -0.5));
             document.getElementById("btn-tr-down").addEventListener("click", () => stepTrace("dy", 0.5));
-            document.getElementById("btn-bend-left").addEventListener("click", () => stepTrace("bx", -0.5));
-            document.getElementById("btn-bend-right").addEventListener("click", () => stepTrace("bx", 0.5));
-            document.getElementById("btn-bend-up").addEventListener("click", () => stepTrace("by", -0.5));
-            document.getElementById("btn-bend-down").addEventListener("click", () => stepTrace("by", 0.5));
 
             document.getElementById("btn-reset-trace").addEventListener("click", () => {
-                state.traces[activeTraceKey] = Object.assign({}, DEFAULTS.traces[activeTraceKey]);
+                const base = DEFAULTS.traces[activeTraceKey];
+                state.traces[activeTraceKey] = Object.assign({}, base, { segs: {} });
                 syncControls();
                 renderPCB();
                 showToast("Jalur terpilih berhasil direset.");
@@ -1445,23 +1582,44 @@
                 scale = Math.min(3.0, Math.max(0.4, +(scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)));
                 applyZoomPan();
             }, { passive: false });
+
             canvasContainer.addEventListener("pointerdown", e => {
+                if (draggingSeg) return;
                 if (e.button !== 0 && e.pointerType === "mouse") return;
-                isDragging = true;
-                dragStartX = e.clientX - panX;
-                dragStartY = e.clientY - panY;
+                isPanning = true;
+                panStartX = e.clientX - panX;
+                panStartY = e.clientY - panY;
                 canvasContainer.setPointerCapture(e.pointerId);
             });
+
             canvasContainer.addEventListener("pointermove", e => {
-                if (!isDragging) return;
-                panX = e.clientX - dragStartX;
-                panY = e.clientY - dragStartY;
+                if (draggingSeg) {
+                    const pt = clientToBoardCoords(e.clientX, e.clientY);
+                    let dx = pt.x - draggingSeg.startBoardX;
+                    if (pcbSideView === "bottom") dx = -dx;
+                    const dy = pt.y - draggingSeg.startBoardY;
+                    const sc = getSegCfg(draggingSeg.traceKey, draggingSeg.segIdx);
+                    sc.dx = Math.max(-25, Math.min(25, +(draggingSeg.origDx + dx).toFixed(1)));
+                    sc.dy = Math.max(-25, Math.min(25, +(draggingSeg.origDy + dy).toFixed(1)));
+                    syncControls();
+                    renderPCB();
+                    return;
+                }
+                if (!isPanning) return;
+                panX = e.clientX - panStartX;
+                panY = e.clientY - panStartY;
                 applyZoomPan();
             });
-            canvasContainer.addEventListener("pointerup", e => {
-                isDragging = false;
+
+            function endPointerAction(e) {
+                if (draggingSeg) {
+                    draggingSeg = null;
+                }
+                isPanning = false;
                 if (canvasContainer.hasPointerCapture(e.pointerId)) canvasContainer.releasePointerCapture(e.pointerId);
-            });
+            }
+            canvasContainer.addEventListener("pointerup", endPointerAction);
+            canvasContainer.addEventListener("pointercancel", endPointerAction);
 
             document.getElementById("btn-dl-svg").addEventListener("click", () => {
                 const clone = svgRoot.cloneNode(true);
@@ -1500,8 +1658,8 @@
             });
 
             buildTerminalControls();
-            syncControls();
             renderPCB();
+            syncControls();
         })();
     </script>
 </body>
