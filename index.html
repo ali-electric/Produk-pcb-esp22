@@ -837,8 +837,6 @@
                 });
             }
 
-            // Setiap jalur membangun rangkaian titik yang terus menyatu (shared joints)
-            // dan mengunci titik awal (basePts[0]) serta titik akhir (basePts[last]) ke pad.
             function buildConnectedTrace(traceKey, basePts) {
                 const cfg = state.traces[traceKey];
                 const n = basePts.length;
@@ -847,8 +845,6 @@
                 const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
 
-                // Titik sambung internal i (1 .. n-1) mengikuti pergeseran segmen yang berdekatan,
-                // sementara titik 0 dan titik n tetap tepat berada di pad awal & akhir.
                 const joints = [ [basePts[0][0], basePts[0][1]] ];
                 for (let i = 1; i < n; i++) {
                     const scPrev = getSegCfg(traceKey, i - 1);
@@ -1044,7 +1040,6 @@
                     el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                // Koridor atas dengan jarak antar-jalur terpisah rapi (D+↔A+, D-↔B-, GND↔PE, 0V, 5V, TX2)
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(18.0, modTopEdgeY - termBottomEdgeY);
@@ -1075,10 +1070,6 @@
                 const yBot0V  = +(botFloorY + 2.6).toFixed(2);
                 const yBot3V3 = +(botFloorY + 5.2).toFixed(2);
 
-                // Rute rapi masing-masing punya jalur tersendiri:
-                // D+ -> A+ memakai koridor yTopAP
-                // D- -> B- memakai koridor yTopBM
-                // GND -> PE memakai koridor yTopPE
                 const baseTracePts = {
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
@@ -1152,7 +1143,6 @@
                     const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
                     if (isActiveTrace) clsBase.push("is-selected-seg");
 
-                    // Gambar jalur penuh yang terus menyatu sesuai gaya lekukan
                     el("path", {
                         class: clsBase.join(" "),
                         d: buildStyledTracePath(built.fullPts, cfg.bend, state.bendRadius),
@@ -1160,7 +1150,6 @@
                         "stroke-width": cfg.width
                     }, copperLayer);
 
-                    // Sorot segmen aktif & sediakan area tarik per segmen agar tetap menyatu
                     built.segments.forEach(seg => {
                         const isSelectedSeg = (k === activeTraceKey && seg.segIdx === activeSegIdx);
                         if (isSelectedSeg && !isBWMode) {
