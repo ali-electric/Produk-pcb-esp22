@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ESP32-32UE &amp; TTL to RS485</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Layout Tukar Posisi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -89,7 +89,7 @@
                 display: inline-block !important;
             }
             #pcb-svg-root {
-                width: var(--print-w, 106mm) !important;
+                width: var(--print-w, 114mm) !important;
                 height: var(--print-h, 104mm) !important;
                 max-width: none !important;
                 max-height: none !important;
@@ -112,7 +112,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; TTL to RS485 (42.8 × 15.2 mm) • Routing Anti-Bentrok</p>
+                <p class="text-xs text-slate-400">RS485 &amp; D+/D-/GND di Kiri • ESP32-32UE &amp; 0V/5V di Kanan • 0V Lewat Tengah ESP32 • 16/17 ke Samping</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -121,7 +121,7 @@
             </div>
             <div id="badge-pcb-size" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                 <span class="text-emerald-400 font-semibold">PCB:</span>
-                <span class="text-white">106.0 × 104.0 mm</span>
+                <span class="text-white">114.0 × 104.0 mm</span>
             </div>
             <div id="badge-drc" class="bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold">
                 DRC: AMAN
@@ -158,7 +158,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    0V di kiri, 5V di kanan • Jalur 16 &amp; 17 lewat tengah ESP32 ke bawah • RS485 ke terminal terpisah bertingkat.
+                    RS485 + D+/D-/GND di kiri, ESP32 + 0V/5V di kanan • 0V melewati tengah ESP32 • Pin 16 &amp; 17 langsung ke samping menuju R &amp; T.
                 </p>
             </div>
 
@@ -194,10 +194,10 @@
                         <label for="sel-active-trace" class="text-xs text-slate-300 block">Pilih Jalur Tembaga:</label>
                         <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
                             <option value="n5v">5V (Terminal 5V → ESP32 5V)</option>
-                            <option value="ngnd">0V / GND (Terminal 0V → ESP32 GND &amp; RS485 G)</option>
+                            <option value="ngnd">0V / GND (Terminal 0V → Tengah ESP32 → GND &amp; RS485 G)</option>
                             <option value="n3v3">3V3 (ESP32 3V3 → RS485 V)</option>
-                            <option value="ntx">TX2 / GPIO17 (ESP32 17 → RS485 T)</option>
-                            <option value="nrx">RX2 / GPIO16 (ESP32 16 → RS485 R)</option>
+                            <option value="ntx">TX2 / GPIO17 (ESP32 17 → Samping → RS485 T)</option>
+                            <option value="nrx">RX2 / GPIO16 (ESP32 16 → Samping → RS485 R)</option>
                             <option value="nap">RS485 A+ (Modul A+ → Terminal D+)</option>
                             <option value="nbm">RS485 B- (Modul B- → Terminal D-)</option>
                             <option value="npe">RS485 PE (Modul PE → Terminal GND)</option>
@@ -302,7 +302,7 @@
                     </div>
                     <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                         <span class="text-slate-400">Total Papan:</span>
-                        <span id="readout-pcb-total" class="text-emerald-300 font-semibold">106.0 × 104.0 mm</span>
+                        <span id="readout-pcb-total" class="text-emerald-300 font-semibold">114.0 × 104.0 mm</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -340,25 +340,25 @@
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-board-w" class="text-slate-300">Lebar Dasar</label>
-                                <span id="val-board-w" class="font-mono text-white">106.0</span>
+                                <span id="val-board-w" class="font-mono text-white">114.0</span>
                             </div>
-                            <input id="inp-board-w" type="range" min="90" max="155" step="0.5" value="106" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-w" type="range" min="95" max="165" step="0.5" value="114" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-board-h" class="text-slate-300">Tinggi Dasar</label>
                                 <span id="val-board-h" class="font-mono text-white">104.0</span>
                             </div>
-                            <input id="inp-board-h" type="range" min="90" max="155" step="0.5" value="104" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-h" type="range" min="95" max="165" step="0.5" value="104" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
                     <div>
                         <div class="flex justify-between text-[11px]">
-                            <label for="inp-mod-gap" class="text-slate-300">Jarak Antar Modul ESP32 ↔ RS485</label>
-                            <span id="val-mod-gap" class="font-mono text-emerald-300">18.0 mm</span>
+                            <label for="inp-mod-gap" class="text-slate-300">Jarak Antar Modul RS485 ↔ ESP32</label>
+                            <span id="val-mod-gap" class="font-mono text-emerald-300">24.0 mm</span>
                         </div>
-                        <input id="inp-mod-gap" type="range" min="10" max="45" step="0.5" value="18" class="w-full accent-emerald-400 cursor-pointer">
+                        <input id="inp-mod-gap" type="range" min="16" max="50" step="0.5" value="24" class="w-full accent-emerald-400 cursor-pointer">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -371,10 +371,10 @@
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
-                                <label for="inp-term-hgap" class="text-slate-300">PWR ↔ RS485</label>
-                                <span id="val-term-hgap" class="font-mono text-white">16.0</span>
+                                <label for="inp-term-hgap" class="text-slate-300">RS485 ↔ PWR</label>
+                                <span id="val-term-hgap" class="font-mono text-white">18.0</span>
                             </div>
-                            <input id="inp-term-hgap" type="range" min="10" max="40" step="0.5" value="16" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-term-hgap" type="range" min="12" max="42" step="0.5" value="18" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -520,9 +520,9 @@
 
                     <g id="pcb-svg-content">
                         <g id="pcb-mirrored-group">
-                            <rect id="pcb-board-bg" x="0" y="0" width="106" height="104" rx="3" ry="3"
+                            <rect id="pcb-board-bg" x="0" y="0" width="114" height="104" rx="3" ry="3"
                                   fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
-                            <rect id="layer-grid-1mm" x="0" y="0" width="106" height="104" rx="3" ry="3"
+                            <rect id="layer-grid-1mm" x="0" y="0" width="114" height="104" rx="3" ry="3"
                                   fill="url(#grid5mm)" pointer-events="none"/>
                             <g id="layer-mounting"></g>
                             <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
@@ -549,13 +549,13 @@
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
 
-            // Posisi terminal PWR: 0V di kiri, 5V di kanan
+            // Posisi terminal ditukar: kiri = D+, D-, GND (RS485); kanan = 0V, 5V (PWR)
             const TERMINAL_DEFS = [
-                { key: "t0v", label: "0V", group: "PWR", color: "#38bdf8" },
-                { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" },
                 { key: "tdp", label: "D+", group: "RS485", color: "#4ade80" },
                 { key: "tdm", label: "D-", group: "RS485", color: "#4ade80" },
-                { key: "tgnd", label: "GND", group: "RS485", color: "#4ade80" }
+                { key: "tgnd", label: "GND", group: "RS485", color: "#4ade80" },
+                { key: "t0v", label: "0V", group: "PWR", color: "#38bdf8" },
+                { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
             const TRACE_KEYS = ["n5v", "ngnd", "n3v3", "ntx", "nrx", "nap", "nbm", "npe"];
@@ -583,17 +583,17 @@
                 };
             }
 
-            // Ruang vertikal & horizontal cukup agar semua koridor jalur terpisah rapi tanpa memotong bodi modul
+            // Layout ditukar: Kiri = TTL to RS485 + D+/D-/GND; Kanan = ESP32-32UE + 0V/5V
             const DEFAULTS = {
-                boardW: 106.0,
+                boardW: 114.0,
                 boardH: 104.0,
                 sideTop: 0.0,
                 sideBottom: 0.0,
                 sideLeft: 0.0,
                 sideRight: 0.0,
-                modGap: 18.0,
+                modGap: 24.0,
                 termVGap: 24.0,
-                termHGap: 16.0,
+                termHGap: 18.0,
                 usbDir: "top",
                 espDx: 0.0,
                 espDy: 0.0,
@@ -884,36 +884,37 @@
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
 
-                const espW = 28.4;
-                const espH = 55.0;
                 const rsW = 15.2;
                 const rsH = 42.8;
+                const espW = 28.4;
+                const espH = 55.0;
 
                 const singleTermW = 5.08;
                 const termH = 10.0;
                 const baseTermPinY = +(10.5 + state.sideTop).toFixed(2);
 
-                const totalModSpan = espW + state.modGap + rsW;
-                const baseEspX = +Math.max(9.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
-                const baseRsX = +(baseEspX + espW + state.modGap).toFixed(2);
+                // Posisi ditukar: Kiri = TTL to RS485, Kanan = ESP32-32UE
+                const totalModSpan = rsW + state.modGap + espW;
+                const baseRsX = +Math.max(10.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
+                const baseEspX = +(baseRsX + rsW + state.modGap).toFixed(2);
                 const baseModY = +(5.5 + state.sideTop + termH + state.termVGap).toFixed(2);
 
-                const espX = +(baseEspX + state.espDx).toFixed(2);
-                const espY = +(baseModY + state.espDy).toFixed(2);
                 const rsX = +(baseRsX + state.rsDx).toFixed(2);
                 const rsY = +(baseModY + state.rsDy).toFixed(2);
+                const espX = +(baseEspX + state.espDx).toFixed(2);
+                const espY = +(baseModY + state.espDy).toFixed(2);
 
-                const totalTermSpan = singleTermW * 2 + state.termHGap + singleTermW * 3;
-                const pwrStartX = +Math.max(8.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
-                const rsTermStartX = +(pwrStartX + singleTermW * 2 + state.termHGap).toFixed(2);
+                // Terminal ditukar: Kiri = D+, D-, GND (RS485); Kanan = 0V, 5V (PWR)
+                const totalTermSpan = singleTermW * 3 + state.termHGap + singleTermW * 2;
+                const rsTermStartX = +Math.max(9.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
+                const pwrStartX = +(rsTermStartX + singleTermW * 3 + state.termHGap).toFixed(2);
 
-                // 0V di kiri, 5V di kanan, lalu D+, D-, GND
                 const termPos = {
-                    t0v:  { x: pwrStartX + singleTermW * 0.5 + state.termOffsets.t0v.dx,  y: baseTermPinY + state.termOffsets.t0v.dy },
-                    t5v:  { x: pwrStartX + singleTermW * 1.5 + state.termOffsets.t5v.dx,  y: baseTermPinY + state.termOffsets.t5v.dy },
                     tdp:  { x: rsTermStartX + singleTermW * 0.5 + state.termOffsets.tdp.dx, y: baseTermPinY + state.termOffsets.tdp.dy },
                     tdm:  { x: rsTermStartX + singleTermW * 1.5 + state.termOffsets.tdm.dx, y: baseTermPinY + state.termOffsets.tdm.dy },
-                    tgnd: { x: rsTermStartX + singleTermW * 2.5 + state.termOffsets.tgnd.dx, y: baseTermPinY + state.termOffsets.tgnd.dy }
+                    tgnd: { x: rsTermStartX + singleTermW * 2.5 + state.termOffsets.tgnd.dx, y: baseTermPinY + state.termOffsets.tgnd.dy },
+                    t0v:  { x: pwrStartX + singleTermW * 0.5 + state.termOffsets.t0v.dx,  y: baseTermPinY + state.termOffsets.t0v.dy },
+                    t5v:  { x: pwrStartX + singleTermW * 1.5 + state.termOffsets.t5v.dx,  y: baseTermPinY + state.termOffsets.t5v.dy }
                 };
 
                 // Koordinat 19 pin kiri & kanan ESP32-32UE (pitch 2.54 mm, jarak baris 25.4 mm)
@@ -982,38 +983,41 @@
                     el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                // Koridor routing terpisah bertingkat (atas, tengah ESP32, kiri luar, dan bawah di bawah modul)
+                // Koridor terpisah bertingkat untuk layout ditukar:
+                // - Jalur 0V masuk ke koridor tengah di antara pin kiri & kanan ESP32 (jauh dari pad pin), lalu turun ke koridor bawah menuju GND/G
+                // - Pin 16 (RX2) & 17 (TX2) bergerak langsung ke samping (ke kiri melewati celah antar modul) menuju pin R & T TTL
                 const rad = state.bendRadius;
 
-                // Koridor atas (di antara terminal y≈15.5 dan modul y≈39.5)
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(8.0, modTopEdgeY - termBottomEdgeY);
-                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.14).toFixed(2);
-                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.30).toFixed(2);
-                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.46).toFixed(2);
-                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.62).toFixed(2);
-                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.78).toFixed(2);
+                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.16).toFixed(2);
+                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.34).toFixed(2);
+                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.52).toFixed(2);
+                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.70).toFixed(2);
+                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.88).toFixed(2);
 
-                // Koridor tengah di antara dua baris pin ESP32 (jauh dari pad kaki pin)
-                const xMid16 = +(espLeftPinX + 10.2).toFixed(2);
-                const xMid17 = +(espLeftPinX + 15.2).toFixed(2);
+                // Koridor tengah di antara dua baris pin ESP32 untuk 0V
+                const xMid0V = +(espLeftPinX + 12.7).toFixed(2);
 
-                // Koridor kiri luar & kanan luar
-                const xLeftGND = +Math.max(1.8, espX - 5.2).toFixed(2);
-                const xRight5V = +(espRightPinX + 4.4).toFixed(2);
+                // Koridor samping di antara RS485 dan ESP32 untuk jalur 16 (R) & 17 (T)
+                const gapLeft = rsX + rsW;
+                const gapRight = espX;
+                const xSide16 = +((gapLeft + gapRight) * 0.5 - 2.4).toFixed(2);
+                const xSide17 = +((gapLeft + gapRight) * 0.5 + 2.4).toFixed(2);
 
-                // Koridor bawah (di bawah modul ESP32 y=espY+espH dan RS485 y=rsY+rsH)
+                // Koridor kanan luar untuk 5V dan 3V3
+                const xRight3V3 = +(espRightPinX + 3.2).toFixed(2);
+                const xRight5V = +(espRightPinX + 5.6).toFixed(2);
+
+                // Koridor bawah bertingkat di bawah kedua modul
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const botFloorY = Math.min(h - 2.4, modMaxBotY + 2.4);
+                const botFloorY = Math.min(h - 2.2, modMaxBotY + 2.2);
                 const yBot3V3 = +(botFloorY).toFixed(2);
-                const yBot16  = +(botFloorY + 2.0).toFixed(2);
-                const yBot17  = +(botFloorY + 4.0).toFixed(2);
-                const yBotGND = +(botFloorY + 6.0).toFixed(2);
+                const yBot0V  = +(botFloorY + 2.2).toFixed(2);
 
-                // RS485 A+, B-, PE naik ke koridor atas lalu belok ke terminal D+, D-, GND
-                // Perhatikan: tgnd.x > tdm.x > tdp.x dan yTopPE < yTopBM < yTopAP sehingga jalur tidak saling silang
                 const tracePaths = {
+                    // RS485 A+, B-, PE -> koridor atas -> terminal D+, D-, GND
                     nap: applyTraceOffsets([
                         [rsApX, rsTopPinY],
                         [rsApX, yTopAP],
@@ -1035,7 +1039,7 @@
                         [termPos.tgnd.x, termPos.tgnd.y]
                     ], state.traces.npe),
 
-                    // 5V (terminal kanan) -> koridor atas -> sisi kanan luar ESP32 -> pin 5V
+                    // 5V (terminal kanan atas) -> koridor atas -> sisi kanan luar ESP32 -> pin 5V
                     n5v: applyTraceOffsets([
                         [termPos.t5v.x, termPos.t5v.y],
                         [termPos.t5v.x, yTop5V],
@@ -1044,46 +1048,47 @@
                         [espRightPinX, pin5vY]
                     ], state.traces.n5v),
 
-                    // 3V3 (kanan bawah ESP32) -> koridor bawah tingkat 1 -> naik ke TTL V
-                    n3v3: applyTraceOffsets([
-                        [espRightPinX, pin3v3Y],
-                        [ttlVX, pin3v3Y],
-                        [ttlVX, rsBotPinY]
-                    ], state.traces.n3v3),
-
-                    // Pin 16 (RX2 kiri ESP32) -> masuk tengah ESP32 -> turun ke koridor bawah tingkat 2 -> naik ke TTL R
-                    nrx: applyTraceOffsets([
-                        [espLeftPinX, pinRx16Y],
-                        [xMid16, pinRx16Y],
-                        [xMid16, yBot16],
-                        [ttlRX, yBot16],
-                        [ttlRX, rsBotPinY]
-                    ], state.traces.nrx),
-
-                    // Pin 17 (TX2 kiri ESP32) -> masuk tengah ESP32 -> turun ke koridor bawah tingkat 3 -> naik ke TTL T
-                    ntx: applyTraceOffsets([
-                        [espLeftPinX, pinTx17Y],
-                        [xMid17, pinTx17Y],
-                        [xMid17, yBot17],
-                        [ttlTX, yBot17],
-                        [ttlTX, rsBotPinY]
-                    ], state.traces.ntx),
-
-                    // 0V/GND (terminal kiri) -> koridor atas -> sisi kiri luar -> koridor bawah tingkat 4 -> naik ke TTL G
+                    // 0V (terminal kanan) -> koridor atas -> masuk koridor tengah ESP32 -> turun ke koridor bawah -> naik ke TTL G
                     ngnd: applyTraceOffsets([
                         [termPos.t0v.x, termPos.t0v.y],
                         [termPos.t0v.x, yTop0V],
-                        [xLeftGND, yTop0V],
-                        [xLeftGND, yBotGND],
-                        [ttlGX, yBotGND],
+                        [xMid0V, yTop0V],
+                        [xMid0V, yBot0V],
+                        [ttlGX, yBot0V],
                         [ttlGX, rsBotPinY]
-                    ], state.traces.ngnd)
+                    ], state.traces.ngnd),
+
+                    // Pin 16 (RX2 kiri ESP32) -> langsung ke samping -> ke pin R modul TTL to RS485
+                    nrx: applyTraceOffsets([
+                        [espLeftPinX, pinRx16Y],
+                        [xSide16, pinRx16Y],
+                        [xSide16, rsBotPinY],
+                        [ttlRX, rsBotPinY]
+                    ], state.traces.nrx),
+
+                    // Pin 17 (TX2 kiri ESP32) -> langsung ke samping -> ke pin T modul TTL to RS485
+                    ntx: applyTraceOffsets([
+                        [espLeftPinX, pinTx17Y],
+                        [xSide17, pinTx17Y],
+                        [xSide17, rsBotPinY + 1.4],
+                        [ttlTX, rsBotPinY + 1.4],
+                        [ttlTX, rsBotPinY]
+                    ], state.traces.ntx),
+
+                    // 3V3 (kanan bawah ESP32) -> koridor kanan luar -> koridor bawah -> naik ke TTL V
+                    n3v3: applyTraceOffsets([
+                        [espRightPinX, pin3v3Y],
+                        [xRight3V3, pin3v3Y],
+                        [xRight3V3, yBot3V3],
+                        [ttlVX, yBot3V3],
+                        [ttlVX, rsBotPinY]
+                    ], state.traces.n3v3)
                 };
 
-                // Cabang GND dari pin GND kiri ESP32 ke bus GND kiri luar
+                // Cabang GND dari pin GND kiri ESP32 ke jalur 0V di koridor tengah
                 const gndBranchPts = applyTraceOffsets([
                     [espLeftPinX, pinGndLeftY],
-                    [xLeftGND, pinGndLeftY]
+                    [xMid0V, pinGndLeftY]
                 ], state.traces.ngnd);
 
                 TRACE_KEYS.forEach(k => {
@@ -1117,11 +1122,27 @@
                     el("text", { x: tp.x, y: by - 1.1, "font-size": 1.9, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
                 });
 
-                // Outline & silkscreen ESP32-32UE
+                // Outline & silkscreen TTL to RS485
                 const espRect = { x: espX, y: espY, w: espW, h: espH };
                 const rsRect = { x: rsX, y: rsY, w: rsW, h: rsH };
                 const padRecords = [];
 
+                el("rect", { x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
+                const rsCX = rsX + rsW * 0.5;
+                el("text", { x: rsCX, y: rsY + 19.5, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "WAVESHARE";
+                el("text", { x: rsCX, y: rsY + 22.0, "font-size": 1.4, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "TTL to RS485";
+                el("text", { x: rsCX, y: rsY + 24.4, "font-size": 1.3, "text-anchor": "middle", fill: "#a855f7" }, silkLayer).textContent = "15.2 × 42.8 mm";
+
+                el("text", { x: rsApX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "A+";
+                el("text", { x: rsBmX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "B-";
+                el("text", { x: rsPeX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "PE";
+
+                el("text", { x: ttlVX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#fbbf24" }, silkLayer).textContent = "V";
+                el("text", { x: ttlTX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#34d399" }, silkLayer).textContent = "T";
+                el("text", { x: ttlRX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
+                el("text", { x: ttlGX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
+
+                // Outline & silkscreen ESP32-32UE
                 el("rect", { x: espX, y: espY, width: espW, height: espH, rx: 1, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
                 const usbY = state.usbDir === "top" ? espY - 2.4 : espY + espH - 0.8;
                 el("rect", { x: espX + espW * 0.5 - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
@@ -1147,22 +1168,6 @@
                     }, silkLayer).textContent = pName;
                 });
 
-                // Outline & silkscreen TTL to RS485
-                el("rect", { x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
-                const rsCX = rsX + rsW * 0.5;
-                el("text", { x: rsCX, y: rsY + 19.5, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "WAVESHARE";
-                el("text", { x: rsCX, y: rsY + 22.0, "font-size": 1.4, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "TTL to RS485";
-                el("text", { x: rsCX, y: rsY + 24.4, "font-size": 1.3, "text-anchor": "middle", fill: "#a855f7" }, silkLayer).textContent = "15.2 × 42.8 mm";
-
-                el("text", { x: rsApX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "A+";
-                el("text", { x: rsBmX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "B-";
-                el("text", { x: rsPeX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "PE";
-
-                el("text", { x: ttlVX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#fbbf24" }, silkLayer).textContent = "V";
-                el("text", { x: ttlTX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#34d399" }, silkLayer).textContent = "T";
-                el("text", { x: ttlRX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
-                el("text", { x: ttlGX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
-
                 function addPad(px, py, rOut, rIn, color) {
                     const scaledR = +(rOut * pScale).toFixed(2);
                     padRecords.push({ x: px, y: py, r: scaledR });
@@ -1183,11 +1188,11 @@
 
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
-                drawDimH(espX, espX + espW, espY - 2.2, `28.4 mm`);
-                drawDimV(espY, espY + espH, espX - 2.6, `55.0 mm`);
-                drawDimH(espLeftPinX, espRightPinX, espY + espH - 8.5, `25.4 mm`);
                 drawDimH(rsX, rsX + rsW, rsY - 2.2, `15.2 mm`);
-                drawDimV(rsY, rsY + rsH, rsX + rsW + 2.6, `42.8 mm`, 2.0);
+                drawDimV(rsY, rsY + rsH, rsX - 2.6, `42.8 mm`);
+                drawDimH(espX, espX + espW, espY - 2.2, `28.4 mm`);
+                drawDimV(espY, espY + espH, espX + espW + 2.6, `55.0 mm`, 2.0);
+                drawDimH(espLeftPinX, espRightPinX, espY + espH - 8.5, `25.4 mm`);
                 drawDimH(rsApX, rsBmX, rsTopPinY - 2.6, `5.08`, -0.8);
                 drawDimH(ttlVX, ttlTX, rsBotPinY + 2.8, `2.54`, 2.0);
 
@@ -1221,7 +1226,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "0V kiri, 5V kanan • Jalur 16 & 17 melewati tengah ESP32 ke bawah • RS485 ke terminal bertingkat tanpa silang/konslet.";
+                    drcDesc.textContent = "RS485 & D+/D-/GND di kiri, ESP32 & 0V/5V di kanan • 0V lewat tengah ESP32 • Pin 16 & 17 langsung ke samping menuju R & T.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
