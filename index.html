@@ -1,0 +1,1090 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PCB Studio 1-Layer: ESP32 38-Pin + Waveshare TTL to RS485 (C)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .pcb-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .pcb-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .pcb-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 8mm; }
+      body { background: #ffffff !important; color: #000000 !important; margin: 0 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      #print-stage {
+        border: none !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+        min-height: auto !important;
+      }
+      #pcb-wrapper { transform: none !important; display: inline-block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="no-print bg-slate-900/95 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-[1520px] mx-auto px-4 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            PCB Studio 1-Layer: ESP32 38-Pin + Waveshare TTL to RS485 (C)
+          </h1>
+          <p id="header-meta" class="text-xs text-slate-400 font-mono-tech">
+            72mm × 76mm • 3.3V Logic Safe • Isolated RS485 (PM Schneider) • Editable Full Studio
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btn-undo" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium disabled:opacity-40 cursor-pointer" title="Undo (Ctrl+Z)">Undo</button>
+        <button id="btn-redo" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium disabled:opacity-40 cursor-pointer" title="Redo (Ctrl+Y)">Redo</button>
+        <button id="btn-reset" class="px-3 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 text-xs sm:text-sm font-medium cursor-pointer">Reset</button>
+        <button id="btn-export-json" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium cursor-pointer">Export JSON</button>
+        <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium cursor-pointer">
+          Import JSON
+          <input id="input-import-json" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="btn-export-svg" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">Export SVG</button>
+        <button id="btn-print" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-900/30 cursor-pointer">Print 1:1</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secondary Toolbar -->
+  <section class="no-print bg-slate-900 border-b border-slate-800">
+    <div class="max-w-[1520px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- View Modes -->
+      <div class="flex flex-wrap items-center gap-1.5" id="mode-buttons">
+        <button data-mode="full" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-emerald-500/20 border-emerald-500/60 text-emerald-300">Full View</button>
+        <button data-mode="copper" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">Copper Normal (B&amp;W)</button>
+        <button data-mode="mirror" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">Copper Mirror (1:1)</button>
+        <button data-mode="silk" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">Silkscreen</button>
+      </div>
+
+      <!-- Tool & Zoom Controls -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-400">Mode Edit:</span>
+        <button data-tool="auto" class="tool-btn px-2.5 py-1.5 rounded-lg border cursor-pointer bg-sky-500/20 border-sky-500/60 text-sky-300">Komponen &amp; Jalur</button>
+        <button data-tool="trace" class="tool-btn px-2.5 py-1.5 rounded-lg border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">Fokus Jalur</button>
+        <button data-tool="jumper" class="tool-btn px-2.5 py-1.5 rounded-lg border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700">Toggle Jumper 0Ω</button>
+
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer">
+          <input id="chk-show-handles" type="checkbox" checked class="accent-emerald-400" />
+          Vertex Handles
+        </label>
+
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer">
+          <input id="chk-pin-labels" type="checkbox" checked class="accent-emerald-400" />
+          Pin Labels
+        </label>
+
+        <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">
+          Snap:
+          <select id="sel-snap" class="bg-slate-950 text-emerald-300 rounded px-1.5 py-0.5 border border-slate-700 font-mono-tech">
+            <option value="0.25">0.25 mm</option>
+            <option value="0.5">0.5 mm</option>
+            <option value="1" selected>1.0 mm</option>
+            <option value="2.54">2.54 mm</option>
+          </select>
+        </label>
+
+        <div class="flex items-center gap-1 ml-1">
+          <button id="zoom-out" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold cursor-pointer">-</button>
+          <span id="zoom-label" class="font-mono-tech w-12 text-center text-emerald-400">125%</span>
+          <button id="zoom-in" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold cursor-pointer">+</button>
+          <button id="zoom-reset" class="px-2 h-7 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">1:1</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast Notification -->
+  <div id="toast-bar" class="no-print hidden max-w-[1520px] w-full mx-auto px-4 pt-3">
+    <div id="toast-box" class="px-4 py-2 rounded-xl text-xs font-medium border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 flex items-center justify-between">
+      <span id="toast-msg">Siap.</span>
+      <button id="toast-close" class="text-slate-300 hover:text-white ml-4 cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1520px] w-full mx-auto px-4 py-4 flex-1 flex flex-col gap-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- PCB Canvas Stage -->
+      <section id="print-stage" class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-8 overflow-auto pcb-scroll flex items-center justify-center min-h-[600px] shadow-inner">
+        <div id="pcb-wrapper" class="transition-transform duration-100 origin-center inline-block">
+          <svg id="pcb-svg" xmlns="http://www.w3.org/2000/svg" class="block select-none">
+            <defs>
+              <pattern id="grid-1mm" width="1" height="1" patternUnits="userSpaceOnUse">
+                <path d="M 1 0 L 0 0 0 1" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="0.04"/>
+              </pattern>
+              <pattern id="grid-5mm" width="5" height="5" patternUnits="userSpaceOnUse">
+                <rect width="5" height="5" fill="url(#grid-1mm)"/>
+                <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="0.09"/>
+              </pattern>
+            </defs>
+
+            <g id="pcb-board-group">
+              <rect id="board-bg" fill="#0b3b24" stroke="#34d399" stroke-width="0.4"/>
+              <rect id="board-grid" fill="url(#grid-5mm)"/>
+              <rect id="board-cutline" fill="none" stroke="#000000" stroke-width="0.28" stroke-dasharray="1.6,1.1" visibility="hidden"/>
+
+              <g id="layer-copper">
+                <g id="copper-traces"></g>
+                <g id="copper-jumpers"></g>
+                <g id="copper-pads"></g>
+              </g>
+
+              <g id="layer-drills"></g>
+
+              <g id="layer-silkscreen">
+                <g id="silk-frames"></g>
+                <g id="silk-artwork"></g>
+                <g id="silk-labels"></g>
+              </g>
+
+              <g id="layer-handles"></g>
+            </g>
+
+            <!-- Non-mirrored Badge for Toner Transfer Print -->
+            <text id="mirror-badge" font-size="2.3" font-weight="bold" fill="#dc2626" text-anchor="middle" font-family="JetBrains Mono, monospace" visibility="hidden">
+              MIRROR — SIAP CETAK TONER TRANSFER (SKALA 1:1)
+            </text>
+
+            <!-- 10mm Scale Bar (Always Normal) -->
+            <g id="calibration-ruler"></g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Inspector Sidebar -->
+      <aside class="no-print lg:col-span-4 flex flex-col gap-4">
+
+        <!-- Live DRC -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              Live DRC (1-Layer &amp; Isolasi)
+            </h2>
+            <span id="drc-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono-tech bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">PASS</span>
+          </div>
+          <div id="drc-list" class="space-y-1.5 text-xs font-mono-tech text-slate-300 max-h-36 overflow-y-auto"></div>
+        </div>
+
+        <!-- Board Dimensions & Spacing -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white mb-3">Ukuran Board &amp; Jarak (Spacing)</h2>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Lebar PCB (mm)</label>
+              <input id="inp-board-w" type="number" min="65" max="160" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono-tech" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Tinggi PCB (mm)</label>
+              <input id="inp-board-h" type="number" min="70" max="180" step="1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono-tech" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Radius Sudut (mm)</label>
+              <input id="inp-board-r" type="number" min="0" max="12" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono-tech" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Inset Lubang M3 (mm)</label>
+              <input id="inp-hole-inset" type="number" min="2.5" max="12" step="0.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 font-mono-tech" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Gap Terminal→Soket</label>
+              <div class="flex items-center gap-1">
+                <button id="btn-gap-v-dec" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">-</button>
+                <span id="val-gap-v" class="flex-1 text-center font-mono-tech text-amber-300">2.0mm</span>
+                <button id="btn-gap-v-inc" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">+</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Gap ESP32↔RS485</label>
+              <div class="flex items-center gap-1">
+                <button id="btn-gap-h-dec" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">-</button>
+                <span id="val-gap-h" class="flex-1 text-center font-mono-tech text-sky-300">16.6mm</span>
+                <button id="btn-gap-h-inc" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Component Inspector -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white mb-3">Komponen (Drag di Canvas / Rotate)</h2>
+          <div class="space-y-2 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Pilih Komponen</label>
+              <select id="sel-comp" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 font-mono-tech">
+                <option value="esp32">ESP32 38-Pin DevKit</option>
+                <option value="waveshare">Waveshare TTL to RS485 (C)</option>
+                <option value="termPower">Terminal 5V / 0V (2-Pin)</option>
+                <option value="termRs485">Terminal D+ / D- / GND (3-Pin)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button data-rot="0" class="rot-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono-tech cursor-pointer">0°</button>
+              <button data-rot="90" class="rot-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono-tech cursor-pointer">90°</button>
+              <button data-rot="180" class="rot-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono-tech cursor-pointer">180°</button>
+              <button data-rot="270" class="rot-btn py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-mono-tech cursor-pointer">270°</button>
+            </div>
+            <div class="flex items-center justify-between pt-1 text-slate-400 font-mono-tech">
+              <span id="comp-coords">X: 0.0, Y: 0.0</span>
+              <button id="btn-reanchor-trace" class="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-sans cursor-pointer">Re-anchor Jalur</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trace Inspector -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-bold text-white mb-3">Properti Jalur (Trace &amp; Jumper 0Ω)</h2>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Pilih Jalur</label>
+              <select id="sel-trace" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 font-mono-tech"></select>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">Lebar (mm)</label>
+                <input id="inp-trace-width" type="number" step="0.1" min="0.4" max="3.0" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 font-mono-tech text-emerald-300" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Warna</label>
+                <input id="inp-trace-color" type="color" class="w-full h-[31px] bg-slate-950 border border-slate-700 rounded-lg px-1 cursor-pointer" />
+              </div>
+              <div class="flex items-end">
+                <label class="w-full flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                  <input id="chk-trace-jumper" type="checkbox" class="accent-amber-400" />
+                  <span class="text-amber-200 font-mono-tech">0Ω</span>
+                </label>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-add-vertex" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">+ Titik</button>
+              <button id="btn-del-vertex" class="flex-1 px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 cursor-pointer">- Titik</button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              Seret lingkaran putih untuk mengubah rute. Klik garis untuk menambah titik; klik kanan titik untuk menghapus.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Connection Table & BOM -->
+    <section class="no-print grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Peta Koneksi (PM Schneider Safe &amp; 3.3V Logic)
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-2 pr-3">Net</th>
+                <th class="py-2 pr-3">Pin Asal</th>
+                <th class="py-2 pr-3">Pin Tujuan</th>
+                <th class="py-2">Catatan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 font-mono-tech">
+              <tr><td class="py-2 pr-3 text-red-400">5V_POWER</td><td class="py-2 pr-3">Term 5V</td><td class="py-2 pr-3">ESP32 5V</td><td class="py-2 font-sans text-slate-300">Suplai utama ESP32</td></tr>
+              <tr><td class="py-2 pr-3 text-orange-400">3V3_SAFE</td><td class="py-2 pr-3">ESP32 3V3</td><td class="py-2 pr-3">Waveshare V+</td><td class="py-2 font-sans text-slate-300">Logika 3.3V aman (0Ω jumper opsional)</td></tr>
+              <tr><td class="py-2 pr-3 text-sky-400">0V_LOGIC</td><td class="py-2 pr-3">Term 0V</td><td class="py-2 pr-3">ESP32 GND</td><td class="py-2 font-sans text-slate-300">Terpisah dari GND/PE RS485</td></tr>
+              <tr><td class="py-2 pr-3 text-purple-400">UART_TX2</td><td class="py-2 pr-3">ESP32 17</td><td class="py-2 pr-3">Waveshare T</td><td class="py-2 font-sans text-slate-300">TX2 → TXD</td></tr>
+              <tr><td class="py-2 pr-3 text-emerald-400">UART_RX2</td><td class="py-2 pr-3">ESP32 16</td><td class="py-2 pr-3">Waveshare R</td><td class="py-2 font-sans text-slate-300">RX2 ← RXD</td></tr>
+              <tr><td class="py-2 pr-3 text-yellow-400">RS485_BUS</td><td class="py-2 pr-3">Term D+/D-/GND</td><td class="py-2 pr-3">Waveshare A+/B-/PE</td><td class="py-2 font-sans text-slate-300">Isolasi galvanis ke PM Schneider</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          Bill of Materials (Soket &amp; Terminal)
+        </h2>
+        <ul class="space-y-2 text-xs text-slate-300">
+          <li class="flex justify-between border-b border-slate-800/70 pb-1.5"><span>2× Female Header 19-Pin (2.54mm)</span><span class="font-mono-tech text-slate-400">Soket ESP32</span></li>
+          <li class="flex justify-between border-b border-slate-800/70 pb-1.5"><span>2× Female Header 4-Pin (2.54mm)</span><span class="font-mono-tech text-slate-400">Soket Waveshare (C)</span></li>
+          <li class="flex justify-between border-b border-slate-800/70 pb-1.5"><span>1× Screw Terminal 2-Pin (5.08mm)</span><span class="font-mono-tech text-slate-400">5V / 0V</span></li>
+          <li class="flex justify-between border-b border-slate-800/70 pb-1.5"><span>1× Screw Terminal 3-Pin (5.08mm)</span><span class="font-mono-tech text-slate-400">D+ / D- / GND</span></li>
+          <li class="flex justify-between"><span>4× Baut / Spacer M3 (Ø3.2mm)</span><span class="font-mono-tech text-slate-400">Mounting PCB</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const STORAGE_KEY = 'pcb_esp32_rs485_studio_v1';
+
+    const ESP_LEFT = ["3V3","EN","VP","VN","34","35","32","33","25","26","27","14","12","GND","13","D2","D3","CMD","5V"];
+    const ESP_RIGHT = ["GND","23","22","TX","RX","21","GND","19","18","5","17","16","4","0","2","15","D1","D0","CLK"];
+
+    function createDefaultState() {
+      return {
+        board: { width: 72, height: 76, radius: 3, holeInset: 4 },
+        components: {
+          termPower: { x: 16.5, y: 7.0, rot: 0 },
+          termRs485: { x: 58.0, y: 7.0, rot: 0 },
+          esp32: { x: 22.2, y: 40.8, rot: 0 },
+          waveshare: { x: 58.5, y: 40.5, rot: 0 }
+        },
+        traces: [
+          {
+            id: 'T_5V', name: '5V_POWER', color: '#ef4444', width: 1.5, jumper: false,
+            anchors: [{ comp: 'termPower', pin: '5V' }, { comp: 'esp32', pin: '5V' }],
+            points: [[13.96, 7.0], [9.5, 11.5], [5.8, 11.5], [5.8, 59.0], [9.5, 63.68]]
+          },
+          {
+            id: 'T_0V', name: '0V_LOGIC', color: '#38bdf8', width: 1.4, jumper: false,
+            anchors: [{ comp: 'termPower', pin: '0V' }, { comp: 'esp32', pin: 'GND_TOP' }],
+            points: [[19.04, 7.0], [23.0, 11.0], [34.9, 11.0], [34.9, 18.0]]
+          },
+          {
+            id: 'T_3V3', name: '3V3_SAFE', color: '#fb923c', width: 1.2, jumper: true,
+            anchors: [{ comp: 'esp32', pin: '3V3' }, { comp: 'waveshare', pin: 'V+' }],
+            points: [[9.5, 18.0], [13.5, 14.0], [41.5, 14.0], [43.5, 16.0], [43.5, 66.5], [47.0, 70.0], [52.0, 70.0], [53.5, 68.5], [53.5, 60.62]]
+          },
+          {
+            id: 'T_TX2', name: 'UART_TX2', color: '#c084fc', width: 0.9, jumper: false,
+            anchors: [{ comp: 'esp32', pin: '17' }, { comp: 'waveshare', pin: 'T' }],
+            points: [[34.9, 43.4], [40.2, 43.4], [45.8, 49.0], [45.8, 63.5], [48.5, 66.2], [51.5, 66.2], [53.5, 64.2], [53.5, 58.08]]
+          },
+          {
+            id: 'T_RX2', name: 'UART_RX2', color: '#4ade80', width: 0.9, jumper: false,
+            anchors: [{ comp: 'esp32', pin: '16' }, { comp: 'waveshare', pin: 'R' }],
+            points: [[34.9, 45.94], [38.8, 45.94], [44.4, 51.54], [44.4, 65.0], [46.5, 67.1], [52.2, 67.1], [53.5, 65.8], [53.5, 55.54]]
+          },
+          {
+            id: 'T_A_PLUS', name: 'RS485_A+', color: '#facc15', width: 1.0, jumper: false,
+            anchors: [{ comp: 'termRs485', pin: 'D+' }, { comp: 'waveshare', pin: 'A+' }],
+            points: [[52.92, 7.0], [52.92, 22.0], [63.5, 32.58], [63.5, 60.62]]
+          },
+          {
+            id: 'T_B_MINUS', name: 'RS485_B-', color: '#eab308', width: 1.0, jumper: false,
+            anchors: [{ comp: 'termRs485', pin: 'D-' }, { comp: 'waveshare', pin: 'B-' }],
+            points: [[58.0, 7.0], [58.0, 20.0], [63.5, 25.5], [63.5, 58.08]]
+          },
+          {
+            id: 'T_PE', name: 'RS485_PE', color: '#fef08a', width: 1.0, jumper: false,
+            anchors: [{ comp: 'termRs485', pin: 'GND' }, { comp: 'waveshare', pin: 'PE' }],
+            points: [[63.08, 7.0], [67.8, 11.72], [67.8, 50.82], [63.5, 55.54]]
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let history = [];
+    let redoStack = [];
+    let selectedComp = 'esp32';
+    let selectedTraceId = state.traces[0].id;
+    let activeTool = 'auto';
+    let currentMode = 'full';
+    let zoom = 1.25;
+    let drag = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.board && parsed.components && Array.isArray(parsed.traces)) return parsed;
+        }
+      } catch (_) {}
+      return createDefaultState();
+    }
+
+    function createEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function snap(v) {
+      const step = parseFloat(document.getElementById('sel-snap').value) || 1;
+      return Math.round(v / step) * step;
+    }
+
+    function showToast(msg, warn = false) {
+      const bar = document.getElementById('toast-bar');
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.className = warn
+        ? 'px-4 py-2 rounded-xl text-xs font-medium border bg-amber-500/15 border-amber-500/40 text-amber-200 flex items-center justify-between'
+        : 'px-4 py-2 rounded-xl text-xs font-medium border bg-emerald-500/15 border-emerald-500/40 text-emerald-200 flex items-center justify-between';
+      bar.classList.remove('hidden');
+    }
+
+    function pushHistory() {
+      history.push(JSON.stringify(state));
+      if (history.length > 50) history.shift();
+      redoStack = [];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      updateUndoRedo();
+    }
+
+    function updateUndoRedo() {
+      document.getElementById('btn-undo').disabled = history.length === 0;
+      document.getElementById('btn-redo').disabled = redoStack.length === 0;
+    }
+
+    function rotatePoint(dx, dy, rot) {
+      const rad = (rot * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return [dx * cos - dy * sin, dx * sin + dy * cos];
+    }
+
+    function buildComponentGeometry(key) {
+      const c = state.components[key];
+      const pads = [];
+      let box = { x: -10, y: -5, w: 20, h: 10 };
+
+      if (key === 'termPower') {
+        box = { x: -5.65, y: -4.3, w: 11.3, h: 8.6 };
+        pads.push({ id: '5V', dx: -2.54, dy: 0, r: 1.25, drill: 0.65, color: '#ef4444', label: '5V', ldx: 0, ldy: -5.6 });
+        pads.push({ id: '0V', dx: 2.54, dy: 0, r: 1.25, drill: 0.65, color: '#38bdf8', label: '0V', ldx: 0, ldy: -5.6 });
+      } else if (key === 'termRs485') {
+        box = { x: -8.2, y: -4.3, w: 16.4, h: 8.6 };
+        pads.push({ id: 'D+', dx: -5.08, dy: 0, r: 1.25, drill: 0.65, color: '#facc15', label: 'D+', ldx: 0, ldy: -5.6 });
+        pads.push({ id: 'D-', dx: 0, dy: 0, r: 1.25, drill: 0.65, color: '#eab308', label: 'D-', ldx: 0, ldy: -5.6 });
+        pads.push({ id: 'GND', dx: 5.08, dy: 0, r: 1.25, drill: 0.65, color: '#fef08a', label: 'GND', ldx: 0, ldy: -5.6 });
+      } else if (key === 'esp32') {
+        box = { x: -14.1, y: -24.6, w: 28.2, h: 49.2 };
+        const startY = -22.86;
+        ESP_LEFT.forEach((pin, i) => {
+          const dy = startY + i * 2.54;
+          const id = (pin === 'GND' && i < 5) ? 'GND_TOP' : pin;
+          const color = pin === '5V' ? '#ef4444' : pin === '3V3' ? '#fb923c' : pin === 'GND' ? '#38bdf8' : '#eab308';
+          pads.push({ id, dx: -12.7, dy, r: 0.9, drill: 0.45, color, label: pin, ldx: -11.2, ldy: dy, align: 'start' });
+        });
+        ESP_RIGHT.forEach((pin, i) => {
+          const dy = startY + i * 2.54;
+          const id = (pin === 'GND' && i < 3) ? 'GND_TOP' : pin;
+          const color = pin === 'GND' ? '#38bdf8' : pin === '17' ? '#c084fc' : pin === '16' ? '#4ade80' : '#eab308';
+          pads.push({ id, dx: 12.7, dy, r: 0.9, drill: 0.45, color, label: pin, ldx: 11.2, ldy: dy, align: 'end' });
+        });
+      } else if (key === 'waveshare') {
+        box = { x: -7.5, y: -19.5, w: 15.0, h: 39.0 };
+        const leftPins = [
+          { id: 'G', dy: -3.81, color: '#38bdf8' },
+          { id: 'R', dy: -1.27, color: '#4ade80' },
+          { id: 'T', dy: 1.27, color: '#c084fc' },
+          { id: 'V+', dy: 3.81, color: '#fb923c' }
+        ];
+        const rightPins = [
+          { id: 'NC', dy: -3.81, color: '#94a3b8' },
+          { id: 'PE', dy: -1.27, color: '#fef08a' },
+          { id: 'B-', dy: 1.27, color: '#eab308' },
+          { id: 'A+', dy: 3.81, color: '#facc15' }
+        ];
+        leftPins.forEach(p => pads.push({ ...p, dx: -5.0, r: 0.9, drill: 0.45, label: p.id, ldx: -3.4, ldy: p.dy, align: 'start' }));
+        rightPins.forEach(p => pads.push({ ...p, dx: 5.0, r: 0.9, drill: 0.45, label: p.id, ldx: 3.4, ldy: p.dy, align: 'end' }));
+      }
+
+      const worldPads = pads.map(p => {
+        const [rx, ry] = rotatePoint(p.dx, p.dy, c.rot);
+        const [lrx, lry] = rotatePoint(p.ldx ?? p.dx, p.ldy ?? p.dy, c.rot);
+        return { ...p, x: c.x + rx, y: c.y + ry, lx: c.x + lrx, ly: c.y + lry };
+      });
+
+      return { key, c, box, worldPads };
+    }
+
+    function reanchorTraces(movedKey, prevPadsMap) {
+      const currGeo = buildComponentGeometry(movedKey);
+      const currMap = Object.fromEntries(currGeo.worldPads.map(p => [p.id, [p.x, p.y]]));
+      state.traces.forEach(t => {
+        if (!t.anchors) return;
+        t.anchors.forEach((a, idx) => {
+          if (a.comp !== movedKey) return;
+          const prevPt = prevPadsMap[a.pin];
+          const nextPt = currMap[a.pin];
+          if (!prevPt || !nextPt) return;
+          const dx = nextPt[0] - prevPt[0];
+          const dy = nextPt[1] - prevPt[1];
+          const ptIdx = idx === 0 ? 0 : t.points.length - 1;
+          t.points[ptIdx] = [+(t.points[ptIdx][0] + dx).toFixed(2), +(t.points[ptIdx][1] + dy).toFixed(2)];
+        });
+      });
+    }
+
+    function segmentsIntersect(a, b, c, d) {
+      const ccw = (p1, p2, p3) => (p3[1] - p1[1]) * (p2[0] - p1[0]) > (p2[1] - p1[1]) * (p3[0] - p1[0]);
+      return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+    }
+
+    function runDRC() {
+      const warnings = [];
+      const segs = [];
+      state.traces.forEach(t => {
+        if (t.jumper) return;
+        for (let i = 0; i < t.points.length - 1; i++) {
+          segs.push({ trace: t.name, a: t.points[i], b: t.points[i + 1] });
+        }
+      });
+
+      for (let i = 0; i < segs.length; i++) {
+        for (let j = i + 1; j < segs.length; j++) {
+          if (segs[i].trace === segs[j].trace) continue;
+          if (segmentsIntersect(segs[i].a, segs[i].b, segs[j].a, segs[j].b)) {
+            warnings.push(`Crossing: ${segs[i].trace} × ${segs[j].trace}`);
+          }
+        }
+      }
+
+      // Check galvanic isolation between 0V logic and RS485 PE
+      const t0v = state.traces.find(t => t.id === 'T_0V');
+      const tPe = state.traces.find(t => t.id === 'T_PE');
+      if (t0v && tPe) {
+        const p0 = t0v.points[t0v.points.length - 1];
+        const p1 = tPe.points[tPe.points.length - 1];
+        if (Math.hypot(p0[0] - p1[0], p0[1] - p1[1]) < 2.0) {
+          warnings.push('Isolasi GND terancam: 0V terlalu dekat dengan PE');
+        }
+      }
+
+      const gapV = (state.components.esp32.y - 24.6) - (state.components.termPower.y + 4.3);
+      const gapH = (state.components.waveshare.x - 7.5) - (state.components.esp32.x + 14.1);
+      document.getElementById('val-gap-v').textContent = `${gapV.toFixed(1)}mm`;
+      document.getElementById('val-gap-h').textContent = `${gapH.toFixed(1)}mm`;
+
+      const badge = document.getElementById('drc-badge');
+      const list = document.getElementById('drc-list');
+      if (warnings.length === 0) {
+        badge.textContent = 'PASS (0 CROSS)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono-tech bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        list.innerHTML = `<div class="text-emerald-300">✓ 1-layer DRC bersih. Gap V: ${gapV.toFixed(1)}mm • Gap H: ${gapH.toFixed(1)}mm</div>`;
+      } else {
+        badge.textContent = `${warnings.length} WARN`;
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono-tech bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        list.innerHTML = warnings.map(w => `<div class="text-amber-300">⚠ ${w}</div>`).join('');
+      }
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const svg = document.getElementById('pcb-svg');
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const t = pt.matrixTransform(ctm.inverse());
+      return { x: t.x, y: t.y };
+    }
+
+    function render() {
+      const { width: W, height: H, radius: R, holeInset: HI } = state.board;
+      const marginX = 6;
+      const topPad = 7;
+      const rulerSpace = 12;
+      const svg = document.getElementById('pcb-svg');
+      svg.setAttribute('viewBox', `${-marginX} ${-topPad} ${W + marginX * 2} ${H + topPad + rulerSpace}`);
+      svg.setAttribute('width', `${W + marginX * 2}mm`);
+      svg.setAttribute('height', `${H + topPad + rulerSpace}mm`);
+      document.getElementById('header-meta').textContent = `${W}mm × ${H}mm • 3.3V Logic Safe • Isolated RS485 (PM Schneider) • Editable Full Studio`;
+
+      ['board-bg', 'board-grid', 'board-cutline'].forEach(id => {
+        const el = document.getElementById(id);
+        el.setAttribute('x', 0); el.setAttribute('y', 0);
+        el.setAttribute('width', W); el.setAttribute('height', H);
+        el.setAttribute('rx', R); el.setAttribute('ry', R);
+      });
+
+      const tracesG = document.getElementById('copper-traces');
+      const jumpersG = document.getElementById('copper-jumpers');
+      const padsG = document.getElementById('copper-pads');
+      const drillsG = document.getElementById('drill-holes');
+      const framesG = document.getElementById('silk-frames');
+      const artG = document.getElementById('silk-artwork');
+      const labelsG = document.getElementById('silk-labels');
+      const handlesG = document.getElementById('layer-handles');
+      const rulerG = document.getElementById('calibration-ruler');
+
+      tracesG.innerHTML = ''; jumpersG.innerHTML = ''; padsG.innerHTML = '';
+      drillsG.innerHTML = ''; framesG.innerHTML = ''; artG.innerHTML = '';
+      labelsG.innerHTML = ''; handlesG.innerHTML = ''; rulerG.innerHTML = '';
+
+      const isBW = currentMode === 'copper' || currentMode === 'mirror';
+      const drillFill = isBW ? '#ffffff' : '#0b3b24';
+
+      // Mounting holes
+      [[HI, HI], [W - HI, HI], [HI, H - HI], [W - HI, H - HI]].forEach(([x, y]) => {
+        padsG.appendChild(createEl('circle', { cx: x, cy: y, r: 3.0, fill: isBW ? '#000000' : '#eab308' }));
+        drillsG.appendChild(createEl('circle', { cx: x, cy: y, r: 1.6, fill: drillFill, stroke: '#000000', 'stroke-width': '0.1' }));
+      });
+
+      // Traces & Jumpers
+      state.traces.forEach(t => {
+        const pts = t.points.map(p => `${p[0]},${p[1]}`).join(' ');
+        const isSel = t.id === selectedTraceId;
+        const poly = createEl('polyline', {
+          fill: 'none',
+          stroke: isBW ? '#000000' : t.color,
+          'stroke-width': t.width,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'stroke-dasharray': t.jumper ? '2.2,1.6' : 'none',
+          points: pts,
+          opacity: isSel ? '1' : '0.86',
+          class: 'cursor-pointer'
+        });
+        poly.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectedTraceId = t.id;
+          syncInspectors();
+          if (activeTool === 'jumper') {
+            pushHistory();
+            t.jumper = !t.jumper;
+            showToast(`Jumper 0Ω ${t.name}: ${t.jumper ? 'ON' : 'OFF'}`);
+          } else if (t.points.length >= 2 && currentMode === 'full') {
+            const pt = clientToSvg(e.clientX, e.clientY);
+            pushHistory();
+            t.points.splice(Math.max(1, t.points.length - 1), 0, [snap(pt.x), snap(pt.y)]);
+            showToast(`Titik baru ditambahkan ke ${t.name}`);
+          }
+          render();
+        });
+        tracesG.appendChild(poly);
+
+        if (t.jumper && t.points.length >= 2) {
+          const mid = t.points[Math.floor(t.points.length / 2)];
+          jumpersG.appendChild(createEl('circle', { cx: mid[0], cy: mid[1], r: 1.5, fill: isBW ? '#000000' : '#f59e0b' }));
+          drillsG.appendChild(createEl('circle', { cx: mid[0], cy: mid[1], r: 0.55, fill: drillFill }));
+        }
+
+        if (document.getElementById('chk-show-handles').checked && currentMode === 'full') {
+          t.points.forEach((p, idx) => {
+            const h = createEl('circle', {
+              cx: p[0], cy: p[1],
+              r: isSel ? 1.35 : 0.85,
+              fill: isSel ? '#ffffff' : 'rgba(255,255,255,0.55)',
+              stroke: '#0f172a',
+              'stroke-width': '0.3',
+              class: 'cursor-move'
+            });
+            h.addEventListener('pointerdown', (e) => {
+              e.stopPropagation();
+              selectedTraceId = t.id;
+              syncInspectors();
+              pushHistory();
+              drag = { type: 'vertex', traceId: t.id, idx };
+            });
+            h.addEventListener('contextmenu', (e) => {
+              e.preventDefault(); e.stopPropagation();
+              if (t.points.length <= 2) return showToast('Minimal 2 titik ujung.', true);
+              pushHistory();
+              t.points.splice(idx, 1);
+              render();
+            });
+            handlesG.appendChild(h);
+          });
+        }
+      });
+
+      // Components
+      const showPinLabels = document.getElementById('chk-pin-labels').checked;
+      ['termPower', 'termRs485', 'esp32', 'waveshare'].forEach(key => {
+        const geo = buildComponentGeometry(key);
+        const { c, box, worldPads } = geo;
+        const isSel = key === selectedComp;
+
+        const grp = createEl('g', {
+          transform: `translate(${c.x},${c.y}) rotate(${c.rot})`,
+          class: activeTool !== 'trace' ? 'cursor-grab' : ''
+        });
+        grp.appendChild(createEl('rect', {
+          x: box.x, y: box.y, width: box.w, height: box.h, rx: 1,
+          fill: key === 'termPower' ? 'rgba(37,99,235,0.22)' : key === 'termRs485' ? 'rgba(22,163,74,0.22)' : 'none',
+          stroke: isSel && currentMode === 'full' ? '#38bdf8' : '#f8fafc',
+          'stroke-width': isSel && currentMode === 'full' ? '0.6' : '0.35',
+          'stroke-dasharray': (key === 'esp32' || key === 'waveshare') ? '1.3,0.9' : 'none'
+        }));
+
+        if (key === 'esp32') {
+          artG.appendChild(createEl('rect', {
+            x: c.x - 9.2, y: c.y - 23.2, width: 18.4, height: 5.5, rx: 0.5,
+            fill: 'rgba(255,255,255,0.08)', stroke: '#cbd5e1', 'stroke-width': '0.25',
+            transform: `rotate(${c.rot},${c.x},${c.y})`
+          }));
+          artG.appendChild(createEl('rect', {
+            x: c.x - 4.0, y: c.y + 21.0, width: 8.0, height: 2.8, rx: 0.4,
+            fill: 'rgba(255,255,255,0.14)', stroke: '#e2e8f0', 'stroke-width': '0.3',
+            transform: `rotate(${c.rot},${c.x},${c.y})`
+          }));
+          const t1 = createEl('text', { x: c.x, y: c.y - 5, 'font-size': '2.3', 'font-weight': 'bold', fill: '#ffffff', 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
+          t1.textContent = 'ESP32';
+          const t2 = createEl('text', { x: c.x, y: c.y - 2, 'font-size': '1.4', fill: '#cbd5e1', 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace' });
+          t2.textContent = '38-PIN DEVKIT';
+          labelsG.appendChild(t1); labelsG.appendChild(t2);
+        } else if (key === 'waveshare') {
+          artG.appendChild(createEl('line', {
+            x1: c.x - 8.5, y1: c.y - 9.5, x2: c.x + 8.5, y2: c.y - 9.5,
+            stroke: '#facc15', 'stroke-width': '0.4', 'stroke-dasharray': '1.5,1.0'
+          }));
+          const t1 = createEl('text', { x: c.x, y: c.y - 11.2, 'font-size': '1.1', 'font-weight': 'bold', fill: '#fde047', 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace' });
+          t1.textContent = 'ISOLATION BARRIER';
+          const t2 = createEl('text', { x: c.x, y: c.y - 7.0, 'font-size': '1.55', 'font-weight': 'bold', fill: '#fde047', 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
+          t2.textContent = 'WAVESHARE RS485 (C)';
+          labelsG.appendChild(t1); labelsG.appendChild(t2);
+        } else if (key === 'termPower') {
+          const t1 = createEl('text', { x: c.x, y: c.y + 6.2, 'font-size': '1.35', fill: '#bfdbfe', 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
+          t1.textContent = 'POWER IN (LOGIC)';
+          labelsG.appendChild(t1);
+        } else if (key === 'termRs485') {
+          const t1 = createEl('text', { x: c.x, y: c.y + 6.2, 'font-size': '1.35', fill: '#bbf7d0', 'text-anchor': 'middle', 'font-family': 'Inter, sans-serif' });
+          t1.textContent = 'RS485 (ISOLATED PE)';
+          labelsG.appendChild(t1);
+        }
+
+        grp.addEventListener('pointerdown', (e) => {
+          if (activeTool === 'trace' || currentMode !== 'full') return;
+          e.stopPropagation();
+          selectedComp = key;
+          syncInspectors();
+          pushHistory();
+          const pt = clientToSvg(e.clientX, e.clientY);
+          const prevPadsMap = Object.fromEntries(worldPads.map(p => [p.id, [p.x, p.y]]));
+          drag = { type: 'comp', key, offsetX: pt.x - c.x, offsetY: pt.y - c.y, prevPadsMap };
+          render();
+        });
+        framesG.appendChild(grp);
+
+        worldPads.forEach(p => {
+          padsG.appendChild(createEl('circle', { cx: p.x, cy: p.y, r: p.r, fill: isBW ? '#000000' : p.color }));
+          drillsG.appendChild(createEl('circle', { cx: p.x, cy: p.y, r: p.drill, fill: drillFill, stroke: '#000000', 'stroke-width': '0.08' }));
+          if (showPinLabels) {
+            const lbl = createEl('text', {
+              x: p.lx, y: p.ly,
+              'font-size': '1.25', 'font-weight': '600',
+              fill: '#e2e8f0',
+              'text-anchor': p.align || 'middle',
+              'dominant-baseline': 'middle',
+              'font-family': 'JetBrains Mono, monospace'
+            });
+            lbl.textContent = p.label;
+            labelsG.appendChild(lbl);
+          }
+        });
+      });
+
+      // Footer Silkscreen
+      const ft = createEl('text', { x: W / 2, y: H - 1.8, 'font-size': '1.5', 'font-weight': 'bold', fill: '#a7f3d0', 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace' });
+      ft.textContent = `1-LAYER PCB • ${W}×${H}mm • PM SCHNEIDER SAFE`;
+      labelsG.appendChild(ft);
+
+      // Mirror badge (outside flipped group)
+      const mirrorBadge = document.getElementById('mirror-badge');
+      mirrorBadge.setAttribute('x', W / 2);
+      mirrorBadge.setAttribute('y', -2.6);
+
+      // Calibration Ruler (10mm)
+      const ry = H + 6.5;
+      rulerG.appendChild(createEl('line', { x1: 0, y1: ry, x2: 10, y2: ry, stroke: isBW ? '#000000' : '#e2e8f0', 'stroke-width': '0.35' }));
+      rulerG.appendChild(createEl('line', { x1: 0, y1: ry - 1.5, x2: 0, y2: ry + 1.5, stroke: isBW ? '#000000' : '#e2e8f0', 'stroke-width': '0.35' }));
+      rulerG.appendChild(createEl('line', { x1: 10, y1: ry - 1.5, x2: 10, y2: ry + 1.5, stroke: isBW ? '#000000' : '#e2e8f0', 'stroke-width': '0.35' }));
+      const rt = createEl('text', { x: 12, y: ry + 0.9, 'font-size': '2.0', fill: isBW ? '#000000' : '#cbd5e1', 'font-family': 'JetBrains Mono, monospace' });
+      rt.textContent = '10 mm (Skala 1:1)';
+      rulerG.appendChild(rt);
+
+      // Mode visibility
+      const boardGroup = document.getElementById('pcb-board-group');
+      const stage = document.getElementById('print-stage');
+      const boardBg = document.getElementById('board-bg');
+      const boardGrid = document.getElementById('board-grid');
+      const boardCutline = document.getElementById('board-cutline');
+      boardGroup.removeAttribute('transform');
+      mirrorBadge.setAttribute('visibility', 'hidden');
+      boardCutline.setAttribute('visibility', 'hidden');
+
+      if (currentMode === 'full') {
+        stage.classList.remove('bg-white'); stage.classList.add('bg-slate-900/90');
+        boardBg.setAttribute('visibility', 'visible'); boardGrid.setAttribute('visibility', 'visible');
+        document.getElementById('layer-copper').setAttribute('visibility', 'visible');
+        document.getElementById('layer-silkscreen').setAttribute('visibility', 'visible');
+      } else if (currentMode === 'copper' || currentMode === 'mirror') {
+        stage.classList.remove('bg-slate-900/90'); stage.classList.add('bg-white');
+        boardBg.setAttribute('visibility', 'hidden'); boardGrid.setAttribute('visibility', 'hidden');
+        boardCutline.setAttribute('visibility', 'visible');
+        document.getElementById('layer-copper').setAttribute('visibility', 'visible');
+        document.getElementById('layer-silkscreen').setAttribute('visibility', 'hidden');
+        if (currentMode === 'mirror') {
+          boardGroup.setAttribute('transform', `translate(${W}, 0) scale(-1, 1)`);
+          mirrorBadge.setAttribute('visibility', 'visible');
+        }
+      } else if (currentMode === 'silk') {
+        stage.classList.remove('bg-white'); stage.classList.add('bg-slate-900/90');
+        boardBg.setAttribute('visibility', 'visible'); boardGrid.setAttribute('visibility', 'visible');
+        document.getElementById('layer-copper').setAttribute('visibility', 'hidden');
+        document.getElementById('layer-silkscreen').setAttribute('visibility', 'visible');
+      }
+
+      runDRC();
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      if (drag.type === 'vertex') {
+        const t = state.traces.find(tr => tr.id === drag.traceId);
+        if (!t) return;
+        t.points[drag.idx] = [
+          Math.min(state.board.width - 1, Math.max(1, snap(pt.x))),
+          Math.min(state.board.height - 1, Math.max(1, snap(pt.y)))
+        ];
+        render();
+      } else if (drag.type === 'comp') {
+        const c = state.components[drag.key];
+        c.x = snap(pt.x - drag.offsetX);
+        c.y = snap(pt.y - drag.offsetY);
+        reanchorTraces(drag.key, drag.prevPadsMap);
+        drag.prevPadsMap = Object.fromEntries(buildComponentGeometry(drag.key).worldPads.map(p => [p.id, [p.x, p.y]]));
+        syncInspectors();
+        render();
+      }
+    });
+    window.addEventListener('pointerup', () => { drag = null; });
+
+    function syncInspectors() {
+      document.getElementById('inp-board-w').value = state.board.width;
+      document.getElementById('inp-board-h').value = state.board.height;
+      document.getElementById('inp-board-r').value = state.board.radius;
+      document.getElementById('inp-hole-inset').value = state.board.holeInset;
+
+      document.getElementById('sel-comp').value = selectedComp;
+      const c = state.components[selectedComp];
+      document.getElementById('comp-coords').textContent = `X: ${c.x.toFixed(1)}, Y: ${c.y.toFixed(1)} (${c.rot}°)`;
+
+      const selT = document.getElementById('sel-trace');
+      selT.innerHTML = state.traces.map(t => `<option value="${t.id}" ${t.id === selectedTraceId ? 'selected' : ''}>${t.name}</option>`).join('');
+      const tr = state.traces.find(t => t.id === selectedTraceId) || state.traces[0];
+      document.getElementById('inp-trace-width').value = tr.width;
+      document.getElementById('inp-trace-color').value = tr.color;
+      document.getElementById('chk-trace-jumper').checked = !!tr.jumper;
+    }
+
+    // Bindings
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          b.className = b.dataset.mode === currentMode
+            ? 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-emerald-500/20 border-emerald-500/60 text-emerald-300'
+            : 'mode-btn px-3 py-1.5 rounded-lg text-xs font-medium border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700';
+        });
+        render();
+      });
+    });
+
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTool = btn.dataset.tool;
+        document.querySelectorAll('.tool-btn').forEach(b => {
+          b.className = b.dataset.tool === activeTool
+            ? 'tool-btn px-2.5 py-1.5 rounded-lg border cursor-pointer bg-sky-500/20 border-sky-500/60 text-sky-300'
+            : 'tool-btn px-2.5 py-1.5 rounded-lg border cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700';
+        });
+        render();
+      });
+    });
+
+    ['inp-board-w', 'inp-board-h', 'inp-board-r', 'inp-hole-inset'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        pushHistory();
+        state.board.width = Math.min(160, Math.max(65, parseFloat(document.getElementById('inp-board-w').value) || 72));
+        state.board.height = Math.min(180, Math.max(70, parseFloat(document.getElementById('inp-board-h').value) || 76));
+        state.board.radius = Math.min(12, Math.max(0, parseFloat(document.getElementById('inp-board-r').value) || 0));
+        state.board.holeInset = Math.min(12, Math.max(2.5, parseFloat(document.getElementById('inp-hole-inset').value) || 4));
+        render();
+      });
+    });
+
+    document.getElementById('btn-gap-v-dec').addEventListener('click', () => { pushHistory(); state.components.esp32.y += 2; state.components.waveshare.y += 2; render(); });
+    document.getElementById('btn-gap-v-inc').addEventListener('click', () => { pushHistory(); state.components.esp32.y -= 2; state.components.waveshare.y -= 2; render(); });
+    document.getElementById('btn-gap-h-dec').addEventListener('click', () => { pushHistory(); state.components.waveshare.x -= 2; render(); });
+    document.getElementById('btn-gap-h-inc').addEventListener('click', () => { pushHistory(); state.components.waveshare.x += 2; render(); });
+
+    document.getElementById('sel-comp').addEventListener('change', (e) => { selectedComp = e.target.value; syncInspectors(); render(); });
+    document.querySelectorAll('.rot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = selectedComp;
+        const prevPadsMap = Object.fromEntries(buildComponentGeometry(key).worldPads.map(p => [p.id, [p.x, p.y]]));
+        pushHistory();
+        state.components[key].rot = parseInt(btn.dataset.rot, 10);
+        reanchorTraces(key, prevPadsMap);
+        syncInspectors();
+        render();
+      });
+    });
+
+    document.getElementById('btn-reanchor-trace').addEventListener('click', () => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr || !tr.anchors || tr.anchors.length < 2) return;
+      pushHistory();
+      const mapA = Object.fromEntries(buildComponentGeometry(tr.anchors[0].comp).worldPads.map(p => [p.id, [p.x, p.y]]));
+      const mapB = Object.fromEntries(buildComponentGeometry(tr.anchors[1].comp).worldPads.map(p => [p.id, [p.x, p.y]]));
+      const ptA = mapA[tr.anchors[0].pin];
+      const ptB = mapB[tr.anchors[1].pin];
+      if (ptA && ptB) {
+        tr.points[0] = [+ptA[0].toFixed(2), +ptA[1].toFixed(2)];
+        tr.points[tr.points.length - 1] = [+ptB[0].toFixed(2), +ptB[1].toFixed(2)];
+        render();
+        showToast(`Endpoint ${tr.name} di-anchor ulang.`);
+      }
+    });
+
+    document.getElementById('sel-trace').addEventListener('change', (e) => { selectedTraceId = e.target.value; syncInspectors(); render(); });
+    document.getElementById('inp-trace-width').addEventListener('change', (e) => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr) return;
+      pushHistory();
+      tr.width = Math.min(3.0, Math.max(0.4, parseFloat(e.target.value) || 1.0));
+      render();
+    });
+    document.getElementById('inp-trace-color').addEventListener('input', (e) => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr) return;
+      tr.color = e.target.value;
+      render();
+    });
+    document.getElementById('chk-trace-jumper').addEventListener('change', (e) => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr) return;
+      pushHistory();
+      tr.jumper = e.target.checked;
+      render();
+    });
+    document.getElementById('btn-add-vertex').addEventListener('click', () => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr || tr.points.length < 2) return;
+      pushHistory();
+      const a = tr.points[tr.points.length - 2];
+      const b = tr.points[tr.points.length - 1];
+      tr.points.splice(tr.points.length - 1, 0, [snap((a[0] + b[0]) / 2), snap((a[1] + b[1]) / 2)]);
+      render();
+    });
+    document.getElementById('btn-del-vertex').addEventListener('click', () => {
+      const tr = state.traces.find(t => t.id === selectedTraceId);
+      if (!tr || tr.points.length <= 2) return showToast('Minimal 2 titik ujung.', true);
+      pushHistory();
+      tr.points.splice(tr.points.length - 2, 1);
+      render();
+    });
+
+    document.getElementById('chk-show-handles').addEventListener('change', render);
+    document.getElementById('chk-pin-labels').addEventListener('change', render);
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      if (!history.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(history.pop());
+      syncInspectors(); updateUndoRedo(); render();
+    });
+    document.getElementById('btn-redo').addEventListener('click', () => {
+      if (!redoStack.length) return;
+      history.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      syncInspectors(); updateUndoRedo(); render();
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      pushHistory();
+      state = createDefaultState();
+      selectedComp = 'esp32';
+      selectedTraceId = state.traces[0].id;
+      syncInspectors(); render();
+      showToast('Layout direset ke default.');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'pcb_esp32_rs485_studio.json'; a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.board || !parsed.components || !Array.isArray(parsed.traces)) throw new Error('JSON tidak valid');
+          pushHistory();
+          state = parsed;
+          syncInspectors(); render();
+          showToast('JSON berhasil diimpor.');
+        } catch (err) { showToast(err.message, true); }
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById('btn-export-svg').addEventListener('click', () => {
+      const serializer = new XMLSerializer();
+      let src = serializer.serializeToString(document.getElementById('pcb-svg'));
+      if (!src.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        src = src.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `pcb_esp32_rs485_${currentMode}.svg`; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+    document.getElementById('toast-close').addEventListener('click', () => document.getElementById('toast-bar').classList.add('hidden'));
+
+    function setZoom(z) {
+      zoom = Math.min(2.5, Math.max(0.5, z));
+      document.getElementById('pcb-wrapper').style.transform = `scale(${zoom})`;
+      document.getElementById('zoom-label').textContent = `${Math.round(zoom * 100)}%`;
+    }
+    document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoom + 0.15));
+    document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoom - 0.15));
+    document.getElementById('zoom-reset').addEventListener('click', () => setZoom(1.0));
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) document.getElementById('btn-redo').click();
+        else document.getElementById('btn-undo').click();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        document.getElementById('btn-redo').click();
+      }
+    });
+
+    // Initial boot
+    setZoom(zoom);
+    syncInspectors();
+    updateUndoRedo();
+    render();
+  </script>
+</body>
+</html>
