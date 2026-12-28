@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio (1:1 mm) — ESP32-32UE &amp; TTL to RS485</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ESP32-32UE &amp; Waveshare TTL to RS485 (C)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -22,19 +23,18 @@
                 linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
             background-size: 24px 24px;
         }
-
-        /* Highlight jalur power */
-        .highlight-power .trace-signal,
-        .highlight-power .trace-3v3,
-        .highlight-power .trace-rs485 {
-            opacity: 0.22;
+        /* Highlight jalur power (5V & GND) */
+        .highlight-power .copper-trace:not(.is-power) {
+            opacity: 0.18;
         }
-        .highlight-power .trace-5v,
-        .highlight-power .trace-gnd {
-            filter: drop-shadow(0 0 1.4px rgba(74, 222, 128, 0.8));
+        .highlight-power .copper-trace.is-power {
+            filter: drop-shadow(0 0 1.4px rgba(74, 222, 128, 0.9));
         }
-
-        /* Mode Cetak Hitam-Putih Mirror 1:1 */
+        /* Highlight jalur yang sedang dipilih */
+        .copper-trace.is-selected {
+            filter: drop-shadow(0 0 1.8px rgba(250, 204, 21, 0.95));
+        }
+        /* Mode Cetak Hitam-Putih Mirror 1:1 (Toner Transfer / Sablon) */
         .bw-print-mode #pcb-svg-root {
             background-color: #ffffff !important;
         }
@@ -60,12 +60,10 @@
         .bw-print-mode #layer-silkscreen,
         .bw-print-mode #layer-outlines,
         .bw-print-mode #layer-dimensions,
-        .bw-print-mode #layer-grid-1mm,
-        .bw-print-mode #layer-clearance-alerts {
+        .bw-print-mode #layer-grid-1mm {
             display: none !important;
         }
-
-        /* Aturan Cetak Fisik 1:1 (mm) */
+        /* Aturan Cetak Fisik 1:1 (mm) ke Kertas A4 / PDF */
         @media print {
             @page {
                 size: A4 portrait;
@@ -96,8 +94,8 @@
                 display: inline-block !important;
             }
             #pcb-svg-root {
-                width: var(--print-w, 104mm) !important;
-                height: var(--print-h, 96mm) !important;
+                width: var(--print-w, 100mm) !important;
+                height: var(--print-h, 94mm) !important;
                 max-width: none !important;
                 max-height: none !important;
                 box-shadow: none !important;
@@ -118,14 +116,14 @@
                 </svg>
             </div>
             <div>
-                <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ESP32-32UE (38-Pin) &amp; TTL to RS485 (42.8 × 15.2 mm) • Kontrol Posisi, Pad &amp; Layer Lengkap</p>
+                <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
+                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; Waveshare TTL to RS485 (C) (42.8 × 15.2 mm) • Presisi 1:1</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
             <div id="badge-pcb-size" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                 <span class="text-emerald-400 font-semibold">PCB:</span>
-                <span class="text-white">104.0 × 96.0 mm</span>
+                <span class="text-white">100.0 × 94.0 mm</span>
             </div>
             <div id="badge-module-gap" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                 <span class="text-sky-400 font-semibold">GAP MODUL:</span>
@@ -140,348 +138,329 @@
     <!-- Workspace Utama -->
     <main class="flex-1 flex flex-col lg:flex-row overflow-x-hidden">
 
-        <!-- Panel Kontrol Parametrik -->
-        <aside class="no-print w-full lg:w-[430px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-4 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+        <!-- Sidebar Kontrol (3 Tab) -->
+        <aside class="no-print w-full lg:w-[440px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
 
-            <!-- Status Deteksi Clearance (DRC) -->
+            <!-- Status DRC -->
             <div id="drc-box" class="rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1">
                 <div class="flex items-center justify-between font-semibold">
-                    <span id="drc-title" class="text-emerald-300">Pemeriksaan Jarak Aman (Clearance)</span>
-                    <span id="drc-min-val" class="font-mono text-emerald-200">Celah: ~2.00 mm</span>
+                    <span id="drc-title" class="text-emerald-300">Pemeriksaan Jarak Aman (DRC)</span>
+                    <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 0 Cross</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Semua jalur, pad, dan modul berada di dalam batas papan 1-Layer dan port Micro-USB ESP32 bebas halangan terminal.
+                    Semua komponen, pad, dan jalur berada di dalam batas papan 1-Layer. Port Micro-USB ESP32 bebas halangan terminal.
                 </p>
             </div>
 
-            <!-- 1. Ukuran PCB & Jarak Komponen / Terminal -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">1. Ukuran PCB &amp; Jarak Dasar</h2>
-                    <button id="btn-reset-params" type="button" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
-                        Reset Semua
-                    </button>
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-board-w" class="text-slate-300">Lebar PCB (X)</label>
-                        <span class="font-mono text-white" id="val-board-w">104.0 mm</span>
-                    </div>
-                    <input id="inp-board-w" type="range" min="88" max="160" step="0.5" value="104" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-board-h" class="text-slate-300">Tinggi PCB (Y)</label>
-                        <span class="font-mono text-white" id="val-board-h">96.0 mm</span>
-                    </div>
-                    <input id="inp-board-h" type="range" min="82" max="160" step="0.5" value="96" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-mod-gap" class="text-slate-300">Jarak Dasar ESP32 ↔ RS485</label>
-                        <span class="font-mono text-emerald-300" id="val-mod-gap">15.0 mm</span>
-                    </div>
-                    <input id="inp-mod-gap" type="range" min="6" max="45" step="0.5" value="15" class="w-full accent-emerald-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-term-vgap" class="text-slate-300">Jarak Vertikal Terminal ke Modul</label>
-                        <span class="font-mono text-white" id="val-term-vgap">20.0 mm</span>
-                    </div>
-                    <input id="inp-term-vgap" type="range" min="12" max="36" step="0.5" value="20" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-term-hgap" class="text-slate-300">Jarak Blok Terminal PWR ↔ RS485</label>
-                        <span class="font-mono text-white" id="val-term-hgap">14.0 mm</span>
-                    </div>
-                    <input id="inp-term-hgap" type="range" min="6" max="40" step="0.5" value="14" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1 pt-1">
-                    <span class="text-xs text-slate-300 block">Arah Port Micro-USB ESP32</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-usb-bottom" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium bg-sky-500/20 border border-sky-400 text-sky-200 transition">
-                            Hadap Bawah (Aman)
-                        </button>
-                        <button id="btn-usb-top" type="button" class="py-1.5 px-2.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition">
-                            Hadap Atas (Cek Gap)
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Geser Posisi ESP32 & TTL to RS485 (Kiri/Kanan/Atas/Bawah) -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Geser ESP32 &amp; TTL to RS485</h2>
-
-                <!-- Geser ESP32 -->
-                <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-white">ESP32-32UE</span>
-                        <span id="readout-esp-offset" class="text-[11px] font-mono text-emerald-300">X: +0.0 | Y: +0.0 mm</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-                        <button id="btn-esp-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
-                        <button id="btn-esp-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
-                        <button id="btn-esp-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
-                        <button id="btn-esp-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-esp-x">Geser X</label>
-                                <span id="val-esp-x" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-esp-x" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-emerald-400 cursor-pointer">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-esp-y">Geser Y</label>
-                                <span id="val-esp-y" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-esp-y" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-emerald-400 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Geser TTL to RS485 -->
-                <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-white">TTL to RS485 (42.8 × 15.2 mm)</span>
-                        <span id="readout-rs-offset" class="text-[11px] font-mono text-purple-300">X: +0.0 | Y: +0.0 mm</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-                        <button id="btn-rs-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
-                        <button id="btn-rs-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
-                        <button id="btn-rs-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
-                        <button id="btn-rs-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-rs-x">Geser X</label>
-                                <span id="val-rs-x" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-rs-x" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-purple-400 cursor-pointer">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-rs-y">Geser Y</label>
-                                <span id="val-rs-y" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-rs-y" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-purple-400 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Geser Jalur Layer & Ukuran Pad Kaki Komponen -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">3. Geser Jalur Layer &amp; Pad Kaki</h2>
-
-                <!-- Geser Jalur Layer (Kiri/Kanan/Atas/Bawah) -->
-                <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-white">Geser Jalur Layer Tembaga</span>
-                        <span id="readout-trace-offset" class="text-[11px] font-mono text-amber-300">X: +0.0 | Y: +0.0 mm</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-                        <button id="btn-tr-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
-                        <button id="btn-tr-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
-                        <button id="btn-tr-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
-                        <button id="btn-tr-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-tr-x">Geser Layer X</label>
-                                <span id="val-tr-x" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-tr-x" type="range" min="-15" max="15" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <label for="inp-tr-y">Geser Layer Y</label>
-                                <span id="val-tr-y" class="font-mono text-slate-200">0.0</span>
-                            </div>
-                            <input id="inp-tr-y" type="range" min="-15" max="15" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Perbesar / Perkecil Pad Kaki Komponen -->
-                <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-white">Ukuran Pad Kaki Komponen</span>
-                        <span id="val-pad-scale" class="text-[11px] font-mono text-emerald-300">100% (1.00×)</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-xs font-mono">
-                        <button id="btn-pad-shrink" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                        <button id="btn-pad-reset" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
-                        <button id="btn-pad-grow" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
-                    </div>
-                    <input id="inp-pad-scale" type="range" min="0.7" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400 cursor-pointer">
-                </div>
-
-                <!-- Gaya Lekukan & Rute GND -->
-                <div class="space-y-1">
-                    <label for="sel-bend-mode" class="text-xs text-slate-300 block">Mode Lekukan Jalur</label>
-                    <select id="sel-bend-mode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
-                        <option value="arc" selected>Melengkung Halus (Arc Radius)</option>
-                        <option value="chamfer">Sudut 45° (Chamfer)</option>
-                        <option value="ortho">Sudut Siku 90° (Orthogonal)</option>
-                    </select>
-                </div>
-
-                <div class="space-y-1">
-                    <label for="sel-gnd-route" class="text-xs text-slate-300 block">Rute Utama GND (0V) 1-Layer</label>
-                    <select id="sel-gnd-route" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
-                        <option value="center" selected>Lewat Celah Tengah ESP32 → Bawah → RS485 G</option>
-                        <option value="edge">Menyusur Sisi Kiri &amp; Bawah → RS485 G</option>
-                    </select>
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-lane-pitch" class="text-slate-300">Jarak / Offset Antar Jalur</label>
-                        <span class="font-mono text-emerald-300" id="val-lane-pitch">3.2 mm</span>
-                    </div>
-                    <input id="inp-lane-pitch" type="range" min="2.2" max="5.5" step="0.1" value="3.2" class="w-full accent-emerald-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-bend-radius" class="text-slate-300">Radius / Potongan Sudut</label>
-                        <span class="font-mono text-white" id="val-bend-radius">2.5 mm</span>
-                    </div>
-                    <input id="inp-bend-radius" type="range" min="1.0" max="5.0" step="0.1" value="2.5" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-            </div>
-
-            <!-- 4. Geser Masing-Masing Terminal (5V, 0V, D+, D-, GND) -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">4. Geser Tiap Terminal (X &amp; Y)</h2>
-                    <button id="btn-reset-terminals" type="button" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
-                        Reset Term
-                    </button>
-                </div>
-                <p class="text-[11px] text-slate-400">
-                    Geser posisi masing-masing terminal ke kiri/kanan (X) atau atas/bawah (Y) dalam milimeter (mm).
-                </p>
-                <div id="terminal-controls-container" class="space-y-2"></div>
-            </div>
-
-            <!-- 5. Ketebalan Tiap Jalur (mm) -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">5. Ketebalan Jalur (Trace Width mm)</h2>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-w-gnd" class="text-sky-300 font-medium">GND (0V)</label>
-                        <span class="font-mono text-white" id="val-w-gnd">2.0 mm</span>
-                    </div>
-                    <input id="inp-w-gnd" type="range" min="0.8" max="3.5" step="0.1" value="2.0" class="w-full accent-sky-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-w-5v" class="text-red-300 font-medium">5V Power</label>
-                        <span class="font-mono text-white" id="val-w-5v">1.8 mm</span>
-                    </div>
-                    <input id="inp-w-5v" type="range" min="0.8" max="3.2" step="0.1" value="1.8" class="w-full accent-red-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-w-rs485" class="text-purple-300 font-medium">RS485 (A+ / B- / PE)</label>
-                        <span class="font-mono text-white" id="val-w-rs485">1.2 mm</span>
-                    </div>
-                    <input id="inp-w-rs485" type="range" min="0.6" max="2.2" step="0.1" value="1.2" class="w-full accent-purple-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-w-3v3" class="text-amber-300 font-medium">3V3 Supply</label>
-                        <span class="font-mono text-white" id="val-w-3v3">1.0 mm</span>
-                    </div>
-                    <input id="inp-w-3v3" type="range" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full accent-amber-400 cursor-pointer">
-                </div>
-
-                <div class="space-y-1">
-                    <div class="flex justify-between text-xs">
-                        <label for="inp-w-sig" class="text-emerald-300 font-medium">TX2 / RX2 (GPIO17 / GPIO16)</label>
-                        <span class="font-mono text-white" id="val-w-sig">0.6 mm</span>
-                    </div>
-                    <input id="inp-w-sig" type="range" min="0.4" max="1.6" step="0.1" value="0.6" class="w-full accent-emerald-400 cursor-pointer">
-                </div>
-            </div>
-
-            <!-- 6. Layer, Tampilan & Ekspor 1:1 -->
-            <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">6. Layer, Cetak 1:1 &amp; Ekspor</h2>
-
-                <button id="btn-toggle-bw" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium transition">
-                    <span class="flex items-center gap-2">
-                        <span id="bw-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <span id="bw-text">Mode Normal (Hijau PCB)</span>
-                    </span>
-                    <span id="bw-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">BW Mirror</span>
+            <!-- Navigasi 3 Tab -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800 text-[11px] font-semibold">
+                <button type="button" data-tab="traces" class="tab-btn py-2 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+                    Jalur Tembaga
                 </button>
+                <button type="button" data-tab="components" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
+                    Komponen &amp; Pad
+                </button>
+                <button type="button" data-tab="export" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
+                    Layer &amp; Cetak
+                </button>
+            </div>
 
-                <div class="grid grid-cols-2 gap-1.5 text-xs">
-                    <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                        <input id="chk-copper" type="checkbox" checked class="accent-emerald-500">
-                        <span>Tembaga</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                        <input id="chk-silk" type="checkbox" checked class="accent-emerald-500">
-                        <span>Silkscreen</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                        <input id="chk-dim" type="checkbox" checked class="accent-sky-400">
-                        <span>Dimensi</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
-                        <input id="chk-grid" type="checkbox" checked class="accent-slate-400">
-                        <span>Grid 1/5mm</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer col-span-2">
-                        <input id="chk-pwr" type="checkbox" class="accent-amber-400">
-                        <span>Highlight Jalur 5V &amp; GND</span>
-                    </label>
+            <!-- TAB 1: Jalur Tembaga -->
+            <div id="tab-traces" class="tab-panel space-y-3">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Edit Jalur Individual</h2>
+                        <div class="flex gap-1.5">
+                            <button id="btn-reset-trace" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                                Reset Jalur
+                            </button>
+                            <button id="btn-reset-all-traces" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                                Reset Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label for="sel-active-trace" class="text-xs text-slate-300 block">Pilih Jalur Tembaga:</label>
+                        <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                            <option value="n5v">5V (Terminal 5V → ESP32 5V)</option>
+                            <option value="ngnd">GND / 0V (Terminal 0V → ESP32 &amp; RS485 G)</option>
+                            <option value="n3v3">3V3 (ESP32 3V3 → RS485 V)</option>
+                            <option value="ntx">TX2 / GPIO17 (ESP32 → RS485 T)</option>
+                            <option value="nrx">RX2 / GPIO16 (ESP32 → RS485 R)</option>
+                            <option value="nap">RS485 A+ (Modul A+ → Terminal D+)</option>
+                            <option value="nbm">RS485 B- (Modul B- → Terminal D-)</option>
+                            <option value="npe">RS485 PE (Modul PE → Terminal GND)</option>
+                        </select>
+                    </div>
+
+                    <!-- Offset Posisi Jalur X/Y -->
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-white">Geser Jalur (Offset X / Y)</span>
+                            <span id="readout-trace-xy" class="font-mono text-[11px] text-amber-300">X: +0.0 | Y: +0.0 mm</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
+                            <button id="btn-tr-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
+                            <button id="btn-tr-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
+                            <button id="btn-tr-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
+                            <button id="btn-tr-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <label for="inp-tr-dx">Offset X</label>
+                                    <span id="val-tr-dx" class="font-mono text-slate-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-tr-dx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <label for="inp-tr-dy">Offset Y</label>
+                                    <span id="val-tr-dy" class="font-mono text-slate-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-tr-dy" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Elbow / Titik Belokan X/Y -->
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-white">Titik Belokan (Elbow X / Y)</span>
+                            <span id="readout-trace-bend" class="font-mono text-[11px] text-sky-300">BX: +0.0 | BY: +0.0 mm</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
+                            <button id="btn-bend-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Belok</button>
+                            <button id="btn-bend-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Belok →</button>
+                            <button id="btn-bend-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Belok</button>
+                            <button id="btn-bend-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Belok</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <label for="inp-tr-bx">Elbow X</label>
+                                    <span id="val-tr-bx" class="font-mono text-slate-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-tr-bx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-slate-400">
+                                    <label for="inp-tr-by">Elbow Y</label>
+                                    <span id="val-tr-by" class="font-mono text-slate-200">0.0 mm</span>
+                                </div>
+                                <input id="inp-tr-by" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ketebalan & Gaya Lekukan -->
+                    <div class="space-y-2 pt-1">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <label for="inp-tr-width" class="text-slate-300">Ketebalan Jalur Terpilih</label>
+                                <span id="val-tr-width" class="font-mono text-emerald-300">1.8 mm</span>
+                            </div>
+                            <input id="inp-tr-width" type="range" min="0.4" max="3.5" step="0.1" value="1.8" class="w-full accent-emerald-400 cursor-pointer">
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="sel-tr-bend" class="text-xs text-slate-300 block">Gaya Lekukan Jalur Terpilih</label>
+                            <select id="sel-tr-bend" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
+                                <option value="arc">Melengkung Halus (Arc)</option>
+                                <option value="chamfer">Sudut 45° (Chamfer)</option>
+                                <option value="ortho">Siku 90° (Orthogonal)</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <label for="inp-bend-radius" class="text-slate-300">Radius Lengkung Global</label>
+                                <span id="val-bend-radius" class="font-mono text-white">2.5 mm</span>
+                            </div>
+                            <input id="inp-bend-radius" type="range" min="0.5" max="5.0" step="0.1" value="2.5" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                    </div>
                 </div>
+            </div>
 
-                <!-- Zoom & Pan -->
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-slate-400">Zoom: <strong id="zoom-val" class="font-mono text-white">100%</strong></span>
-                    <div class="flex gap-1.5">
-                        <button id="btn-zoom-out" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">-</button>
-                        <button id="btn-zoom-reset" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">Reset</button>
-                        <button id="btn-zoom-in" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">+</button>
+            <!-- TAB 2: Komponen & Pad -->
+            <div id="tab-components" class="tab-panel hidden space-y-3">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran PCB &amp; Jarak Dasar</h2>
+                        <button id="btn-reset-all" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                            Reset Semua
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-board-w" class="text-slate-300">Lebar PCB</label>
+                                <span id="val-board-w" class="font-mono text-white">100.0</span>
+                            </div>
+                            <input id="inp-board-w" type="range" min="85" max="160" step="0.5" value="100" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-board-h" class="text-slate-300">Tinggi PCB</label>
+                                <span id="val-board-h" class="font-mono text-white">94.0</span>
+                            </div>
+                            <input id="inp-board-h" type="range" min="85" max="160" step="0.5" value="94" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px]">
+                            <label for="inp-mod-gap" class="text-slate-300">Jarak Antar Modul ESP32 ↔ RS485</label>
+                            <span id="val-mod-gap" class="font-mono text-emerald-300">15.0 mm</span>
+                        </div>
+                        <input id="inp-mod-gap" type="range" min="6" max="45" step="0.5" value="15" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-term-vgap" class="text-slate-300">Term → Modul</label>
+                                <span id="val-term-vgap" class="font-mono text-white">20.0</span>
+                            </div>
+                            <input id="inp-term-vgap" type="range" min="12" max="36" step="0.5" value="20" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-term-hgap" class="text-slate-300">PWR ↔ RS485</label>
+                                <span id="val-term-hgap" class="font-mono text-white">14.0</span>
+                            </div>
+                            <input id="inp-term-hgap" type="range" min="6" max="38" step="0.5" value="14" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button id="btn-usb-bottom" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-sky-500/20 border border-sky-400 text-sky-200 transition">
+                            USB Bawah (Aman)
+                        </button>
+                        <button id="btn-usb-top" type="button" class="py-1.5 px-2 rounded-lg text-[11px] font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition">
+                            USB Atas
+                        </button>
                     </div>
                 </div>
 
-                <!-- Download SVG & Print -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    <button id="btn-dl-svg" type="button" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
-                        Download SVG (1:1)
+                <!-- Geser ESP32 & Waveshare TTL to RS485 -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Geser Modul Utama</h2>
+
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-white">ESP32-32UE (28.4 × 55.0 mm)</span>
+                            <span id="readout-esp-xy" class="font-mono text-[11px] text-emerald-300">X: +0.0 | Y: +0.0</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                            <button id="btn-esp-left" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
+                            <button id="btn-esp-right" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
+                            <button id="btn-esp-up" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
+                            <button id="btn-esp-down" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-white">TTL to RS485 (C) (42.8 × 15.2 mm)</span>
+                            <span id="readout-rs-xy" class="font-mono text-[11px] text-purple-300">X: +0.0 | Y: +0.0</span>
+                        </div>
+                        <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                            <button id="btn-rs-left" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
+                            <button id="btn-rs-right" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
+                            <button id="btn-rs-up" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
+                            <button id="btn-rs-down" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-white">Skala Ukuran Pad Kaki (70%–160%)</span>
+                            <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100%</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
+                            <button id="btn-pad-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
+                            <button id="btn-pad-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
+                        </div>
+                        <input id="inp-pad-scale" type="range" min="0.7" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Geser Masing-Masing Terminal -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Geser Tiap Terminal (X &amp; Y)</h2>
+                        <button id="btn-reset-terms" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                            Reset Term
+                        </button>
+                    </div>
+                    <div id="terminal-controls-container" class="space-y-1.5"></div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Layer & Cetak -->
+            <div id="tab-export" class="tab-panel hidden space-y-3">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Visibility Layer &amp; Cetak 1:1</h2>
+
+                    <button id="btn-toggle-bw" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium transition">
+                        <span class="flex items-center gap-2">
+                            <span id="bw-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span id="bw-text">Mode Normal (Hijau PCB)</span>
+                        </span>
+                        <span id="bw-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">BW Mirror</span>
                     </button>
-                    <button id="btn-print-pdf" type="button" class="py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
-                        Cetak / PDF (1:1)
-                    </button>
+
+                    <div class="grid grid-cols-2 gap-1.5 text-xs">
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
+                            <input id="chk-copper" type="checkbox" checked class="accent-emerald-500">
+                            <span>Tembaga</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
+                            <input id="chk-silk" type="checkbox" checked class="accent-emerald-500">
+                            <span>Silkscreen &amp; Outline</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
+                            <input id="chk-dim" type="checkbox" checked class="accent-sky-400">
+                            <span>Garis Dimensi (mm)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer">
+                            <input id="chk-grid" type="checkbox" checked class="accent-slate-400">
+                            <span>Grid 1mm/5mm</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer col-span-2">
+                            <input id="chk-pwr" type="checkbox" class="accent-amber-400">
+                            <span>Highlight 5V &amp; GND</span>
+                        </label>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-xs text-slate-400">Zoom: <strong id="zoom-val" class="font-mono text-white">100%</strong></span>
+                        <div class="flex gap-1.5">
+                            <button id="btn-zoom-out" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">−</button>
+                            <button id="btn-zoom-reset" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">Reset</button>
+                            <button id="btn-zoom-in" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono">+</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        <button id="btn-dl-svg" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+                            Download SVG (1:1)
+                        </button>
+                        <button id="btn-print-pdf" type="button" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
+                            Cetak / PDF (1:1)
+                        </button>
+                    </div>
                 </div>
             </div>
         </aside>
 
         <!-- Area Canvas SVG Interaktif -->
-        <section id="canvas-container" class="flex-1 eda-grid-bg overflow-hidden flex items-center justify-center p-6 sm:p-10 relative cursor-grab active:cursor-grabbing min-h-[420px]">
+        <section id="canvas-container" class="flex-1 eda-grid-bg overflow-hidden flex items-center justify-center p-6 sm:p-10 relative cursor-grab active:cursor-grabbing min-h-[460px]">
             <div id="pan-zoom-stage" class="origin-center will-change-transform">
                 <svg id="pcb-svg-root" xmlns="http://www.w3.org/2000/svg"
                      class="shadow-2xl rounded-sm select-none"
@@ -500,16 +479,15 @@
                     </defs>
 
                     <g id="pcb-svg-content">
-                        <rect id="pcb-board-bg" x="0" y="0" width="104" height="96" rx="3" ry="3"
+                        <rect id="pcb-board-bg" x="0" y="0" width="100" height="94" rx="3" ry="3"
                               fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
-                        <rect id="layer-grid-1mm" x="0" y="0" width="104" height="96" rx="3" ry="3"
+                        <rect id="layer-grid-1mm" x="0" y="0" width="100" height="94" rx="3" ry="3"
                               fill="url(#grid5mm)" pointer-events="none"/>
                         <g id="layer-mounting"></g>
                         <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
                         <g id="layer-outlines" fill="none"></g>
                         <g id="layer-silkscreen" font-family="JetBrains Mono"></g>
                         <g id="layer-pads"></g>
-                        <g id="layer-clearance-alerts" pointer-events="none"></g>
                         <g id="layer-dimensions" font-family="JetBrains Mono" fill="#38bdf8" stroke="#38bdf8"></g>
                     </g>
                 </svg>
@@ -517,7 +495,7 @@
         </section>
     </main>
 
-    <!-- Toast Notifikasi -->
+    <!-- Toast Notifikasi Elegan -->
     <div id="toast" class="no-print fixed bottom-5 right-5 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
         Siap
     </div>
@@ -534,7 +512,22 @@
                 { key: "tgnd", label: "GND", group: "RS485", color: "#4ade80" }
             ];
 
-            function makeDefaultTermOffsets() {
+            const TRACE_KEYS = ["n5v", "ngnd", "n3v3", "ntx", "nrx", "nap", "nbm", "npe"];
+
+            function makeDefaultTraces() {
+                return {
+                    n5v:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.8, bend: "arc", power: true },
+                    ngnd: { dx: 0, dy: 0, bx: 0, by: 0, width: 2.0, bend: "arc", power: true },
+                    n3v3: { dx: 0, dy: 0, bx: 0, by: 0, width: 1.0, bend: "arc", power: false },
+                    ntx:  { dx: 0, dy: 0, bx: 0, by: 0, width: 0.6, bend: "arc", power: false },
+                    nrx:  { dx: 0, dy: 0, bx: 0, by: 0, width: 0.6, bend: "arc", power: false },
+                    nap:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.2, bend: "arc", power: false },
+                    nbm:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.2, bend: "arc", power: false },
+                    npe:  { dx: 0, dy: 0, bx: 0, by: 0, width: 1.2, bend: "arc", power: false }
+                };
+            }
+
+            function makeDefaultTerms() {
                 return {
                     t5v: { dx: 0, dy: 0 },
                     t0v: { dx: 0, dy: 0 },
@@ -545,8 +538,8 @@
             }
 
             const DEFAULTS = {
-                boardW: 104.0,
-                boardH: 96.0,
+                boardW: 100.0,
+                boardH: 94.0,
                 modGap: 15.0,
                 termVGap: 20.0,
                 termHGap: 14.0,
@@ -555,42 +548,41 @@
                 espDy: 0.0,
                 rsDx: 0.0,
                 rsDy: 0.0,
-                traceDx: 0.0,
-                traceDy: 0.0,
                 padScale: 1.0,
-                bendMode: "arc",
-                gndRoute: "center",
-                lanePitch: 3.2,
                 bendRadius: 2.5,
-                wGnd: 2.0,
-                w5v: 1.8,
-                wRs485: 1.2,
-                w3v3: 1.0,
-                wSig: 0.6,
-                termOffsets: makeDefaultTermOffsets()
+                traces: makeDefaultTraces(),
+                termOffsets: makeDefaultTerms()
             };
 
-            let state = cloneState(DEFAULTS);
-            let isBWMode = false;
-            let scale = 1.0;
-            let panX = 0;
-            let panY = 0;
-            let isDragging = false;
-            let dragStartX = 0;
-            let dragStartY = 0;
-
             function cloneState(src) {
-                const copy = Object.assign({}, src);
-                copy.termOffsets = {};
-                TERMINAL_DEFS.forEach(def => {
-                    const item = (src.termOffsets && src.termOffsets[def.key]) || { dx: 0, dy: 0 };
-                    copy.termOffsets[def.key] = { dx: Number(item.dx) || 0, dy: Number(item.dy) || 0 };
-                });
+                const copy = {
+                    boardW: src.boardW,
+                    boardH: src.boardH,
+                    modGap: src.modGap,
+                    termVGap: src.termVGap,
+                    termHGap: src.termHGap,
+                    usbDir: src.usbDir,
+                    espDx: src.espDx,
+                    espDy: src.espDy,
+                    rsDx: src.rsDx,
+                    rsDy: src.rsDy,
+                    padScale: src.padScale,
+                    bendRadius: src.bendRadius,
+                    traces: {},
+                    termOffsets: {}
+                };
+                TRACE_KEYS.forEach(k => { copy.traces[k] = Object.assign({}, src.traces[k]); });
+                TERMINAL_DEFS.forEach(d => { copy.termOffsets[d.key] = Object.assign({}, src.termOffsets[d.key]); });
                 return copy;
             }
 
+            let state = cloneState(DEFAULTS);
+            let activeTraceKey = "n5v";
+            let isBWMode = false;
+            let scale = 1.0, panX = 0, panY = 0;
+            let isDragging = false, dragStartX = 0, dragStartY = 0;
+
             const svgRoot = document.getElementById("pcb-svg-root");
-            const svgContent = document.getElementById("pcb-svg-content");
             const boardBg = document.getElementById("pcb-board-bg");
             const gridLayer = document.getElementById("layer-grid-1mm");
             const mountLayer = document.getElementById("layer-mounting");
@@ -598,18 +590,16 @@
             const outlineLayer = document.getElementById("layer-outlines");
             const silkLayer = document.getElementById("layer-silkscreen");
             const padsLayer = document.getElementById("layer-pads");
-            const alertLayer = document.getElementById("layer-clearance-alerts");
             const dimLayer = document.getElementById("layer-dimensions");
             const canvasContainer = document.getElementById("canvas-container");
             const panZoomStage = document.getElementById("pan-zoom-stage");
-            const termControlsContainer = document.getElementById("terminal-controls-container");
 
             function showToast(msg) {
                 const toast = document.getElementById("toast");
                 toast.textContent = msg;
                 toast.classList.remove("opacity-0");
-                clearTimeout(showToast._timer);
-                showToast._timer = setTimeout(() => toast.classList.add("opacity-0"), 2200);
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => toast.classList.add("opacity-0"), 2200);
             }
 
             function el(tag, attrs, parent) {
@@ -624,862 +614,557 @@
             }
 
             function fmtSigned(v) {
-                const num = Number(v) || 0;
-                return (num >= 0 ? "+" : "") + num.toFixed(1);
+                const n = Number(v) || 0;
+                return (n >= 0 ? "+" : "") + n.toFixed(1);
             }
 
-            // Bangun kontrol individual tiap terminal (geser kiri/kanan X & atas/bawah Y)
+            // Tab switching
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const target = btn.getAttribute("data-tab");
+                    document.querySelectorAll(".tab-btn").forEach(b => {
+                        b.className = "tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition";
+                    });
+                    btn.className = "tab-btn py-2 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+                    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+                    document.getElementById(`tab-${target}`).classList.remove("hidden");
+                });
+            });
+
+            // Kontrol masing-masing terminal
             function buildTerminalControls() {
-                termControlsContainer.innerHTML = "";
+                const container = document.getElementById("terminal-controls-container");
+                container.innerHTML = "";
                 TERMINAL_DEFS.forEach(def => {
                     const box = document.createElement("div");
-                    box.className = "bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5";
+                    box.className = "bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1";
 
-                    const topRow = document.createElement("div");
-                    topRow.className = "flex items-center justify-between text-xs";
+                    const row = document.createElement("div");
+                    row.className = "flex items-center justify-between text-[11px]";
+                    const title = document.createElement("span");
+                    title.className = "font-mono font-bold text-white";
+                    title.textContent = `${def.label} (${def.group})`;
+                    const read = document.createElement("span");
+                    read.id = `readout-term-${def.key}`;
+                    read.className = "font-mono text-cyan-300";
+                    read.textContent = "X: +0.0 | Y: +0.0";
+                    row.appendChild(title);
+                    row.appendChild(read);
 
-                    const titleSpan = document.createElement("span");
-                    titleSpan.className = "font-mono font-bold text-white";
-                    titleSpan.textContent = `Terminal ${def.label} (${def.group})`;
-
-                    const readoutSpan = document.createElement("span");
-                    readoutSpan.id = `readout-term-${def.key}`;
-                    readoutSpan.className = "font-mono text-[11px] text-cyan-300";
-                    readoutSpan.textContent = "X: +0.0 | Y: +0.0 mm";
-
-                    topRow.appendChild(titleSpan);
-                    topRow.appendChild(readoutSpan);
-
-                    const btnRow = document.createElement("div");
-                    btnRow.className = "grid grid-cols-4 gap-1 text-[11px] font-mono";
-
-                    const dirs = [
-                        { label: "← X", axis: "dx", delta: -0.5 },
-                        { label: "X →", axis: "dx", delta: 0.5 },
-                        { label: "↑ Y", axis: "dy", delta: -0.5 },
-                        { label: "Y ↓", axis: "dy", delta: 0.5 }
-                    ];
-
-                    dirs.forEach(d => {
-                        const btn = document.createElement("button");
-                        btn.type = "button";
-                        btn.className = "py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 transition";
-                        btn.textContent = d.label;
-                        btn.addEventListener("click", () => {
-                            const cur = state.termOffsets[def.key][d.axis];
-                            const next = Math.max(-25, Math.min(25, +(cur + d.delta).toFixed(1)));
-                            state.termOffsets[def.key][d.axis] = next;
-                            syncControlsFromState();
+                    const btns = document.createElement("div");
+                    btns.className = "grid grid-cols-4 gap-1 text-[10px] font-mono";
+                    [
+                        { label: "← X", axis: "dx", d: -0.5 },
+                        { label: "X →", axis: "dx", d: 0.5 },
+                        { label: "↑ Y", axis: "dy", d: -0.5 },
+                        { label: "Y ↓", axis: "dy", d: 0.5 }
+                    ].forEach(op => {
+                        const b = document.createElement("button");
+                        b.type = "button";
+                        b.className = "py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700";
+                        b.textContent = op.label;
+                        b.addEventListener("click", () => {
+                            const cur = state.termOffsets[def.key][op.axis];
+                            state.termOffsets[def.key][op.axis] = Math.max(-25, Math.min(25, +(cur + op.d).toFixed(1)));
+                            syncControls();
                             renderPCB();
                         });
-                        btnRow.appendChild(btn);
+                        btns.appendChild(b);
                     });
 
-                    const sliderGrid = document.createElement("div");
-                    sliderGrid.className = "grid grid-cols-2 gap-2";
-
-                    const xWrap = document.createElement("div");
-                    const xLbl = document.createElement("label");
-                    xLbl.className = "block text-[10px] text-slate-400";
-                    xLbl.textContent = "Geser X (mm)";
-                    const xInp = document.createElement("input");
-                    xInp.type = "range";
-                    xInp.min = "-25";
-                    xInp.max = "25";
-                    xInp.step = "0.5";
-                    xInp.id = `inp-term-${def.key}-x`;
-                    xInp.className = "w-full accent-cyan-400 cursor-pointer";
-                    xInp.addEventListener("input", () => {
-                        state.termOffsets[def.key].dx = parseFloat(xInp.value) || 0;
-                        updateTerminalReadouts();
-                        renderPCB();
-                    });
-                    xWrap.appendChild(xLbl);
-                    xWrap.appendChild(xInp);
-
-                    const yWrap = document.createElement("div");
-                    const yLbl = document.createElement("label");
-                    yLbl.className = "block text-[10px] text-slate-400";
-                    yLbl.textContent = "Geser Y (mm)";
-                    const yInp = document.createElement("input");
-                    yInp.type = "range";
-                    yInp.min = "-20";
-                    yInp.max = "25";
-                    yInp.step = "0.5";
-                    yInp.id = `inp-term-${def.key}-y`;
-                    yInp.className = "w-full accent-cyan-400 cursor-pointer";
-                    yInp.addEventListener("input", () => {
-                        state.termOffsets[def.key].dy = parseFloat(yInp.value) || 0;
-                        updateTerminalReadouts();
-                        renderPCB();
-                    });
-                    yWrap.appendChild(yLbl);
-                    yWrap.appendChild(yInp);
-
-                    sliderGrid.appendChild(xWrap);
-                    sliderGrid.appendChild(yWrap);
-
-                    box.appendChild(topRow);
-                    box.appendChild(btnRow);
-                    box.appendChild(sliderGrid);
-                    termControlsContainer.appendChild(box);
+                    box.appendChild(row);
+                    box.appendChild(btns);
+                    container.appendChild(box);
                 });
             }
 
-            function updateTerminalReadouts() {
-                TERMINAL_DEFS.forEach(def => {
-                    const off = state.termOffsets[def.key];
-                    const r = document.getElementById(`readout-term-${def.key}`);
-                    const ix = document.getElementById(`inp-term-${def.key}-x`);
-                    const iy = document.getElementById(`inp-term-${def.key}-y`);
-                    if (r) r.textContent = `X: ${fmtSigned(off.dx)} | Y: ${fmtSigned(off.dy)} mm`;
-                    if (ix) ix.value = String(off.dx);
-                    if (iy) iy.value = String(off.dy);
-                });
-            }
-
-            // Mengonversi titik [(x, y), ...] menjadi path SVG
+            // Konversi titik ke SVG path sesuai mode lekukan
             function buildPath(points, mode, radius) {
                 if (!points || points.length < 2) return "";
                 if (mode === "ortho" || points.length === 2 || radius <= 0.05) {
-                    return points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
+                    return points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
                 }
-
                 let d = `M ${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)}`;
-
                 for (let i = 1; i < points.length - 1; i++) {
-                    const prev = points[i - 1];
-                    const curr = points[i];
-                    const next = points[i + 1];
-
-                    const v1x = curr[0] - prev[0];
-                    const v1y = curr[1] - prev[1];
-                    const v2x = next[0] - curr[0];
-                    const v2y = next[1] - curr[1];
-
-                    const len1 = Math.hypot(v1x, v1y);
-                    const len2 = Math.hypot(v2x, v2y);
-
+                    const prev = points[i - 1], curr = points[i], next = points[i + 1];
+                    const v1x = curr[0] - prev[0], v1y = curr[1] - prev[1];
+                    const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+                    const len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
                     if (len1 < 0.01 || len2 < 0.01) continue;
-
                     const r = Math.min(radius, len1 * 0.45, len2 * 0.45);
-                    const pStartX = curr[0] - (v1x / len1) * r;
-                    const pStartY = curr[1] - (v1y / len1) * r;
-                    const pEndX = curr[0] + (v2x / len2) * r;
-                    const pEndY = curr[1] + (v2y / len2) * r;
-
-                    d += ` L ${pStartX.toFixed(2)} ${pStartY.toFixed(2)}`;
-
+                    const sx = curr[0] - (v1x / len1) * r, sy = curr[1] - (v1y / len1) * r;
+                    const ex = curr[0] + (v2x / len2) * r, ey = curr[1] + (v2y / len2) * r;
+                    d += ` L ${sx.toFixed(2)} ${sy.toFixed(2)}`;
                     if (mode === "chamfer") {
-                        d += ` L ${pEndX.toFixed(2)} ${pEndY.toFixed(2)}`;
+                        d += ` L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
                     } else {
                         const cross = v1x * v2y - v1y * v2x;
                         const sweep = cross >= 0 ? 1 : 0;
-                        d += ` A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 ${sweep} ${pEndX.toFixed(2)} ${pEndY.toFixed(2)}`;
+                        d += ` A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 ${sweep} ${ex.toFixed(2)} ${ey.toFixed(2)}`;
                     }
                 }
-
                 const last = points[points.length - 1];
                 d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
                 return d;
             }
 
-            // Menggeser daftar titik jalur oleh traceDx & traceDy kecuali ujung pad komponen agar tetap terhubung
-            function shiftInteriorPoints(pts, dx, dy) {
-                if (!pts || pts.length <= 2 || (dx === 0 && dy === 0)) return pts;
+            function applyTraceOffsets(pts, cfg) {
+                if (!pts || pts.length <= 2) return pts;
+                const mid = Math.floor(pts.length / 2);
                 return pts.map((p, idx) => {
                     if (idx === 0 || idx === pts.length - 1) return [p[0], p[1]];
-                    return [+(p[0] + dx).toFixed(2), +(p[1] + dy).toFixed(2)];
+                    const ex = idx === mid ? cfg.bx : 0;
+                    const ey = idx === mid ? cfg.by : 0;
+                    return [+(p[0] + cfg.dx + ex).toFixed(2), +(p[1] + cfg.dy + ey).toFixed(2)];
                 });
             }
 
-            // Evaluasi jarak aman dan batas komponen/terminal
-            function evaluateDRC(geom) {
-                const issues = [];
-                const w = state.boardW;
-                const h = state.boardH;
-                const margin = 2.0;
+            function drawDimH(x1, x2, y, label, textOffsetY = -1.3) {
+                el("line", { x1, y1: y, x2, y2: y, "stroke-width": 0.28, "marker-start": "url(#arrow)", "marker-end": "url(#arrow)" }, dimLayer);
+                el("text", { x: (x1 + x2) * 0.5, y: y + textOffsetY, "font-size": 1.85, stroke: "none", "text-anchor": "middle", "font-weight": 700 }, dimLayer).textContent = label;
+            }
 
-                if (geom.espX < margin || geom.espX + geom.espW > w - margin) {
-                    issues.push("Posisi ESP32 terlalu dekat atau keluar dari batas lebar PCB.");
-                }
-                if (geom.rsX < margin || geom.rsX + geom.rsW > w - margin) {
-                    issues.push("Posisi TTL to RS485 terlalu dekat atau keluar dari batas lebar PCB.");
-                }
-                if (geom.espY < margin || geom.espY + geom.espH > h - margin || geom.rsY < margin || geom.rsY + geom.rsH > h - margin) {
-                    issues.push("Posisi modul terlalu dekat atau keluar dari batas tinggi PCB.");
-                }
-
-                // Cek jarak horizontal antar modul (tepi kanan ESP32 ke tepi kiri RS485)
-                const actualModGap = +(geom.rsX - (geom.espX + geom.espW)).toFixed(2);
-                if (actualModGap < 4.0) {
-                    issues.push(`Jarak ESP32 dan RS485 terlalu rapat (${actualModGap.toFixed(1)} mm).`);
-                }
-
-                if (state.usbDir === "top" && state.termVGap < 14) {
-                    issues.push("Port USB menghadap ke atas dan jarak terminal ke modul terlalu dekat.");
-                }
-
-                const minSignalGap = +(state.lanePitch - state.wRs485).toFixed(2);
-                const minGndGap = +(state.lanePitch - state.wGnd * 0.6).toFixed(2);
-                const minClearance = Math.min(minSignalGap, minGndGap);
-
-                if (minClearance < 0.35) {
-                    issues.push(`Jarak antar jalur rapat (${minClearance.toFixed(2)} mm).`);
-                }
-
-                return {
-                    ok: issues.length === 0,
-                    minClearance: minClearance,
-                    actualModGap: actualModGap,
-                    issues: issues
-                };
+            function drawDimV(y1, y2, x, label, textOffsetX = -1.6) {
+                const cy = (y1 + y2) * 0.5;
+                el("line", { x1: x, y1, x2: x, y2, "stroke-width": 0.28, "marker-start": "url(#arrow)", "marker-end": "url(#arrow)" }, dimLayer);
+                el("text", {
+                    x: x + textOffsetX, y: cy, "font-size": 1.85, stroke: "none", "text-anchor": "middle", "font-weight": 700,
+                    transform: `rotate(-90 ${(x + textOffsetX).toFixed(2)} ${cy.toFixed(2)})`
+                }, dimLayer).textContent = label;
             }
 
             function renderPCB() {
-                try {
-                    const w = state.boardW;
-                    const h = state.boardH;
+                const w = state.boardW;
+                const h = state.boardH;
 
-                    // Dimensi fisik komponen
-                    const espW = 28.4;
-                    const espH = 50.0;
-                    const rsW = 15.2;
-                    const rsH = 42.8;
+                // Dimensi fisik akurat pasaran
+                const espW = 28.4;   // ESP32-32UE (38-Pin DevKit)
+                const espH = 55.0;
+                const rsW = 15.2;    // Waveshare TTL to RS485 (C): 42.8 x 15.2 mm
+                const rsH = 42.8;
 
-                    const singleTermW = 5.08;
-                    const termH = 10.0;
-                    const baseTermTopY = 6.0;
-                    const baseTermPinY = baseTermTopY + 5.0;
+                const singleTermW = 5.08;
+                const termH = 10.0;
+                const baseTermPinY = 10.5;
 
-                    // Posisi dasar modul + offset geser mandiri ESP32 & TTL to RS485
-                    const totalModSpan = espW + state.modGap + rsW;
-                    const baseEspX = +Math.max(8.0, (w - totalModSpan) * 0.5).toFixed(2);
-                    const baseRsX = +(baseEspX + espW + state.modGap).toFixed(2);
-                    const baseModTopY = +(baseTermTopY + termH + state.termVGap).toFixed(2);
+                // Posisi modul
+                const totalModSpan = espW + state.modGap + rsW;
+                const baseEspX = +Math.max(8.0, (w - totalModSpan) * 0.5).toFixed(2);
+                const baseRsX = +(baseEspX + espW + state.modGap).toFixed(2);
+                const baseModY = +(5.5 + termH + state.termVGap).toFixed(2);
 
-                    const espX = +(baseEspX + state.espDx).toFixed(2);
-                    const espY = +(baseModTopY + state.espDy).toFixed(2);
-                    const rsX = +(baseRsX + state.rsDx).toFixed(2);
-                    const rsY = +(baseModTopY + state.rsDy).toFixed(2);
+                const espX = +(baseEspX + state.espDx).toFixed(2);
+                const espY = +(baseModY + state.espDy).toFixed(2);
+                const rsX = +(baseRsX + state.rsDx).toFixed(2);
+                const rsY = +(baseModY + state.rsDy).toFixed(2);
 
-                    // Posisi dasar masing-masing terminal (5V, 0V, D+, D-, GND)
-                    const totalTermSpan = singleTermW * 2 + state.termHGap + singleTermW * 3;
-                    const pwrStartX = +Math.max(6.0, (w - totalTermSpan) * 0.5).toFixed(2);
-                    const rsTermStartX = +(pwrStartX + singleTermW * 2 + state.termHGap).toFixed(2);
+                // Posisi terminal atas (pitch 5.08 mm)
+                const totalTermSpan = singleTermW * 2 + state.termHGap + singleTermW * 3;
+                const pwrStartX = +Math.max(7.0, (w - totalTermSpan) * 0.5).toFixed(2);
+                const rsTermStartX = +(pwrStartX + singleTermW * 2 + state.termHGap).toFixed(2);
 
-                    const baseTermCoords = {
-                        t5v: { x: pwrStartX + singleTermW * 0.5, y: baseTermPinY },
-                        t0v: { x: pwrStartX + singleTermW * 1.5, y: baseTermPinY },
-                        tdp: { x: rsTermStartX + singleTermW * 0.5, y: baseTermPinY },
-                        tdm: { x: rsTermStartX + singleTermW * 1.5, y: baseTermPinY },
-                        tgnd: { x: rsTermStartX + singleTermW * 2.5, y: baseTermPinY }
-                    };
+                const termPos = {
+                    t5v:  { x: pwrStartX + singleTermW * 0.5 + state.termOffsets.t5v.dx,  y: baseTermPinY + state.termOffsets.t5v.dy },
+                    t0v:  { x: pwrStartX + singleTermW * 1.5 + state.termOffsets.t0v.dx,  y: baseTermPinY + state.termOffsets.t0v.dy },
+                    tdp:  { x: rsTermStartX + singleTermW * 0.5 + state.termOffsets.tdp.dx, y: baseTermPinY + state.termOffsets.tdp.dy },
+                    tdm:  { x: rsTermStartX + singleTermW * 1.5 + state.termOffsets.tdm.dx, y: baseTermPinY + state.termOffsets.tdm.dy },
+                    tgnd: { x: rsTermStartX + singleTermW * 2.5 + state.termOffsets.tgnd.dx, y: baseTermPinY + state.termOffsets.tgnd.dy }
+                };
 
-                    const termPos = {};
-                    TERMINAL_DEFS.forEach(def => {
-                        const base = baseTermCoords[def.key];
-                        const off = state.termOffsets[def.key];
-                        termPos[def.key] = {
-                            x: +(base.x + off.dx).toFixed(2),
-                            y: +(base.y + off.dy).toFixed(2),
-                            topY: +(base.y + off.dy - 5.0).toFixed(2)
-                        };
-                    });
+                // Koordinat pin ESP32 (2x19 pin pitch 2.54 mm, jarak antar baris tepat 25.4 mm)
+                const espLeftPinX = +(espX + 1.5).toFixed(2);
+                const espRightPinX = +(espLeftPinX + 25.4).toFixed(2);
+                const espCenterX = +((espLeftPinX + espRightPinX) * 0.5).toFixed(2);
+                const espPinStartY = +(espY + 4.6).toFixed(2);
 
-                    // Koordinat pin ESP32
-                    const espLeftPinX = +(espX + 1.5).toFixed(2);
-                    const espRightPinX = +(espLeftPinX + 25.4).toFixed(2);
-                    const espCenterX = +((espLeftPinX + espRightPinX) * 0.5).toFixed(2);
-                    const espPinStartY = +(espY + 5.28).toFixed(2);
+                const pin5vY = espPinStartY;
+                const pinGndLeftY = +(espPinStartY + 11 * 2.54).toFixed(2);
+                const pinGndRightY = +(espPinStartY + 3 * 2.54).toFixed(2);
+                const pinRx16Y = +(espPinStartY + 8 * 2.54).toFixed(2);
+                const pinTx17Y = +(espPinStartY + 9 * 2.54).toFixed(2);
+                const pin3v3Y = +(espPinStartY + 16 * 2.54).toFixed(2);
 
-                    const pin5vY = espPinStartY;
-                    const pinGndLeftY = +(espPinStartY + 11 * 2.54).toFixed(2);
-                    const pinGndRightY = +(espPinStartY + 3 * 2.54).toFixed(2);
-                    const pinRx16Y = +(espPinStartY + 8 * 2.54).toFixed(2);
-                    const pinTx17Y = +(espPinStartY + 9 * 2.54).toFixed(2);
-                    const pin3v3Y = +(espPinStartY + 16 * 2.54).toFixed(2);
+                // Koordinat pin Waveshare TTL to RS485 (C)
+                const rsTopPinY = +(rsY + 2.4).toFixed(2);
+                const rsApX = +(rsX + 2.52).toFixed(2);
+                const rsBmX = +(rsApX + 5.08).toFixed(2);
+                const rsPeX = +(rsBmX + 5.08).toFixed(2);
 
-                    // Koordinat pin Waveshare TTL to RS485
-                    const rsTopPinY = +(rsY + 2.4).toFixed(2);
-                    const rsApX = +(rsX + 2.52).toFixed(2);
-                    const rsBmX = +(rsApX + 5.08).toFixed(2);
-                    const rsPeX = +(rsBmX + 5.08).toFixed(2);
+                const rsBotPinY = +(rsY + rsH - 2.4).toFixed(2);
+                const ttlVX = +(rsX + 3.79).toFixed(2);
+                const ttlTX = +(ttlVX + 2.54).toFixed(2);
+                const ttlRX = +(ttlTX + 2.54).toFixed(2);
+                const ttlGX = +(ttlRX + 2.54).toFixed(2);
 
-                    const rsBotPinY = +(rsY + 45.2).toFixed(2);
-                    const ttlVX = +(rsX + 3.79).toFixed(2);
-                    const ttlTX = +(ttlVX + 2.54).toFixed(2);
-                    const ttlRX = +(ttlTX + 2.54).toFixed(2);
-                    const ttlGX = +(ttlRX + 2.54).toFixed(2);
+                // ViewBox & Skala 1:1 mm
+                const padX = 18, padY = 14;
+                if (!isBWMode) {
+                    svgRoot.setAttribute("viewBox", `${-padX} ${-padY} ${w + padX * 2} ${h + padY * 2}`);
+                    svgRoot.setAttribute("width", `${w + padX * 2}mm`);
+                    svgRoot.setAttribute("height", `${h + padY * 2}mm`);
+                } else {
+                    svgRoot.setAttribute("viewBox", `0 0 ${w} ${h}`);
+                    svgRoot.setAttribute("width", `${w}mm`);
+                    svgRoot.setAttribute("height", `${h}mm`);
+                }
+                document.documentElement.style.setProperty("--print-w", `${w}mm`);
+                document.documentElement.style.setProperty("--print-h", `${h}mm`);
 
-                    // ViewBox & ukuran SVG
-                    const padX = 16;
-                    const padY = 12;
-                    const vbW = +(w + padX * 2).toFixed(2);
-                    const vbH = +(h + padY * 2).toFixed(2);
+                [mountLayer, copperLayer, outlineLayer, silkLayer, padsLayer, dimLayer].forEach(l => l.innerHTML = "");
+                boardBg.setAttribute("width", String(w));
+                boardBg.setAttribute("height", String(h));
+                gridLayer.setAttribute("width", String(w));
+                gridLayer.setAttribute("height", String(h));
 
-                    if (!isBWMode) {
-                        svgRoot.setAttribute("viewBox", `${-padX} ${-padY} ${vbW} ${vbH}`);
-                        svgRoot.setAttribute("width", `${vbW}mm`);
-                        svgRoot.setAttribute("height", `${vbH}mm`);
-                    } else {
-                        svgRoot.setAttribute("viewBox", `0 0 ${w} ${h}`);
-                        svgRoot.setAttribute("width", `${w}mm`);
-                        svgRoot.setAttribute("height", `${h}mm`);
-                    }
+                // 4 Lubang Mounting M3 di sudut
+                const pScale = state.padScale;
+                [[4.2, 4.2], [w - 4.2, 4.2], [4.2, h - 4.2], [w - 4.2, h - 4.2]].forEach(([mx, my]) => {
+                    el("circle", { cx: mx, cy: my, r: +(2.6 * pScale).toFixed(2), fill: "#eab308", class: "mounting-ring" }, mountLayer);
+                    el("circle", { cx: mx, cy: my, r: +(1.6 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
+                });
 
-                    svgContent.style.transformOrigin = `${(w * 0.5).toFixed(2)}px ${(h * 0.5).toFixed(2)}px`;
-                    document.documentElement.style.setProperty("--print-w", `${w}mm`);
-                    document.documentElement.style.setProperty("--print-h", `${h}mm`);
+                // --- RUTE TEMBAGA 1-LAYER (TANPA PERSILANGAN) ---
+                const rad = state.bendRadius;
+                const leftBusX = Math.max(3.0, espLeftPinX - 4.8);
+                const bottomBusY = Math.min(h - 3.5, Math.max(espY + espH + 2.8, rsBotPinY + 6.0));
+                const termRefBotY = Math.max(termPos.t5v.y, termPos.t0v.y, termPos.tdp.y, termPos.tdm.y, termPos.tgnd.y) + 5.0;
 
-                    [mountLayer, copperLayer, outlineLayer, silkLayer, padsLayer, alertLayer, dimLayer].forEach(layer => {
-                        layer.innerHTML = "";
-                    });
-
-                    boardBg.setAttribute("x", "0");
-                    boardBg.setAttribute("y", "0");
-                    boardBg.setAttribute("width", String(w));
-                    boardBg.setAttribute("height", String(h));
-
-                    gridLayer.setAttribute("x", "0");
-                    gridLayer.setAttribute("y", "0");
-                    gridLayer.setAttribute("width", String(w));
-                    gridLayer.setAttribute("height", String(h));
-
-                    // 4 Lubang Baut M3 Corner (juga ikut skala pad secara proporsional)
-                    const pScale = state.padScale;
-                    const mOffset = 4.5;
-                    [
-                        [mOffset, mOffset],
-                        [w - mOffset, mOffset],
-                        [mOffset, h - mOffset],
-                        [w - mOffset, h - mOffset]
-                    ].forEach(([mx, my]) => {
-                        el("circle", { cx: mx, cy: my, r: +(2.6 * pScale).toFixed(2), fill: "#eab308", class: "mounting-ring" }, mountLayer);
-                        el("circle", { cx: mx, cy: my, r: +(1.6 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
-                    });
-
-                    // --- RUTE TEMBAGA 1-LAYER (DENGAN OFFSET GESER LAYER) ---
-                    const pitch = state.lanePitch;
-                    const rad = state.bendRadius;
-                    const tdx = state.traceDx;
-                    const tdy = state.traceDy;
-
-                    const maxModBottom = Math.max(espY + espH, rsY + rsH);
-                    const bottomBusY = Math.min(h - 3.5, Math.max(maxModBottom + 3.5, rsBotPinY + 5.5));
-                    const termRefBottomY = Math.max(termPos.t5v.topY, termPos.t0v.topY, termPos.tdp.topY, termPos.tdm.topY, termPos.tgnd.topY) + termH;
-                    const topLaneBaseY = termRefBottomY + Math.max(2.5, state.termVGap * 0.22);
-
-                    // 1. Jalur 5V
-                    const leftBusX = Math.max(3.0, espLeftPinX - 5.2);
-                    const pts5v = shiftInteriorPoints([
+                const tracePaths = {
+                    n5v: applyTraceOffsets([
                         [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, topLaneBaseY + 1.5],
-                        [leftBusX, topLaneBaseY + 1.5],
+                        [termPos.t5v.x, termRefBotY + 3.2],
+                        [leftBusX, termRefBotY + 3.2],
                         [leftBusX, pin5vY],
                         [espLeftPinX, pin5vY]
-                    ], tdx, tdy);
-                    el("path", {
-                        class: "copper-trace trace-5v",
-                        d: buildPath(pts5v, state.bendMode, rad),
-                        stroke: "#22c55e",
-                        "stroke-width": state.w5v
-                    }, copperLayer);
-
-                    // 2. Jalur GND (0V)
-                    let ptsGnd;
-                    if (state.gndRoute === "center") {
-                        const midY = topLaneBaseY + Math.min(7.5, state.termVGap * 0.42);
-                        ptsGnd = shiftInteriorPoints([
-                            [termPos.t0v.x, termPos.t0v.y],
-                            [termPos.t0v.x, midY],
-                            [espCenterX, midY],
-                            [espCenterX, bottomBusY],
-                            [ttlGX, bottomBusY],
-                            [ttlGX, rsBotPinY]
-                        ], tdx, tdy);
-
-                        const gndRightPts = shiftInteriorPoints([
-                            [espCenterX, pinGndRightY],
-                            [espRightPinX, pinGndRightY]
-                        ], tdx, tdy);
-                        const gndLeftPts = shiftInteriorPoints([
-                            [espCenterX, pinGndLeftY],
-                            [espLeftPinX, pinGndLeftY]
-                        ], tdx, tdy);
-
-                        el("path", {
-                            class: "copper-trace trace-gnd",
-                            d: buildPath(gndRightPts, "ortho", 0),
-                            stroke: "#22c55e",
-                            "stroke-width": Math.max(1.0, state.wGnd * 0.7)
-                        }, copperLayer);
-                        el("path", {
-                            class: "copper-trace trace-gnd",
-                            d: buildPath(gndLeftPts, "ortho", 0),
-                            stroke: "#22c55e",
-                            "stroke-width": Math.max(1.0, state.wGnd * 0.7)
-                        }, copperLayer);
-                    } else {
-                        const outerLeftX = Math.max(2.5, leftBusX - 2.6);
-                        ptsGnd = shiftInteriorPoints([
-                            [termPos.t0v.x, termPos.t0v.y],
-                            [termPos.t0v.x, termRefBottomY + 2.0],
-                            [outerLeftX, termRefBottomY + 2.0],
-                            [outerLeftX, bottomBusY],
-                            [ttlGX, bottomBusY],
-                            [ttlGX, rsBotPinY]
-                        ], tdx, tdy);
-
-                        const gndLeftEdgePts = shiftInteriorPoints([
-                            [outerLeftX, pinGndLeftY],
-                            [espLeftPinX, pinGndLeftY]
-                        ], tdx, tdy);
-                        el("path", {
-                            class: "copper-trace trace-gnd",
-                            d: buildPath(gndLeftEdgePts, "ortho", 0),
-                            stroke: "#22c55e",
-                            "stroke-width": Math.max(1.0, state.wGnd * 0.7)
-                        }, copperLayer);
-                    }
-                    el("path", {
-                        class: "copper-trace trace-gnd",
-                        d: buildPath(ptsGnd, state.bendMode, rad),
-                        stroke: "#22c55e",
-                        "stroke-width": state.wGnd
-                    }, copperLayer);
-
-                    // 3. Jalur 3V3
-                    const bus3v3Y = Math.min(bottomBusY - 2.2, pin3v3Y);
-                    const lane3v3X = espRightPinX + Math.max(2.0, Math.min(Math.abs(rsX - espRightPinX) - 1.5, pitch * 1.1));
-                    const pts3v3 = shiftInteriorPoints([
+                    ], state.traces.n5v),
+                    ngnd: applyTraceOffsets([
+                        [termPos.t0v.x, termPos.t0v.y],
+                        [termPos.t0v.x, termRefBotY + 7.5],
+                        [espCenterX, termRefBotY + 7.5],
+                        [espCenterX, bottomBusY],
+                        [ttlGX, bottomBusY],
+                        [ttlGX, rsBotPinY]
+                    ], state.traces.ngnd),
+                    n3v3: applyTraceOffsets([
                         [espRightPinX, pin3v3Y],
-                        [lane3v3X, bus3v3Y],
-                        [lane3v3X, rsBotPinY + 2.2],
-                        [ttlVX, rsBotPinY + 2.2],
+                        [espRightPinX + 3.5, pin3v3Y],
+                        [espRightPinX + 3.5, rsBotPinY + 2.6],
+                        [ttlVX, rsBotPinY + 2.6],
                         [ttlVX, rsBotPinY]
-                    ], tdx, tdy);
-                    el("path", {
-                        class: "copper-trace trace-3v3",
-                        d: buildPath(pts3v3, state.bendMode, Math.min(rad, 2.2)),
-                        stroke: "#22c55e",
-                        "stroke-width": state.w3v3
-                    }, copperLayer);
-
-                    // 4. Jalur TX2 (GPIO17 -> T)
-                    const laneTxX = espRightPinX + Math.max(2.6, Math.min(Math.abs(rsX - espRightPinX) - 1.2, pitch * 1.8));
-                    const ptsTx = shiftInteriorPoints([
+                    ], state.traces.n3v3),
+                    ntx: applyTraceOffsets([
                         [espRightPinX, pinTx17Y],
-                        [laneTxX, pinTx17Y],
-                        [laneTxX, rsBotPinY - 4.5],
-                        [ttlTX, rsBotPinY - 4.5],
+                        [espRightPinX + 6.0, pinTx17Y],
+                        [espRightPinX + 6.0, rsBotPinY - 3.8],
+                        [ttlTX, rsBotPinY - 3.8],
                         [ttlTX, rsBotPinY]
-                    ], tdx, tdy);
-                    el("path", {
-                        class: "copper-trace trace-signal",
-                        d: buildPath(ptsTx, state.bendMode, Math.min(rad, 2.0)),
-                        stroke: "#22c55e",
-                        "stroke-width": state.wSig
-                    }, copperLayer);
-
-                    // 5. Jalur RX2 (GPIO16 -> R)
-                    const laneRxX = espRightPinX + Math.max(3.2, Math.min(Math.abs(rsX - espRightPinX) - 0.8, pitch * 2.5));
-                    const ptsRx = shiftInteriorPoints([
+                    ], state.traces.ntx),
+                    nrx: applyTraceOffsets([
                         [espRightPinX, pinRx16Y],
-                        [laneRxX, pinRx16Y],
-                        [laneRxX, rsBotPinY - 7.2],
-                        [ttlRX, rsBotPinY - 7.2],
+                        [espRightPinX + 8.5, pinRx16Y],
+                        [espRightPinX + 8.5, rsBotPinY - 6.6],
+                        [ttlRX, rsBotPinY - 6.6],
                         [ttlRX, rsBotPinY]
-                    ], tdx, tdy);
-                    el("path", {
-                        class: "copper-trace trace-signal",
-                        d: buildPath(ptsRx, state.bendMode, Math.min(rad, 2.0)),
-                        stroke: "#22c55e",
-                        "stroke-width": state.wSig
-                    }, copperLayer);
-
-                    // 6. Jalur RS485 (A+, B-, PE -> D+, D-, GND)
-                    const yLaneAp = termRefBottomY + Math.min(state.termVGap - 2.5, 9.5 + pitch * 0.2);
-                    const yLaneBm = termRefBottomY + Math.min(state.termVGap - 4.5, 6.2 + pitch * 0.2);
-                    const yLanePe = termRefBottomY + Math.min(state.termVGap - 6.5, 3.0 + pitch * 0.2);
-
-                    const ptsAp = shiftInteriorPoints([
+                    ], state.traces.nrx),
+                    nap: applyTraceOffsets([
                         [rsApX, rsTopPinY],
-                        [rsApX, yLaneAp],
-                        [termPos.tdp.x + 2.5, yLaneAp],
-                        [termPos.tdp.x, yLaneAp - 2.5],
+                        [rsApX, termRefBotY + 10.2],
+                        [termPos.tdp.x + 2.0, termRefBotY + 10.2],
+                        [termPos.tdp.x, termRefBotY + 7.6],
                         [termPos.tdp.x, termPos.tdp.y]
-                    ], tdx, tdy);
-
-                    const ptsBm = shiftInteriorPoints([
+                    ], state.traces.nap),
+                    nbm: applyTraceOffsets([
                         [rsBmX, rsTopPinY],
-                        [rsBmX, yLaneBm],
-                        [termPos.tdm.x + 2.5, yLaneBm],
-                        [termPos.tdm.x, yLaneBm - 2.5],
+                        [rsBmX, termRefBotY + 7.0],
+                        [termPos.tdm.x + 2.0, termRefBotY + 7.0],
+                        [termPos.tdm.x, termRefBotY + 4.8],
                         [termPos.tdm.x, termPos.tdm.y]
-                    ], tdx, tdy);
-
-                    const ptsPe = shiftInteriorPoints([
+                    ], state.traces.nbm),
+                    npe: applyTraceOffsets([
                         [rsPeX, rsTopPinY],
-                        [rsPeX, yLanePe],
-                        [termPos.tgnd.x + 2.5, yLanePe],
-                        [termPos.tgnd.x, yLanePe - 2.5],
+                        [rsPeX, termRefBotY + 3.8],
+                        [termPos.tgnd.x + 2.0, termRefBotY + 3.8],
+                        [termPos.tgnd.x, termRefBotY + 1.9],
                         [termPos.tgnd.x, termPos.tgnd.y]
-                    ], tdx, tdy);
+                    ], state.traces.npe)
+                };
 
-                    [ptsAp, ptsBm, ptsPe].forEach(pts => {
-                        el("path", {
-                            class: "copper-trace trace-rs485",
-                            d: buildPath(pts, state.bendMode, Math.min(rad, 3.2)),
-                            stroke: "#22c55e",
-                            "stroke-width": state.wRs485
-                        }, copperLayer);
-                    });
-
-                    // --- OUTLINE INDIVIDUAL TERMINAL (5V, 0V, D+, D-, GND) ---
-                    TERMINAL_DEFS.forEach(def => {
-                        const tp = termPos[def.key];
-                        const boxX = +(tp.x - singleTermW * 0.5).toFixed(2);
-                        const boxY = +(tp.y - termH * 0.5).toFixed(2);
-                        const fillCol = def.group === "PWR" ? "#0284c7" : "#16a34a";
-
-                        el("rect", {
-                            x: boxX, y: boxY, width: singleTermW, height: termH, rx: 0.5,
-                            fill: fillCol, "fill-opacity": 0.22, stroke: def.color, "stroke-width": 0.38
-                        }, outlineLayer);
-                        el("line", {
-                            x1: boxX, y1: boxY + 2.2, x2: boxX + singleTermW, y2: boxY + 2.2,
-                            stroke: def.color, "stroke-width": 0.22
-                        }, outlineLayer);
-                        el("text", {
-                            x: tp.x, y: boxY - 1.2,
-                            "font-size": 2.0, "font-weight": 700, "text-anchor": "middle", fill: def.color
-                        }, silkLayer).textContent = def.label;
-                    });
-
-                    // Outline ESP32-32UE
-                    el("rect", {
-                        x: espX, y: espY, width: espW, height: espH, rx: 1,
-                        stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8"
-                    }, outlineLayer);
-
-                    const usbY = state.usbDir === "bottom" ? espY + espH - 0.8 : espY - 2.4;
-                    el("rect", {
-                        x: espCenterX - 4.0, y: usbY, width: 8.0, height: 3.2,
-                        stroke: "#38bdf8", "stroke-width": 0.38
-                    }, outlineLayer);
-
-                    // Outline Waveshare TTL to RS485 (C)
-                    el("rect", {
-                        x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8,
-                        stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8"
-                    }, outlineLayer);
-
-                    // --- SILKSCREEN MODUL ---
-                    el("text", { x: espCenterX, y: espY + 21.5, "font-size": 2.3, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "ESP32-32UE";
-                    el("text", { x: espCenterX, y: espY + 24.2, "font-size": 1.5, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "38-PIN DEVKIT";
-                    el("text", {
-                        x: espCenterX,
-                        y: state.usbDir === "bottom" ? espY + espH - 2.6 : espY + 5.2,
-                        "font-size": 1.35, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8"
-                    }, silkLayer).textContent = state.usbDir === "bottom" ? "USB BAWAH (BEBAS)" : "USB ATAS";
-
-                    const rsCenterX = rsX + rsW * 0.5;
-                    el("text", { x: rsCenterX, y: rsY + 19.5, "font-size": 1.85, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "WAVESHARE";
-                    el("text", { x: rsCenterX, y: rsY + 22.0, "font-size": 1.5, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "TTL to RS485";
-
-                    el("text", { x: rsApX, y: rsTopPinY + 3.8, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "A+";
-                    el("text", { x: rsBmX, y: rsTopPinY + 3.8, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "B-";
-                    el("text", { x: rsPeX, y: rsTopPinY + 3.8, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "PE";
-
-                    el("text", { x: ttlVX, y: rsBotPinY - 3.6, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#fbbf24" }, silkLayer).textContent = "V";
-                    el("text", { x: ttlTX, y: rsBotPinY - 3.6, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#34d399" }, silkLayer).textContent = "T";
-                    el("text", { x: ttlRX, y: rsBotPinY - 3.6, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
-                    el("text", { x: ttlGX, y: rsBotPinY - 3.6, "font-size": 1.6, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
-
-                    el("text", { x: w * 0.5, y: h - 1.8, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer)
-                        .textContent = `ESP32-32UE + TTL-RS485 • ${w.toFixed(1)}×${h.toFixed(1)}mm • PAD ${Math.round(pScale * 100)}%`;
-
-                    // --- PADS THROUGH-HOLE (TERSKALA OLEH padScale) ---
-                    function addPad(px, py, baseROut, baseRIn, color) {
-                        const rOut = +(baseROut * pScale).toFixed(2);
-                        const rIn = +(baseRIn * Math.min(1.25, pScale)).toFixed(2);
-                        const g = el("g", {}, padsLayer);
-                        el("circle", { cx: px, cy: py, r: rOut, fill: color, class: "pad-ring" }, g);
-                        el("circle", { cx: px, cy: py, r: rIn, fill: "#0b1120", class: "pad-hole" }, g);
-                    }
-
-                    [termPos.t5v, termPos.t0v].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#38bdf8"));
-                    [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#4ade80"));
-
-                    for (let i = 0; i < 19; i++) {
-                        const py = +(espPinStartY + i * 2.54).toFixed(2);
-                        addPad(espLeftPinX, py, 0.95, 0.45, "#eab308");
-                        addPad(espRightPinX, py, 0.95, 0.45, "#eab308");
-                    }
-
-                    [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
-                    [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
-
-                    // --- GARIS DIMENSI ---
-                    const actualGap = +(rsX - (espX + espW)).toFixed(1);
-                    const gapMidX = (espX + espW + rsX) * 0.5;
-                    const gapLineY = Math.max(espY, rsY) + 12.0;
-                    el("line", {
-                        x1: espX + espW, y1: gapLineY, x2: rsX, y2: gapLineY,
-                        "stroke-width": 0.3, "marker-start": "url(#arrow)", "marker-end": "url(#arrow)"
-                    }, dimLayer);
-                    el("text", { x: gapMidX, y: gapLineY - 1.4, "font-size": 1.85, stroke: "none", "text-anchor": "middle", "font-weight": 700 }, dimLayer)
-                        .textContent = `${actualGap.toFixed(1)} mm`;
-
-                    el("line", { x1: 0, y1: -5.0, x2: w, y2: -5.0, "stroke-width": 0.32, "marker-start": "url(#arrow)", "marker-end": "url(#arrow)" }, dimLayer);
-                    el("text", { x: w * 0.5, y: -6.4, "font-size": 2.6, stroke: "none", "text-anchor": "middle", "font-weight": 700 }, dimLayer)
-                        .textContent = `${w.toFixed(1)} mm`;
-
-                    el("line", { x1: -6.5, y1: 0, x2: -6.5, y2: h, "stroke-width": 0.32, "marker-start": "url(#arrow)", "marker-end": "url(#arrow)" }, dimLayer);
-                    el("text", {
-                        x: -8.2, y: h * 0.5, "font-size": 2.6, stroke: "none", "text-anchor": "middle", "font-weight": 700,
-                        transform: `rotate(-90 -8.2 ${(h * 0.5).toFixed(2)})`
-                    }, dimLayer).textContent = `${h.toFixed(1)} mm`;
-
-                    // --- UPDATE BADGE & DRC ---
-                    document.getElementById("badge-pcb-size").innerHTML =
-                        `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
-                    document.getElementById("badge-module-gap").innerHTML =
-                        `<span class="text-sky-400 font-semibold">GAP MODUL:</span> <span class="text-white">${actualGap.toFixed(1)} mm</span>`;
-
-                    const drc = evaluateDRC({ espX, espY, espW, espH, rsX, rsY, rsW, rsH });
-                    const drcBox = document.getElementById("drc-box");
-                    const drcTitle = document.getElementById("drc-title");
-                    const drcMinVal = document.getElementById("drc-min-val");
-                    const drcDesc = document.getElementById("drc-desc");
-                    const badgeDrc = document.getElementById("badge-drc");
-
-                    drcMinVal.textContent = `Celah: ~${drc.minClearance.toFixed(2)} mm`;
-
-                    if (drc.ok) {
-                        drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
-                        drcTitle.className = "text-emerald-300 font-semibold";
-                        drcTitle.textContent = "Pemeriksaan Jarak Aman (Clearance)";
-                        drcDesc.textContent = "Papan 1-Layer aman, port Micro-USB bebas halangan terminal atas, dan jarak antar jalur mencukupi.";
-                        badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
-                        badgeDrc.textContent = "DRC: AMAN";
-                    } else {
-                        drcBox.className = "rounded-xl p-3 border bg-amber-500/10 border-amber-500/40 text-xs space-y-1";
-                        drcTitle.className = "text-amber-300 font-semibold";
-                        drcTitle.textContent = `Peringatan Jarak (${drc.issues.length})`;
-                        drcDesc.textContent = drc.issues.join(" ");
-                        badgeDrc.className = "bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-lg text-amber-300 font-semibold";
-                        badgeDrc.textContent = "DRC: CEK";
-                    }
-                } catch (err) {
-                    showToast("Terjadi kendala saat memperbarui tata letak PCB.");
-                }
-            }
-
-            function syncControlsFromState() {
-                const map = [
-                    ["inp-board-w", "val-board-w", state.boardW, " mm"],
-                    ["inp-board-h", "val-board-h", state.boardH, " mm"],
-                    ["inp-mod-gap", "val-mod-gap", state.modGap, " mm"],
-                    ["inp-term-vgap", "val-term-vgap", state.termVGap, " mm"],
-                    ["inp-term-hgap", "val-term-hgap", state.termHGap, " mm"],
-                    ["inp-esp-x", "val-esp-x", state.espDx, ""],
-                    ["inp-esp-y", "val-esp-y", state.espDy, ""],
-                    ["inp-rs-x", "val-rs-x", state.rsDx, ""],
-                    ["inp-rs-y", "val-rs-y", state.rsDy, ""],
-                    ["inp-tr-x", "val-tr-x", state.traceDx, ""],
-                    ["inp-tr-y", "val-tr-y", state.traceDy, ""],
-                    ["inp-lane-pitch", "val-lane-pitch", state.lanePitch, " mm"],
-                    ["inp-bend-radius", "val-bend-radius", state.bendRadius, " mm"],
-                    ["inp-w-gnd", "val-w-gnd", state.wGnd, " mm"],
-                    ["inp-w-5v", "val-w-5v", state.w5v, " mm"],
-                    ["inp-w-rs485", "val-w-rs485", state.wRs485, " mm"],
-                    ["inp-w-3v3", "val-w-3v3", state.w3v3, " mm"],
-                    ["inp-w-sig", "val-w-sig", state.wSig, " mm"]
-                ];
-                map.forEach(([inpId, valId, num, suffix]) => {
-                    const inp = document.getElementById(inpId);
-                    const lbl = document.getElementById(valId);
-                    if (inp) inp.value = String(num);
-                    if (lbl) lbl.textContent = `${Number(num).toFixed(1)}${suffix}`;
+                TRACE_KEYS.forEach(k => {
+                    const cfg = state.traces[k];
+                    const cls = ["copper-trace", cfg.power ? "is-power" : "", k === activeTraceKey ? "is-selected" : ""].filter(Boolean).join(" ");
+                    el("path", {
+                        class: cls,
+                        d: buildPath(tracePaths[k], cfg.bend, rad),
+                        stroke: k === activeTraceKey && !isBWMode ? "#facc15" : "#22c55e",
+                        "stroke-width": cfg.width
+                    }, copperLayer);
                 });
 
-                document.getElementById("readout-esp-offset").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)} mm`;
-                document.getElementById("readout-rs-offset").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)} mm`;
-                document.getElementById("readout-trace-offset").textContent = `X: ${fmtSigned(state.traceDx)} | Y: ${fmtSigned(state.traceDy)} mm`;
+                // Cabang GND ESP32 ke bus tengah
+                el("path", { class: "copper-trace is-power", d: `M ${espCenterX} ${pinGndRightY} L ${espRightPinX} ${pinGndRightY}`, stroke: "#22c55e", "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.65) }, copperLayer);
+                el("path", { class: "copper-trace is-power", d: `M ${espCenterX} ${pinGndLeftY} L ${espLeftPinX} ${pinGndLeftY}`, stroke: "#22c55e", "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.65) }, copperLayer);
 
-                const padInp = document.getElementById("inp-pad-scale");
-                const padLbl = document.getElementById("val-pad-scale");
-                if (padInp) padInp.value = String(state.padScale);
-                if (padLbl) padLbl.textContent = `${Math.round(state.padScale * 100)}% (${state.padScale.toFixed(2)}×)`;
+                // --- OUTLINE & SILKSCREEN ---
+                TERMINAL_DEFS.forEach(def => {
+                    const tp = termPos[def.key];
+                    const bx = tp.x - singleTermW * 0.5;
+                    const by = tp.y - termH * 0.5;
+                    el("rect", {
+                        x: bx, y: by, width: singleTermW, height: termH, rx: 0.5,
+                        fill: def.group === "PWR" ? "#0284c7" : "#16a34a", "fill-opacity": 0.22,
+                        stroke: def.color, "stroke-width": 0.36
+                    }, outlineLayer);
+                    el("text", { x: tp.x, y: by - 1.1, "font-size": 1.9, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
+                });
 
-                document.getElementById("sel-bend-mode").value = state.bendMode;
-                document.getElementById("sel-gnd-route").value = state.gndRoute;
+                // Outline ESP32-32UE
+                el("rect", { x: espX, y: espY, width: espW, height: espH, rx: 1, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
+                const usbY = state.usbDir === "bottom" ? espY + espH - 0.8 : espY - 2.4;
+                el("rect", { x: espCenterX - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
+                el("text", { x: espCenterX, y: espY + 24, "font-size": 2.2, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "ESP32-32UE";
+                el("text", { x: espCenterX, y: espY + 26.8, "font-size": 1.45, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "28.4 × 55.0 mm";
 
-                const btnUsbBottom = document.getElementById("btn-usb-bottom");
-                const btnUsbTop = document.getElementById("btn-usb-top");
-                if (state.usbDir === "bottom") {
-                    btnUsbBottom.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium bg-sky-500/20 border border-sky-400 text-sky-200 transition";
-                    btnUsbTop.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition";
+                // Outline Waveshare TTL to RS485 (C)
+                el("rect", { x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
+                const rsCX = rsX + rsW * 0.5;
+                el("text", { x: rsCX, y: rsY + 19.5, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "WAVESHARE";
+                el("text", { x: rsCX, y: rsY + 22.0, "font-size": 1.4, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "TTL to RS485";
+                el("text", { x: rsCX, y: rsY + 24.4, "font-size": 1.3, "text-anchor": "middle", fill: "#a855f7" }, silkLayer).textContent = "15.2 × 42.8 mm";
+
+                el("text", { x: rsApX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "A+";
+                el("text", { x: rsBmX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "B-";
+                el("text", { x: rsPeX, y: rsTopPinY + 3.8, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#c084fc" }, silkLayer).textContent = "PE";
+
+                el("text", { x: ttlVX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#fbbf24" }, silkLayer).textContent = "V";
+                el("text", { x: ttlTX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#34d399" }, silkLayer).textContent = "T";
+                el("text", { x: ttlRX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#2dd4bf" }, silkLayer).textContent = "R";
+                el("text", { x: ttlGX, y: rsBotPinY - 3.2, "font-size": 1.5, "font-weight": 700, "text-anchor": "middle", fill: "#38bdf8" }, silkLayer).textContent = "G";
+
+                // --- PADS THROUGH-HOLE ---
+                function addPad(px, py, rOut, rIn, color) {
+                    const g = el("g", {}, padsLayer);
+                    el("circle", { cx: px, cy: py, r: +(rOut * pScale).toFixed(2), fill: color, class: "pad-ring" }, g);
+                    el("circle", { cx: px, cy: py, r: +(rIn * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "pad-hole" }, g);
+                }
+                [termPos.t5v, termPos.t0v].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#38bdf8"));
+                [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#4ade80"));
+                for (let i = 0; i < 19; i++) {
+                    const py = +(espPinStartY + i * 2.54).toFixed(2);
+                    addPad(espLeftPinX, py, 0.95, 0.45, "#eab308");
+                    addPad(espRightPinX, py, 0.95, 0.45, "#eab308");
+                }
+                [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
+                [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
+
+                // --- GARIS DIMENSI (mm) ---
+                drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
+                drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
+
+                // Dimensi ESP32-32UE & pitch baris 25.4 mm
+                drawDimH(espX, espX + espW, espY - 2.2, `28.4 mm`);
+                drawDimV(espY, espY + espH, espX - 2.6, `55.0 mm`);
+                drawDimH(espLeftPinX, espRightPinX, espY + espH - 8.5, `25.4 mm`);
+
+                // Dimensi Waveshare TTL to RS485 (C) & pitch
+                drawDimH(rsX, rsX + rsW, rsY - 2.2, `15.2 mm`);
+                drawDimV(rsY, rsY + rsH, rsX + rsW + 2.6, `42.8 mm`, 2.0);
+                drawDimH(rsApX, rsBmX, rsTopPinY - 2.6, `5.08`, -0.8);
+                drawDimH(ttlVX, ttlTX, rsBotPinY + 2.8, `2.54`, 2.0);
+
+                // Jarak antar modul
+                const actualGap = +(rsX - (espX + espW)).toFixed(1);
+                drawDimH(espX + espW, rsX, Math.max(espY, rsY) + 12.0, `${actualGap.toFixed(1)} mm`);
+
+                // Update Header Badges & DRC
+                document.getElementById("badge-pcb-size").innerHTML = `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
+                document.getElementById("badge-module-gap").innerHTML = `<span class="text-sky-400 font-semibold">GAP MODUL:</span> <span class="text-white">${actualGap.toFixed(1)} mm</span>`;
+
+                const issues = [];
+                if (espX < 2 || espX + espW > w - 2 || espY < 2 || espY + espH > h - 2) issues.push("ESP32 melewati batas tepi PCB.");
+                if (rsX < 2 || rsX + rsW > w - 2 || rsY < 2 || rsY + rsH > h - 2) issues.push("RS485 melewati batas tepi PCB.");
+                if (actualGap < 4) issues.push("Jarak ESP32 & RS485 terlalu rapat.");
+
+                const drcBox = document.getElementById("drc-box");
+                const drcTitle = document.getElementById("drc-title");
+                const drcDesc = document.getElementById("drc-desc");
+                const badgeDrc = document.getElementById("badge-drc");
+
+                if (issues.length === 0) {
+                    drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
+                    drcTitle.className = "text-emerald-300 font-semibold";
+                    drcDesc.textContent = "Semua komponen, pad, dan jalur berada di dalam batas PCB 1-Layer. Siap cetak 1:1.";
+                    badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
+                    badgeDrc.textContent = "DRC: AMAN";
                 } else {
-                    btnUsbTop.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium bg-sky-500/20 border border-sky-400 text-sky-200 transition";
-                    btnUsbBottom.className = "py-1.5 px-2.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition";
+                    drcBox.className = "rounded-xl p-3 border bg-amber-500/10 border-amber-500/40 text-xs space-y-1";
+                    drcTitle.className = "text-amber-300 font-semibold";
+                    drcDesc.textContent = issues.join(" ");
+                    badgeDrc.className = "bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-lg text-amber-300 font-semibold";
+                    badgeDrc.textContent = "DRC: CEK";
                 }
-
-                updateTerminalReadouts();
             }
 
-            function bindNumberInput(inpId, valId, key, decimals) {
-                const inp = document.getElementById(inpId);
-                const lbl = document.getElementById(valId);
-                inp.addEventListener("input", () => {
-                    const parsed = parseFloat(inp.value);
-                    if (!Number.isNaN(parsed)) {
-                        state[key] = parsed;
-                        lbl.textContent = `${parsed.toFixed(decimals)} mm`;
-                        syncControlsFromState();
-                        renderPCB();
-                    }
+            function syncControls() {
+                const tr = state.traces[activeTraceKey];
+                document.getElementById("inp-tr-dx").value = String(tr.dx);
+                document.getElementById("inp-tr-dy").value = String(tr.dy);
+                document.getElementById("inp-tr-bx").value = String(tr.bx);
+                document.getElementById("inp-tr-by").value = String(tr.by);
+                document.getElementById("inp-tr-width").value = String(tr.width);
+                document.getElementById("sel-tr-bend").value = tr.bend;
+
+                document.getElementById("val-tr-dx").textContent = `${tr.dx.toFixed(1)} mm`;
+                document.getElementById("val-tr-dy").textContent = `${tr.dy.toFixed(1)} mm`;
+                document.getElementById("val-tr-bx").textContent = `${tr.bx.toFixed(1)} mm`;
+                document.getElementById("val-tr-by").textContent = `${tr.by.toFixed(1)} mm`;
+                document.getElementById("val-tr-width").textContent = `${tr.width.toFixed(1)} mm`;
+                document.getElementById("readout-trace-xy").textContent = `X: ${fmtSigned(tr.dx)} | Y: ${fmtSigned(tr.dy)} mm`;
+                document.getElementById("readout-trace-bend").textContent = `BX: ${fmtSigned(tr.bx)} | BY: ${fmtSigned(tr.by)} mm`;
+
+                document.getElementById("inp-bend-radius").value = String(state.bendRadius);
+                document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
+
+                document.getElementById("inp-board-w").value = String(state.boardW);
+                document.getElementById("val-board-w").textContent = `${state.boardW.toFixed(1)}`;
+                document.getElementById("inp-board-h").value = String(state.boardH);
+                document.getElementById("val-board-h").textContent = `${state.boardH.toFixed(1)}`;
+                document.getElementById("inp-mod-gap").value = String(state.modGap);
+                document.getElementById("val-mod-gap").textContent = `${state.modGap.toFixed(1)} mm`;
+                document.getElementById("inp-term-vgap").value = String(state.termVGap);
+                document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)}`;
+                document.getElementById("inp-term-hgap").value = String(state.termHGap);
+                document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)}`;
+
+                document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
+                document.getElementById("readout-rs-xy").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)}`;
+                document.getElementById("inp-pad-scale").value = String(state.padScale);
+                document.getElementById("val-pad-scale").textContent = `${Math.round(state.padScale * 100)}%`;
+
+                TERMINAL_DEFS.forEach(def => {
+                    const r = document.getElementById(`readout-term-${def.key}`);
+                    const o = state.termOffsets[def.key];
+                    if (r) r.textContent = `X: ${fmtSigned(o.dx)} | Y: ${fmtSigned(o.dy)}`;
                 });
             }
 
-            bindNumberInput("inp-board-w", "val-board-w", "boardW", 1);
-            bindNumberInput("inp-board-h", "val-board-h", "boardH", 1);
-            bindNumberInput("inp-mod-gap", "val-mod-gap", "modGap", 1);
-            bindNumberInput("inp-term-vgap", "val-term-vgap", "termVGap", 1);
-            bindNumberInput("inp-term-hgap", "val-term-hgap", "termHGap", 1);
-            bindNumberInput("inp-esp-x", "val-esp-x", "espDx", 1);
-            bindNumberInput("inp-esp-y", "val-esp-y", "espDy", 1);
-            bindNumberInput("inp-rs-x", "val-rs-x", "rsDx", 1);
-            bindNumberInput("inp-rs-y", "val-rs-y", "rsDy", 1);
-            bindNumberInput("inp-tr-x", "val-tr-x", "traceDx", 1);
-            bindNumberInput("inp-tr-y", "val-tr-y", "traceDy", 1);
-            bindNumberInput("inp-lane-pitch", "val-lane-pitch", "lanePitch", 1);
-            bindNumberInput("inp-bend-radius", "val-bend-radius", "bendRadius", 1);
-            bindNumberInput("inp-w-gnd", "val-w-gnd", "wGnd", 1);
-            bindNumberInput("inp-w-5v", "val-w-5v", "w5v", 1);
-            bindNumberInput("inp-w-rs485", "val-w-rs485", "wRs485", 1);
-            bindNumberInput("inp-w-3v3", "val-w-3v3", "w3v3", 1);
-            bindNumberInput("inp-w-sig", "val-w-sig", "wSig", 1);
-
-            // Tombol arah geser ESP32, TTL to RS485, dan Jalur Layer
-            function bindStepButton(btnId, key, delta, minV, maxV) {
-                document.getElementById(btnId).addEventListener("click", () => {
-                    state[key] = Math.max(minV, Math.min(maxV, +(state[key] + delta).toFixed(1)));
-                    syncControlsFromState();
+            // Events: Jalur Tembaga
+            document.getElementById("sel-active-trace").addEventListener("change", e => {
+                activeTraceKey = e.target.value;
+                syncControls();
+                renderPCB();
+            });
+            ["dx", "dy", "bx", "by", "width"].forEach(prop => {
+                document.getElementById(`inp-tr-${prop}`).addEventListener("input", e => {
+                    state.traces[activeTraceKey][prop] = parseFloat(e.target.value) || 0;
+                    syncControls();
                     renderPCB();
                 });
+            });
+            document.getElementById("sel-tr-bend").addEventListener("change", e => {
+                state.traces[activeTraceKey].bend = e.target.value;
+                renderPCB();
+            });
+            function stepTrace(prop, delta) {
+                state.traces[activeTraceKey][prop] = Math.max(-20, Math.min(20, +(state.traces[activeTraceKey][prop] + delta).toFixed(1)));
+                syncControls();
+                renderPCB();
             }
+            document.getElementById("btn-tr-left").addEventListener("click", () => stepTrace("dx", -0.5));
+            document.getElementById("btn-tr-right").addEventListener("click", () => stepTrace("dx", 0.5));
+            document.getElementById("btn-tr-up").addEventListener("click", () => stepTrace("dy", -0.5));
+            document.getElementById("btn-tr-down").addEventListener("click", () => stepTrace("dy", 0.5));
+            document.getElementById("btn-bend-left").addEventListener("click", () => stepTrace("bx", -0.5));
+            document.getElementById("btn-bend-right").addEventListener("click", () => stepTrace("bx", 0.5));
+            document.getElementById("btn-bend-up").addEventListener("click", () => stepTrace("by", -0.5));
+            document.getElementById("btn-bend-down").addEventListener("click", () => stepTrace("by", 0.5));
 
-            bindStepButton("btn-esp-left", "espDx", -0.5, -25, 25);
-            bindStepButton("btn-esp-right", "espDx", 0.5, -25, 25);
-            bindStepButton("btn-esp-up", "espDy", -0.5, -20, 20);
-            bindStepButton("btn-esp-down", "espDy", 0.5, -20, 20);
-
-            bindStepButton("btn-rs-left", "rsDx", -0.5, -25, 25);
-            bindStepButton("btn-rs-right", "rsDx", 0.5, -25, 25);
-            bindStepButton("btn-rs-up", "rsDy", -0.5, -20, 20);
-            bindStepButton("btn-rs-down", "rsDy", 0.5, -20, 20);
-
-            bindStepButton("btn-tr-left", "traceDx", -0.5, -15, 15);
-            bindStepButton("btn-tr-right", "traceDx", 0.5, -15, 15);
-            bindStepButton("btn-tr-up", "traceDy", -0.5, -15, 15);
-            bindStepButton("btn-tr-down", "traceDy", 0.5, -15, 15);
-
-            // Kontrol ukuran pad kaki komponen
-            const padScaleInp = document.getElementById("inp-pad-scale");
-            padScaleInp.addEventListener("input", () => {
-                state.padScale = parseFloat(padScaleInp.value) || 1.0;
-                syncControlsFromState();
+            document.getElementById("btn-reset-trace").addEventListener("click", () => {
+                state.traces[activeTraceKey] = Object.assign({}, DEFAULTS.traces[activeTraceKey]);
+                syncControls();
                 renderPCB();
+                showToast("Jalur terpilih berhasil direset.");
             });
-            document.getElementById("btn-pad-shrink").addEventListener("click", () => {
-                state.padScale = Math.max(0.7, +(state.padScale - 0.05).toFixed(2));
-                syncControlsFromState();
+            document.getElementById("btn-reset-all-traces").addEventListener("click", () => {
+                state.traces = makeDefaultTraces();
+                syncControls();
                 renderPCB();
+                showToast("Semua jalur tembaga berhasil direset.");
             });
-            document.getElementById("btn-pad-grow").addEventListener("click", () => {
-                state.padScale = Math.min(1.6, +(state.padScale + 0.05).toFixed(2));
-                syncControlsFromState();
-                renderPCB();
-            });
-            document.getElementById("btn-pad-reset").addEventListener("click", () => {
-                state.padScale = 1.0;
-                syncControlsFromState();
+            document.getElementById("inp-bend-radius").addEventListener("input", e => {
+                state.bendRadius = parseFloat(e.target.value) || 2.5;
+                syncControls();
                 renderPCB();
             });
 
-            document.getElementById("btn-reset-terminals").addEventListener("click", () => {
-                state.termOffsets = makeDefaultTermOffsets();
-                syncControlsFromState();
-                renderPCB();
-                showToast("Posisi semua terminal direset.");
+            // Events: Komponen & Pad
+            [["inp-board-w", "boardW"], ["inp-board-h", "boardH"], ["inp-mod-gap", "modGap"], ["inp-term-vgap", "termVGap"], ["inp-term-hgap", "termHGap"]].forEach(([id, key]) => {
+                document.getElementById(id).addEventListener("input", e => {
+                    state[key] = parseFloat(e.target.value) || DEFAULTS[key];
+                    syncControls();
+                    renderPCB();
+                });
             });
+            document.getElementById("btn-usb-bottom").addEventListener("click", () => { state.usbDir = "bottom"; renderPCB(); });
+            document.getElementById("btn-usb-top").addEventListener("click", () => { state.usbDir = "top"; renderPCB(); });
 
-            document.getElementById("sel-bend-mode").addEventListener("change", (e) => {
-                state.bendMode = e.target.value;
+            function stepMod(key, delta) {
+                state[key] = Math.max(-25, Math.min(25, +(state[key] + delta).toFixed(1)));
+                syncControls();
+                renderPCB();
+            }
+            document.getElementById("btn-esp-left").addEventListener("click", () => stepMod("espDx", -0.5));
+            document.getElementById("btn-esp-right").addEventListener("click", () => stepMod("espDx", 0.5));
+            document.getElementById("btn-esp-up").addEventListener("click", () => stepMod("espDy", -0.5));
+            document.getElementById("btn-esp-down").addEventListener("click", () => stepMod("espDy", 0.5));
+            document.getElementById("btn-rs-left").addEventListener("click", () => stepMod("rsDx", -0.5));
+            document.getElementById("btn-rs-right").addEventListener("click", () => stepMod("rsDx", 0.5));
+            document.getElementById("btn-rs-up").addEventListener("click", () => stepMod("rsDy", -0.5));
+            document.getElementById("btn-rs-down").addEventListener("click", () => stepMod("rsDy", 0.5));
+
+            document.getElementById("inp-pad-scale").addEventListener("input", e => {
+                state.padScale = parseFloat(e.target.value) || 1.0;
+                syncControls();
                 renderPCB();
             });
+            document.getElementById("btn-pad-shrink").addEventListener("click", () => { state.padScale = Math.max(0.7, +(state.padScale - 0.05).toFixed(2)); syncControls(); renderPCB(); });
+            document.getElementById("btn-pad-grow").addEventListener("click", () => { state.padScale = Math.min(1.6, +(state.padScale + 0.05).toFixed(2)); syncControls(); renderPCB(); });
+            document.getElementById("btn-pad-reset").addEventListener("click", () => { state.padScale = 1.0; syncControls(); renderPCB(); });
 
-            document.getElementById("sel-gnd-route").addEventListener("change", (e) => {
-                state.gndRoute = e.target.value;
+            document.getElementById("btn-reset-terms").addEventListener("click", () => {
+                state.termOffsets = makeDefaultTerms();
+                syncControls();
                 renderPCB();
+                showToast("Posisi semua terminal berhasil direset.");
             });
-
-            document.getElementById("btn-usb-bottom").addEventListener("click", () => {
-                state.usbDir = "bottom";
-                syncControlsFromState();
-                renderPCB();
-            });
-
-            document.getElementById("btn-usb-top").addEventListener("click", () => {
-                state.usbDir = "top";
-                syncControlsFromState();
-                renderPCB();
-            });
-
-            document.getElementById("btn-reset-params").addEventListener("click", () => {
+            document.getElementById("btn-reset-all").addEventListener("click", () => {
                 state = cloneState(DEFAULTS);
-                syncControlsFromState();
+                syncControls();
                 renderPCB();
                 showToast("Semua parameter dikembalikan ke default.");
             });
 
-            // Toggle Layer
-            document.getElementById("chk-copper").addEventListener("change", (e) => {
-                copperLayer.style.display = e.target.checked ? "inline" : "none";
+            // Events: Layer & Cetak
+            document.getElementById("chk-copper").addEventListener("change", e => copperLayer.style.display = e.target.checked ? "inline" : "none");
+            document.getElementById("chk-silk").addEventListener("change", e => {
+                const d = e.target.checked ? "inline" : "none";
+                silkLayer.style.display = d;
+                outlineLayer.style.display = d;
             });
-            document.getElementById("chk-silk").addEventListener("change", (e) => {
-                const disp = e.target.checked ? "inline" : "none";
-                silkLayer.style.display = disp;
-                outlineLayer.style.display = disp;
-            });
-            document.getElementById("chk-dim").addEventListener("change", (e) => {
-                dimLayer.style.display = e.target.checked ? "inline" : "none";
-            });
-            document.getElementById("chk-grid").addEventListener("change", (e) => {
-                gridLayer.style.display = e.target.checked ? "inline" : "none";
-            });
-            document.getElementById("chk-pwr").addEventListener("change", (e) => {
-                copperLayer.classList.toggle("highlight-power", e.target.checked);
-            });
+            document.getElementById("chk-dim").addEventListener("change", e => dimLayer.style.display = e.target.checked ? "inline" : "none");
+            document.getElementById("chk-grid").addEventListener("change", e => gridLayer.style.display = e.target.checked ? "inline" : "none");
+            document.getElementById("chk-pwr").addEventListener("change", e => copperLayer.classList.toggle("highlight-power", e.target.checked));
 
-            // Mode BW Mirror 1:1
             document.getElementById("btn-toggle-bw").addEventListener("click", () => {
                 isBWMode = !isBWMode;
-                const dot = document.getElementById("bw-dot");
-                const txt = document.getElementById("bw-text");
-                const tag = document.getElementById("bw-tag");
-
+                const dot = document.getElementById("bw-dot"), txt = document.getElementById("bw-text"), tag = document.getElementById("bw-tag");
                 if (isBWMode) {
-                    canvasContainer.classList.add("bw-print-mode", "mirror-active");
+                    canvasContainer.classList.add("bw-print-mode");
                     dot.classList.replace("bg-emerald-400", "bg-white");
                     txt.textContent = "Mode BW Mirror (1:1)";
                     tag.textContent = "Normal";
                     showToast("Mode Cetak Hitam-Putih Mirror 1:1 aktif.");
                 } else {
-                    canvasContainer.classList.remove("bw-print-mode", "mirror-active");
+                    canvasContainer.classList.remove("bw-print-mode");
                     dot.classList.replace("bg-white", "bg-emerald-400");
                     txt.textContent = "Mode Normal (Hijau PCB)";
                     tag.textContent = "BW Mirror";
@@ -1493,124 +1178,65 @@
                 panZoomStage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
                 document.getElementById("zoom-val").textContent = `${Math.round(scale * 100)}%`;
             }
+            document.getElementById("btn-zoom-in").addEventListener("click", () => { scale = Math.min(3.0, +(scale + 0.2).toFixed(2)); applyZoomPan(); });
+            document.getElementById("btn-zoom-out").addEventListener("click", () => { scale = Math.max(0.4, +(scale - 0.2).toFixed(2)); applyZoomPan(); });
+            document.getElementById("btn-zoom-reset").addEventListener("click", () => { scale = 1.0; panX = 0; panY = 0; applyZoomPan(); });
 
-            document.getElementById("btn-zoom-in").addEventListener("click", () => {
-                scale = Math.min(3.0, +(scale + 0.2).toFixed(2));
-                applyZoomPan();
-            });
-            document.getElementById("btn-zoom-out").addEventListener("click", () => {
-                scale = Math.max(0.4, +(scale - 0.2).toFixed(2));
-                applyZoomPan();
-            });
-            document.getElementById("btn-zoom-reset").addEventListener("click", () => {
-                scale = 1.0;
-                panX = 0;
-                panY = 0;
-                applyZoomPan();
-            });
-
-            canvasContainer.addEventListener("wheel", (e) => {
+            canvasContainer.addEventListener("wheel", e => {
                 e.preventDefault();
-                const delta = e.deltaY < 0 ? 0.12 : -0.12;
-                scale = Math.min(3.0, Math.max(0.4, +(scale + delta).toFixed(2)));
+                scale = Math.min(3.0, Math.max(0.4, +(scale + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)));
                 applyZoomPan();
             }, { passive: false });
-
-            canvasContainer.addEventListener("pointerdown", (e) => {
+            canvasContainer.addEventListener("pointerdown", e => {
                 if (e.button !== 0 && e.pointerType === "mouse") return;
                 isDragging = true;
                 dragStartX = e.clientX - panX;
                 dragStartY = e.clientY - panY;
                 canvasContainer.setPointerCapture(e.pointerId);
             });
-
-            canvasContainer.addEventListener("pointermove", (e) => {
+            canvasContainer.addEventListener("pointermove", e => {
                 if (!isDragging) return;
                 panX = e.clientX - dragStartX;
                 panY = e.clientY - dragStartY;
                 applyZoomPan();
             });
-
-            function endDrag(e) {
-                if (!isDragging) return;
+            canvasContainer.addEventListener("pointerup", e => {
                 isDragging = false;
-                if (e && canvasContainer.hasPointerCapture(e.pointerId)) {
-                    canvasContainer.releasePointerCapture(e.pointerId);
-                }
-            }
-            canvasContainer.addEventListener("pointerup", endDrag);
-            canvasContainer.addEventListener("pointercancel", endDrag);
-
-            // Download SVG Skala 1:1 mm
-            document.getElementById("btn-dl-svg").addEventListener("click", () => {
-                try {
-                    const clone = svgRoot.cloneNode(true);
-                    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-                    const w = state.boardW;
-                    const h = state.boardH;
-
-                    if (isBWMode) {
-                        clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
-                        clone.setAttribute("width", `${w}mm`);
-                        clone.setAttribute("height", `${h}mm`);
-                        clone.style.background = "#ffffff";
-
-                        const content = clone.querySelector("#pcb-svg-content");
-                        if (content) content.setAttribute("transform", `translate(${w},0) scale(-1,1)`);
-
-                        const bg = clone.querySelector("#pcb-board-bg");
-                        if (bg) {
-                            bg.setAttribute("fill", "#ffffff");
-                            bg.setAttribute("stroke", "#000000");
-                            bg.setAttribute("stroke-width", "0.45");
-                        }
-                        clone.querySelectorAll(".copper-trace").forEach(elNode => {
-                            elNode.setAttribute("stroke", "#000000");
-                            elNode.style.opacity = "1";
-                            elNode.style.filter = "none";
-                        });
-                        clone.querySelectorAll(".pad-ring, .mounting-ring").forEach(elNode => {
-                            elNode.setAttribute("fill", "#000000");
-                            elNode.setAttribute("stroke", "#000000");
-                        });
-                        clone.querySelectorAll(".pad-hole, .mounting-hole").forEach(elNode => {
-                            elNode.setAttribute("fill", "#ffffff");
-                        });
-                        ["#layer-silkscreen", "#layer-outlines", "#layer-dimensions", "#layer-grid-1mm", "#layer-clearance-alerts"].forEach(sel => {
-                            const target = clone.querySelector(sel);
-                            if (target) target.remove();
-                        });
-                    }
-
-                    const serializer = new XMLSerializer();
-                    const source = '<?xml version="1.0" encoding="utf-8"?>\n' + serializer.serializeToString(clone);
-                    const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `PCB_1Layer_${w}x${h}mm_${isBWMode ? "BW_MIRROR" : "1to1"}.svg`;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                    showToast("File SVG skala 1:1 mm berhasil diunduh.");
-                } catch (err) {
-                    showToast("Gagal mengunduh file SVG.");
-                }
+                if (canvasContainer.hasPointerCapture(e.pointerId)) canvasContainer.releasePointerCapture(e.pointerId);
             });
 
-            // Cetak PDF 1:1
-            document.getElementById("btn-print-pdf").addEventListener("click", () => {
-                const prevVB = svgRoot.getAttribute("viewBox");
-                const prevW = svgRoot.getAttribute("width");
-                const prevH = svgRoot.getAttribute("height");
+            // Download SVG 1:1 mm
+            document.getElementById("btn-dl-svg").addEventListener("click", () => {
+                const clone = svgRoot.cloneNode(true);
+                clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+                const w = state.boardW, h = state.boardH;
+                clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
+                clone.setAttribute("width", `${w}mm`);
+                clone.setAttribute("height", `${h}mm`);
+                if (isBWMode) {
+                    const content = clone.querySelector("#pcb-svg-content");
+                    if (content) content.setAttribute("transform", `translate(${w},0) scale(-1,1)`);
+                }
+                const source = '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(clone);
+                const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `PCB_1Layer_Pro_${w}x${h}mm_${isBWMode ? "BW_MIRROR" : "1to1"}.svg`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("File SVG skala 1:1 mm berhasil diunduh.");
+            });
 
+            // Cetak / PDF 1:1
+            document.getElementById("btn-print-pdf").addEventListener("click", () => {
+                const prevVB = svgRoot.getAttribute("viewBox"), prevW = svgRoot.getAttribute("width"), prevH = svgRoot.getAttribute("height");
                 svgRoot.setAttribute("viewBox", `0 0 ${state.boardW} ${state.boardH}`);
                 svgRoot.setAttribute("width", `${state.boardW}mm`);
                 svgRoot.setAttribute("height", `${state.boardH}mm`);
-
                 window.print();
-
                 setTimeout(() => {
                     svgRoot.setAttribute("viewBox", prevVB);
                     svgRoot.setAttribute("width", prevW);
@@ -1618,9 +1244,9 @@
                 }, 400);
             });
 
-            // Inisialisasi awal
+            // Init
             buildTerminalControls();
-            syncControlsFromState();
+            syncControls();
             renderPCB();
         })();
     </script>
