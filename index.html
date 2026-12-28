@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Routing Anti-Bentrok</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Titik Akhir Terkunci</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">17 ke Tengah ESP32 → Atas CLK → T • D+/D-/GND Rapi • 16 ke R</p>
+                <p class="text-xs text-slate-400">Titik Akhir Terkunci di Pad • Geser Garis &amp; Atur Ketebalan • DRC Otomatis</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Pin 17 ke tengah ESP32 lalu ke atas CLK → T • D+/D-/GND ↔ A+/B-/PE terpisah • Pin 16 ke R tanpa melewati G atau 0V.
+                    Titik awal &amp; akhir tetap pada kaki komponen/terminal. Tarik garis di kanvas atau gunakan menu segmen untuk mengubah posisi &amp; ketebalan.
                 </p>
             </div>
 
@@ -185,7 +185,7 @@
             <div id="tab-traces" class="tab-panel space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Atur Jalur &amp; Tarik Satu Garis</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ubah Posisi &amp; Ketebalan Garis</h2>
                         <div class="flex gap-1.5">
                             <button id="btn-reset-seg" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-200 transition">
                                 Reset Garis
@@ -221,9 +221,10 @@
                         </div>
                     </div>
 
+                    <!-- Kontrol Posisi & Ketebalan Garis Terpilih (Titik Akhir Tetap di Pad) -->
                     <div class="bg-amber-500/10 border border-amber-500/35 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span id="label-seg-box" class="font-semibold text-amber-300">Tarik Garis Segmen #1 (Independen)</span>
+                            <span id="label-seg-box" class="font-semibold text-amber-300">Posisi Garis Segmen #1 (Ujung Tetap)</span>
                             <span id="readout-seg-xy" class="font-mono text-[11px] text-amber-200">X: +0.0 | Y: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
@@ -235,14 +236,14 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-300">
-                                    <label for="inp-seg-dx">Tarik X Garis</label>
+                                    <label for="inp-seg-dx">Geser X Garis</label>
                                     <span id="val-seg-dx" class="font-mono text-amber-200">0.0 mm</span>
                                 </div>
                                 <input id="inp-seg-dx" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
                             </div>
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-300">
-                                    <label for="inp-seg-dy">Tarik Y Garis</label>
+                                    <label for="inp-seg-dy">Geser Y Garis</label>
                                     <span id="val-seg-dy" class="font-mono text-amber-200">0.0 mm</span>
                                 </div>
                                 <input id="inp-seg-dy" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
@@ -255,35 +256,6 @@
                                 <span id="val-seg-width" class="font-mono text-emerald-300">1.5 mm</span>
                             </div>
                             <input id="inp-seg-width" type="range" min="0.4" max="3.0" step="0.1" value="1.5" class="w-full accent-emerald-400 cursor-pointer">
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-white">Geser Seluruh Jalur</span>
-                            <span id="readout-trace-xy" class="font-mono text-[11px] text-sky-300">X: +0.0 | Y: +0.0 mm</span>
-                        </div>
-                        <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
-                            <button id="btn-tr-left" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">← Kiri</button>
-                            <button id="btn-tr-right" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">Kanan →</button>
-                            <button id="btn-tr-up" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
-                            <button id="btn-tr-down" type="button" class="py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-dx">Offset X Jalur</label>
-                                    <span id="val-tr-dx" class="font-mono text-slate-200">0.0 mm</span>
-                                </div>
-                                <input id="inp-tr-dx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-dy">Offset Y Jalur</label>
-                                    <span id="val-tr-dy" class="font-mono text-slate-200">0.0 mm</span>
-                                </div>
-                                <input id="inp-tr-dy" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
-                            </div>
                         </div>
                     </div>
 
@@ -585,15 +557,15 @@
 
             function makeDefaultTraces() {
                 return {
-                    n5v:         { dx: 0, dy: 0, width: 1.5,  bend: "arc", power: true,  segs: {} },
-                    ngnd:        { dx: 0, dy: 0, width: 1.7,  bend: "arc", power: true,  segs: {} },
-                    ngnd_branch: { dx: 0, dy: 0, width: 1.3,  bend: "arc", power: true,  segs: {} },
-                    n3v3:        { dx: 0, dy: 0, width: 0.9,  bend: "arc", power: false, segs: {} },
-                    ntx:         { dx: 0, dy: 0, width: 0.65, bend: "arc", power: false, segs: {} },
-                    nrx:         { dx: 0, dy: 0, width: 0.65, bend: "arc", power: false, segs: {} },
-                    nap:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} },
-                    nbm:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} },
-                    npe:         { dx: 0, dy: 0, width: 1.0,  bend: "arc", power: false, segs: {} }
+                    n5v:         { width: 1.5,  bend: "arc", power: true,  segs: {} },
+                    ngnd:        { width: 1.7,  bend: "arc", power: true,  segs: {} },
+                    ngnd_branch: { width: 1.3,  bend: "arc", power: true,  segs: {} },
+                    n3v3:        { width: 0.9,  bend: "arc", power: false, segs: {} },
+                    ntx:         { width: 0.65, bend: "arc", power: false, segs: {} },
+                    nrx:         { width: 0.65, bend: "arc", power: false, segs: {} },
+                    nap:         { width: 1.0,  bend: "arc", power: false, segs: {} },
+                    nbm:         { width: 1.0,  bend: "arc", power: false, segs: {} },
+                    npe:         { width: 1.0,  bend: "arc", power: false, segs: {} }
                 };
             }
 
@@ -866,24 +838,56 @@
                 });
             }
 
-            function buildTraceSegments(traceKey, basePts) {
+            // Membangun titik-titik jalur dengan titik awal (basePts[0]) dan titik akhir (basePts[last])
+            // tetap terkunci pada kaki komponen / terminal, sedangkan tiap segmen dapat digeser posisinya.
+            function buildAnchoredTracePoints(traceKey, basePts) {
                 const cfg = state.traces[traceKey];
-                const shiftedBase = basePts.map(p => [+(p[0] + cfg.dx).toFixed(2), +(p[1] + cfg.dy).toFixed(2)]);
-                const segCount = Math.max(1, shiftedBase.length - 1);
+                const n = basePts.length;
+                if (n < 2) return basePts.slice();
+
+                const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
+
+                // Hitung posisi tiap titik sudut i (0..n-1) dengan menggeser segmen s (dari titik s ke s+1),
+                // namun titik 0 dan titik n-1 tetap terkunci tepat pada kaki komponen/terminal.
+                const pts = basePts.map((p, idx) => {
+                    if (idx === 0 || idx === n - 1) {
+                        return [p[0], p[1]];
+                    }
+                    const scPrev = getSegCfg(traceKey, idx - 1);
+                    const scNext = getSegCfg(traceKey, idx);
+                    const dx = (scPrev.dx + scNext.dx) * 0.5;
+                    const dy = (scPrev.dy + scNext.dy) * 0.5;
+                    return [+(p[0] + dx).toFixed(2), +(p[1] + dy).toFixed(2)];
+                });
 
                 const segments = [];
                 for (let s = 0; s < segCount; s++) {
                     const sc = getSegCfg(traceKey, s);
-                    const pA = [+(shiftedBase[s][0] + sc.dx).toFixed(2), +(shiftedBase[s][1] + sc.dy).toFixed(2)];
-                    const pB = [+(shiftedBase[s + 1][0] + sc.dx).toFixed(2), +(shiftedBase[s + 1][1] + sc.dy).toFixed(2)];
+                    // Untuk segmen pertama (s === 0), titik awalnya tetap pada pad (pts[0]);
+                    // untuk segmen terakhir (s === segCount - 1), titik akhirnya tetap pada pad (pts[n-1]).
+                    const pStart = s === 0
+                        ? pts[0]
+                        : [+(pts[s][0] + sc.dx * 0.5).toFixed(2), +(pts[s][1] + sc.dy * 0.5).toFixed(2)];
+                    const pEnd = s === segCount - 1
+                        ? pts[n - 1]
+                        : [+(pts[s + 1][0] + sc.dx * 0.5).toFixed(2), +(pts[s + 1][1] + sc.dy * 0.5).toFixed(2)];
+
                     segments.push({
                         segIdx: s,
-                        pts: [pA, pB],
+                        pts: [pStart, pEnd],
                         width: sc.width !== null ? sc.width : cfg.width
                     });
                 }
-                return segments;
+
+                // Gabungkan polyline penuh yang ujung awal & akhirnya terkunci pada pad
+                const fullPts = [basePts[0]];
+                for (let s = 0; s < segCount - 1; s++) {
+                    fullPts.push(segments[s].pts[1]);
+                }
+                fullPts.push(basePts[n - 1]);
+
+                return { fullPts, segments };
             }
 
             function buildSingleSegPath(pts) {
@@ -1018,7 +1022,6 @@
                     el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                // Koridor atas bertingkat (di antara bawah terminal dan atas modul)
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(14.0, modTopEdgeY - termBottomEdgeY);
@@ -1028,31 +1031,21 @@
                 const yTopAP = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
                 const yTop0V = +(termBottomEdgeY + topBandSpan * 0.56).toFixed(2);
                 const yTop5V = +(termBottomEdgeY + topBandSpan * 0.70).toFixed(2);
-                // Tingkat koridor untuk pin 17 setelah naik melewati atas pin CLK
                 const yTop17 = +(termBottomEdgeY + topBandSpan * 0.84).toFixed(2);
 
-                // Koridor tengah di antara dua baris pin ESP32
                 const xMid17 = +(espLeftPinX + 9.2).toFixed(2);
                 const xMid0V = +(espLeftPinX + 15.8).toFixed(2);
-
-                // Titik di atas pin CLK untuk dilewati jalur 17
                 const yAboveClk = +(pinClkY - 2.2).toFixed(2);
 
-                // Koridor samping di antara RS485 dan ESP32
                 const gapLeft = rsX + rsW;
                 const gapRight = espX;
                 const xSide16 = +((gapLeft + gapRight) * 0.5 - 2.4).toFixed(2);
                 const xSide17 = +((gapLeft + gapRight) * 0.5 + 2.4).toFixed(2);
                 const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
-                // Koridor kanan luar
                 const xRight3V3 = +(espRightPinX + 3.0).toFixed(2);
                 const xRight5V  = +(espRightPinX + 6.0).toFixed(2);
 
-                // Koridor bawah bertingkat:
-                // yBot16 : jalur 16 ke pin R (tidak melewati G atau 0V)
-                // yBot0V : jalur 0V ke pin G
-                // yBot3V3: jalur 3V3 ke pin V
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
                 const botFloorY = Math.min(h - 2.6, modMaxBotY + 1.8);
                 const yBot16  = +(botFloorY).toFixed(2);
@@ -1060,7 +1053,6 @@
                 const yBot3V3 = +(botFloorY + 5.2).toFixed(2);
 
                 const baseTracePts = {
-                    // D+, D-, GND ke A+, B-, PE memakai tingkat terpisah agar tidak bentrok/short
                     nap: [
                         [rsApX, rsTopPinY],
                         [rsApX, yTopAP],
@@ -1079,8 +1071,6 @@
                         [termPos.tgnd.x, yTopPE],
                         [termPos.tgnd.x, termPos.tgnd.y]
                     ],
-
-                    // 5V -> koridor atas -> sisi kanan luar ESP32 -> pin 5V
                     n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
                         [termPos.t5v.x, yTop5V],
@@ -1088,8 +1078,6 @@
                         [xRight5V, pin5vY],
                         [espRightPinX, pin5vY]
                     ],
-
-                    // 0V -> koridor atas -> koridor tengah kanan ESP32 -> turun ke yBot0V -> naik ke TTL G
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
                         [termPos.t0v.x, yTop0V],
@@ -1098,14 +1086,10 @@
                         [ttlGX, yBot0V],
                         [ttlGX, rsBotPinY]
                     ],
-
-                    // Cabang GND kiri ESP32 ke jalur 0V di tengah
                     ngnd_branch: [
                         [espLeftPinX, pinGndLeftY],
                         [xMid0V, pinGndLeftY]
                     ],
-
-                    // Pin 17 -> masuk ke tengah ESP32 -> naik ke atas pin CLK -> ke koridor atas yTop17 -> ke RS485 -> ke pin T
                     ntx: [
                         [espLeftPinX, pinTx17Y],
                         [xMid17, pinTx17Y],
@@ -1115,8 +1099,6 @@
                         [rsMidBottomX, yTop17],
                         [ttlTX, rsBotPinY]
                     ],
-
-                    // Pin 16 -> ke samping xSide16 -> turun ke yBot16 -> ke bawah ttlRX -> naik ke pin R (tanpa lewat G atau 0V)
                     nrx: [
                         [espLeftPinX, pinRx16Y],
                         [xSide16, pinRx16Y],
@@ -1124,8 +1106,6 @@
                         [ttlRX, yBot16],
                         [ttlRX, rsBotPinY]
                     ],
-
-                    // 3V3 -> koridor bawah tingkat terbawah -> naik ke TTL V
                     n3v3: [
                         [espRightPinX, pin3v3Y],
                         [xRight3V3, pin3v3Y],
@@ -1138,10 +1118,10 @@
                 const allTraceSegsMap = {};
                 TRACE_KEYS.forEach(k => {
                     const cfg = state.traces[k];
-                    const segs = buildTraceSegments(k, baseTracePts[k]);
-                    allTraceSegsMap[k] = segs;
+                    const built = buildAnchoredTracePoints(k, baseTracePts[k]);
+                    allTraceSegsMap[k] = built.segments;
 
-                    segs.forEach(seg => {
+                    built.segments.forEach(seg => {
                         const isSelected = (k === activeTraceKey && seg.segIdx === activeSegIdx);
                         const cls = [
                             "copper-trace",
@@ -1304,7 +1284,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Pin 17 ke tengah ESP32 & atas CLK → T • D+/D-/GND terpisah • Pin 16 ke R tanpa melewati G atau 0V.";
+                    drcDesc.textContent = "Titik awal & akhir terkunci di kaki komponen/terminal • Semua jalur bebas bentrok/short.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1336,7 +1316,7 @@
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
                 const effSegW = sc.width !== null ? sc.width : tr.width;
 
-                document.getElementById("label-seg-box").textContent = `Tarik Garis Segmen #${activeSegIdx + 1} (Independen)`;
+                document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Ujung Tetap)`;
                 document.getElementById("inp-seg-dx").value = String(sc.dx);
                 document.getElementById("inp-seg-dy").value = String(sc.dy);
                 document.getElementById("inp-seg-width").value = String(effSegW);
@@ -1346,15 +1326,9 @@
                 document.getElementById("val-seg-width").textContent = `${effSegW.toFixed(1)} mm`;
                 document.getElementById("readout-seg-xy").textContent = `X: ${fmtSigned(sc.dx)} | Y: ${fmtSigned(sc.dy)} mm`;
 
-                document.getElementById("inp-tr-dx").value = String(tr.dx);
-                document.getElementById("inp-tr-dy").value = String(tr.dy);
                 document.getElementById("inp-tr-width").value = String(tr.width);
                 document.getElementById("sel-tr-bend").value = tr.bend;
-
-                document.getElementById("val-tr-dx").textContent = `${tr.dx.toFixed(1)} mm`;
-                document.getElementById("val-tr-dy").textContent = `${tr.dy.toFixed(1)} mm`;
                 document.getElementById("val-tr-width").textContent = `${tr.width.toFixed(1)} mm`;
-                document.getElementById("readout-trace-xy").textContent = `X: ${fmtSigned(tr.dx)} | Y: ${fmtSigned(tr.dy)} mm`;
 
                 document.getElementById("inp-bend-radius").value = String(state.bendRadius);
                 document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
@@ -1440,14 +1414,6 @@
                 showToast(`Garis #${activeSegIdx + 1} direset.`);
             });
 
-            ["dx", "dy"].forEach(prop => {
-                document.getElementById(`inp-tr-${prop}`).addEventListener("input", e => {
-                    state.traces[activeTraceKey][prop] = parseFloat(e.target.value) || 0;
-                    syncControls();
-                    renderPCB();
-                });
-            });
-
             document.getElementById("inp-tr-width").addEventListener("input", e => {
                 const nw = parseFloat(e.target.value) || 1.0;
                 state.traces[activeTraceKey].width = nw;
@@ -1461,16 +1427,6 @@
                 state.traces[activeTraceKey].bend = e.target.value;
                 renderPCB();
             });
-
-            function stepTrace(prop, delta) {
-                state.traces[activeTraceKey][prop] = Math.max(-20, Math.min(20, +(state.traces[activeTraceKey][prop] + delta).toFixed(1)));
-                syncControls();
-                renderPCB();
-            }
-            document.getElementById("btn-tr-left").addEventListener("click", () => stepTrace("dx", -0.5));
-            document.getElementById("btn-tr-right").addEventListener("click", () => stepTrace("dx", 0.5));
-            document.getElementById("btn-tr-up").addEventListener("click", () => stepTrace("dy", -0.5));
-            document.getElementById("btn-tr-down").addEventListener("click", () => stepTrace("dy", 0.5));
 
             document.getElementById("btn-reset-trace").addEventListener("click", () => {
                 const base = DEFAULTS.traces[activeTraceKey];
