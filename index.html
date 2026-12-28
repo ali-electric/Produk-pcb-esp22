@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ESP32-32UE &amp; Waveshare TTL to RS485 (C)</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ESP32-32UE &amp; TTL to RS485</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -23,18 +22,15 @@
                 linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
             background-size: 24px 24px;
         }
-        /* Highlight jalur power (5V & GND) */
         .highlight-power .copper-trace:not(.is-power) {
             opacity: 0.18;
         }
         .highlight-power .copper-trace.is-power {
             filter: drop-shadow(0 0 1.4px rgba(74, 222, 128, 0.9));
         }
-        /* Highlight jalur yang sedang dipilih */
         .copper-trace.is-selected {
             filter: drop-shadow(0 0 1.8px rgba(250, 204, 21, 0.95));
         }
-        /* Mode Cetak Hitam-Putih Mirror 1:1 (Toner Transfer / Sablon) */
         .bw-print-mode #pcb-svg-root {
             background-color: #ffffff !important;
         }
@@ -63,7 +59,6 @@
         .bw-print-mode #layer-grid-1mm {
             display: none !important;
         }
-        /* Aturan Cetak Fisik 1:1 (mm) ke Kertas A4 / PDF */
         @media print {
             @page {
                 size: A4 portrait;
@@ -117,17 +112,16 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; Waveshare TTL to RS485 (C) (42.8 × 15.2 mm) • Presisi 1:1</p>
+                <p class="text-xs text-slate-400">ESP32-32UE (28.4 × 55.0 mm) &amp; TTL to RS485 (42.8 × 15.2 mm) • Tampak Atas &amp; Bawah</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <div id="badge-side-view" class="bg-sky-500/15 border border-sky-500/40 px-3 py-1.5 rounded-lg text-sky-300 font-semibold">
+                TAMPAK ATAS
+            </div>
             <div id="badge-pcb-size" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                 <span class="text-emerald-400 font-semibold">PCB:</span>
                 <span class="text-white">100.0 × 94.0 mm</span>
-            </div>
-            <div id="badge-module-gap" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
-                <span class="text-sky-400 font-semibold">GAP MODUL:</span>
-                <span class="text-white">15.0 mm</span>
             </div>
             <div id="badge-drc" class="bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold">
                 DRC: AMAN
@@ -138,17 +132,33 @@
     <!-- Workspace Utama -->
     <main class="flex-1 flex flex-col lg:flex-row overflow-x-hidden">
 
-        <!-- Sidebar Kontrol (3 Tab) -->
-        <aside class="no-print w-full lg:w-[440px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+        <!-- Sidebar Kontrol -->
+        <aside class="no-print w-full lg:w-[445px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
 
-            <!-- Status DRC -->
+            <!-- Menu Tampak Atas / Tampak Bawah PCB -->
+            <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold uppercase tracking-wider text-sky-400">Tampilan Sisi PCB</span>
+                    <span id="readout-view-hint" class="font-mono text-slate-400">Sisi Komponen</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                    <button id="btn-view-top" type="button" class="py-2 px-3 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-200 transition">
+                        Tampak Bagian Atas PCB
+                    </button>
+                    <button id="btn-view-bottom" type="button" class="py-2 px-3 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition">
+                        Tampak Bagian Bawah PCB
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status DRC & Ringkasan Skema -->
             <div id="drc-box" class="rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1">
                 <div class="flex items-center justify-between font-semibold">
-                    <span id="drc-title" class="text-emerald-300">Pemeriksaan Jarak Aman (DRC)</span>
-                    <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 0 Cross</span>
+                    <span id="drc-title" class="text-emerald-300">Skema &amp; Jarak Aman (DRC)</span>
+                    <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • Rapi</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Semua komponen, pad, dan jalur berada di dalam batas papan 1-Layer. Port Micro-USB ESP32 bebas halangan terminal.
+                    5V → ESP32 5V • 0V → GND bersama • 3V3 → RS485 V • TX2 (17) → T • RX2 (16) → R • PE terpisah.
                 </p>
             </div>
 
@@ -158,7 +168,7 @@
                     Jalur Tembaga
                 </button>
                 <button type="button" data-tab="components" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
-                    Komponen &amp; Pad
+                    Komponen &amp; PCB
                 </button>
                 <button type="button" data-tab="export" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
                     Layer &amp; Cetak
@@ -184,7 +194,7 @@
                         <label for="sel-active-trace" class="text-xs text-slate-300 block">Pilih Jalur Tembaga:</label>
                         <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
                             <option value="n5v">5V (Terminal 5V → ESP32 5V)</option>
-                            <option value="ngnd">GND / 0V (Terminal 0V → ESP32 &amp; RS485 G)</option>
+                            <option value="ngnd">0V / GND (Terminal 0V → ESP32 GND &amp; RS485 G)</option>
                             <option value="n3v3">3V3 (ESP32 3V3 → RS485 V)</option>
                             <option value="ntx">TX2 / GPIO17 (ESP32 → RS485 T)</option>
                             <option value="nrx">RX2 / GPIO16 (ESP32 → RS485 R)</option>
@@ -194,10 +204,10 @@
                         </select>
                     </div>
 
-                    <!-- Offset Posisi Jalur X/Y -->
+                    <!-- Geser Jalur X/Y -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-white">Geser Jalur (Offset X / Y)</span>
+                            <span class="font-semibold text-white">Geser Jalur (Kiri/Kanan/Atas/Bawah)</span>
                             <span id="readout-trace-xy" class="font-mono text-[11px] text-amber-300">X: +0.0 | Y: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
@@ -224,10 +234,10 @@
                         </div>
                     </div>
 
-                    <!-- Elbow / Titik Belokan X/Y -->
+                    <!-- Belokan Jalur X/Y -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-semibold text-white">Titik Belokan (Elbow X / Y)</span>
+                            <span class="font-semibold text-white">Belokan Jalur (Kiri/Kanan/Atas/Bawah)</span>
                             <span id="readout-trace-bend" class="font-mono text-[11px] text-sky-300">BX: +0.0 | BY: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
@@ -239,14 +249,14 @@
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-bx">Elbow X</label>
+                                    <label for="inp-tr-bx">Belok X</label>
                                     <span id="val-tr-bx" class="font-mono text-slate-200">0.0 mm</span>
                                 </div>
                                 <input id="inp-tr-bx" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                             </div>
                             <div>
                                 <div class="flex justify-between text-[10px] text-slate-400">
-                                    <label for="inp-tr-by">Elbow Y</label>
+                                    <label for="inp-tr-by">Belok Y</label>
                                     <span id="val-tr-by" class="font-mono text-slate-200">0.0 mm</span>
                                 </div>
                                 <input id="inp-tr-by" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
@@ -254,7 +264,6 @@
                         </div>
                     </div>
 
-                    <!-- Ketebalan & Gaya Lekukan -->
                     <div class="space-y-2 pt-1">
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
@@ -284,7 +293,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: Komponen & Pad -->
+            <!-- TAB 2: Komponen & PCB -->
             <div id="tab-components" class="tab-panel hidden space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
@@ -381,7 +390,7 @@
                     </div>
                 </div>
 
-                <!-- Geser ESP32 & Waveshare TTL to RS485 -->
+                <!-- Geser Modul Utama -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Geser Modul Utama</h2>
 
@@ -400,7 +409,7 @@
 
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-white">TTL to RS485 (C) (42.8 × 15.2 mm)</span>
+                            <span class="font-semibold text-white">TTL to RS485 (42.8 × 15.2 mm)</span>
                             <span id="readout-rs-xy" class="font-mono text-[11px] text-purple-300">X: +0.0 | Y: +0.0</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
@@ -413,7 +422,7 @@
 
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-white">Skala Ukuran Pad Kaki (70%–160%)</span>
+                            <span class="font-semibold text-white">Skala Pad Kaki (70%–160%)</span>
                             <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100% (Ø1.90mm)</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
@@ -440,14 +449,14 @@
             <!-- TAB 3: Layer & Cetak -->
             <div id="tab-export" class="tab-panel hidden space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
-                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Visibility Layer &amp; Cetak 1:1</h2>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Layer &amp; Cetak 1:1</h2>
 
                     <button id="btn-toggle-bw" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium transition">
                         <span class="flex items-center gap-2">
                             <span id="bw-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                             <span id="bw-text">Mode Normal (Hijau PCB)</span>
                         </span>
-                        <span id="bw-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">BW Mirror</span>
+                        <span id="bw-tag" class="font-mono text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">BW Cetak</span>
                     </button>
 
                     <div class="grid grid-cols-2 gap-1.5 text-xs">
@@ -469,7 +478,7 @@
                         </label>
                         <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-900/80 border border-slate-800 cursor-pointer col-span-2">
                             <input id="chk-pwr" type="checkbox" class="accent-amber-400">
-                            <span>Highlight 5V &amp; GND</span>
+                            <span>Highlight 5V &amp; 0V/GND</span>
                         </label>
                     </div>
 
@@ -514,15 +523,17 @@
                     </defs>
 
                     <g id="pcb-svg-content">
-                        <rect id="pcb-board-bg" x="0" y="0" width="100" height="94" rx="3" ry="3"
-                              fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
-                        <rect id="layer-grid-1mm" x="0" y="0" width="100" height="94" rx="3" ry="3"
-                              fill="url(#grid5mm)" pointer-events="none"/>
-                        <g id="layer-mounting"></g>
-                        <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
-                        <g id="layer-outlines" fill="none"></g>
-                        <g id="layer-silkscreen" font-family="JetBrains Mono"></g>
-                        <g id="layer-pads"></g>
+                        <g id="pcb-mirrored-group">
+                            <rect id="pcb-board-bg" x="0" y="0" width="100" height="94" rx="3" ry="3"
+                                  fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
+                            <rect id="layer-grid-1mm" x="0" y="0" width="100" height="94" rx="3" ry="3"
+                                  fill="url(#grid5mm)" pointer-events="none"/>
+                            <g id="layer-mounting"></g>
+                            <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+                            <g id="layer-outlines" fill="none"></g>
+                            <g id="layer-silkscreen" font-family="JetBrains Mono"></g>
+                            <g id="layer-pads"></g>
+                        </g>
                         <g id="layer-dimensions" font-family="JetBrains Mono" fill="#38bdf8" stroke="#38bdf8"></g>
                     </g>
                 </svg>
@@ -530,7 +541,6 @@
         </section>
     </main>
 
-    <!-- Toast Notifikasi Elegan -->
     <div id="toast" class="no-print fixed bottom-5 right-5 bg-slate-800 border border-slate-600 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
         Siap
     </div>
@@ -621,11 +631,13 @@
 
             let state = cloneState(DEFAULTS);
             let activeTraceKey = "n5v";
+            let pcbSideView = "top"; // "top" | "bottom"
             let isBWMode = false;
             let scale = 1.0, panX = 0, panY = 0;
             let isDragging = false, dragStartX = 0, dragStartY = 0;
 
             const svgRoot = document.getElementById("pcb-svg-root");
+            const mirroredGroup = document.getElementById("pcb-mirrored-group");
             const boardBg = document.getElementById("pcb-board-bg");
             const gridLayer = document.getElementById("layer-grid-1mm");
             const mountLayer = document.getElementById("layer-mounting");
@@ -661,7 +673,6 @@
                 return (n >= 0 ? "+" : "") + n.toFixed(1);
             }
 
-            // Tab switching
             document.querySelectorAll(".tab-btn").forEach(btn => {
                 btn.addEventListener("click", () => {
                     const target = btn.getAttribute("data-tab");
@@ -674,7 +685,30 @@
                 });
             });
 
-            // Kontrol masing-masing terminal
+            function setSideView(view) {
+                pcbSideView = view;
+                const btnTop = document.getElementById("btn-view-top");
+                const btnBot = document.getElementById("btn-view-bottom");
+                const badge = document.getElementById("badge-side-view");
+                const hint = document.getElementById("readout-view-hint");
+
+                if (view === "top") {
+                    btnTop.className = "py-2 px-3 rounded-lg bg-sky-500/20 border border-sky-400 text-sky-200 transition";
+                    btnBot.className = "py-2 px-3 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition";
+                    badge.textContent = "TAMPAK ATAS";
+                    hint.textContent = "Sisi Komponen";
+                } else {
+                    btnBot.className = "py-2 px-3 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 transition";
+                    btnTop.className = "py-2 px-3 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition";
+                    badge.textContent = "TAMPAK BAWAH (MIRROR)";
+                    hint.textContent = "Sisi Tembaga / Cetak";
+                }
+                renderPCB();
+            }
+
+            document.getElementById("btn-view-top").addEventListener("click", () => setSideView("top"));
+            document.getElementById("btn-view-bottom").addEventListener("click", () => setSideView("bottom"));
+
             function buildTerminalControls() {
                 const container = document.getElementById("terminal-controls-container");
                 container.innerHTML = "";
@@ -721,7 +755,6 @@
                 });
             }
 
-            // Konversi titik ke SVG path sesuai mode lekukan
             function buildPath(points, mode, radius) {
                 if (!points || points.length < 2) return "";
                 if (mode === "ortho" || points.length === 2 || radius <= 0.05) {
@@ -790,7 +823,6 @@
                 const termH = 10.0;
                 const baseTermPinY = +(10.5 + state.sideTop).toFixed(2);
 
-                // Posisi modul (mengikuti perluasan sisi atas & kiri)
                 const totalModSpan = espW + state.modGap + rsW;
                 const baseEspX = +Math.max(8.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
                 const baseRsX = +(baseEspX + espW + state.modGap).toFixed(2);
@@ -801,7 +833,6 @@
                 const rsX = +(baseRsX + state.rsDx).toFixed(2);
                 const rsY = +(baseModY + state.rsDy).toFixed(2);
 
-                // Posisi terminal atas (pitch 5.08 mm)
                 const totalTermSpan = singleTermW * 2 + state.termHGap + singleTermW * 3;
                 const pwrStartX = +Math.max(7.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
                 const rsTermStartX = +(pwrStartX + singleTermW * 2 + state.termHGap).toFixed(2);
@@ -814,15 +845,13 @@
                     tgnd: { x: rsTermStartX + singleTermW * 2.5 + state.termOffsets.tgnd.dx, y: baseTermPinY + state.termOffsets.tgnd.dy }
                 };
 
-                // Koordinat pin ESP32 (2x19 pin pitch 2.54 mm, jarak antar baris tepat 25.4 mm)
+                // Koordinat pin ESP32-32UE (baris kiri & kanan berjarak 25.4 mm, pitch 2.54 mm)
                 const espLeftPinX = +(espX + 1.5).toFixed(2);
                 const espRightPinX = +(espLeftPinX + 25.4).toFixed(2);
-                const espCenterX = +((espLeftPinX + espRightPinX) * 0.5).toFixed(2);
                 const espPinStartY = +(espY + 4.6).toFixed(2);
 
                 const pin5vY = espPinStartY;
                 const pinGndLeftY = +(espPinStartY + 11 * 2.54).toFixed(2);
-                const pinGndRightY = +(espPinStartY + 3 * 2.54).toFixed(2);
                 const pinRx16Y = +(espPinStartY + 8 * 2.54).toFixed(2);
                 const pinTx17Y = +(espPinStartY + 9 * 2.54).toFixed(2);
                 const pin3v3Y = +(espPinStartY + 16 * 2.54).toFixed(2);
@@ -839,7 +868,6 @@
                 const ttlRX = +(ttlTX + 2.54).toFixed(2);
                 const ttlGX = +(ttlRX + 2.54).toFixed(2);
 
-                // ViewBox & Skala 1:1 mm
                 const padX = 18, padY = 14;
                 if (!isBWMode) {
                     svgRoot.setAttribute("viewBox", `${-padX} ${-padY} ${w + padX * 2} ${h + padY * 2}`);
@@ -853,13 +881,22 @@
                 document.documentElement.style.setProperty("--print-w", `${w}mm`);
                 document.documentElement.style.setProperty("--print-h", `${h}mm`);
 
+                // Mirror horizontal saat Tampak Bagian Bawah PCB (sesuai orientasi cetak sisi bawah)
+                if (pcbSideView === "bottom") {
+                    mirroredGroup.setAttribute("transform", `translate(${w}, 0) scale(-1, 1)`);
+                    boardBg.setAttribute("fill", "#042f2e");
+                } else {
+                    mirroredGroup.removeAttribute("transform");
+                    boardBg.setAttribute("fill", "#064e3b");
+                }
+
                 [mountLayer, copperLayer, outlineLayer, silkLayer, padsLayer, dimLayer].forEach(l => l.innerHTML = "");
                 boardBg.setAttribute("width", String(w));
                 boardBg.setAttribute("height", String(h));
                 gridLayer.setAttribute("width", String(w));
                 gridLayer.setAttribute("height", String(h));
 
-                // 4 Lubang Mounting M3 di sudut
+                // 4 Lubang Mounting M3
                 const pScale = state.padScale;
                 const mPad = 4.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
@@ -867,25 +904,26 @@
                     el("circle", { cx: mx, cy: my, r: +(1.6 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
-                // --- RUTE TEMBAGA 1-LAYER (TANPA PERSILANGAN) ---
+                // --- JALUR TEMBAGA 1-LAYER (TANPA MEMOTONG TENGAH ESP32) ---
                 const rad = state.bendRadius;
-                const leftBusX = Math.max(3.0, espLeftPinX - 4.8);
-                const bottomBusY = Math.min(h - 3.5, Math.max(espY + espH + 2.8, rsBotPinY + 6.0));
+                const leftBusX = Math.max(2.6, espLeftPinX - 4.8);
+                const bottomBusY = Math.min(h - 3.2, Math.max(espY + espH + 3.2, rsBotPinY + 6.2));
                 const termRefBotY = Math.max(termPos.t5v.y, termPos.t0v.y, termPos.tdp.y, termPos.tdm.y, termPos.tgnd.y) + 5.0;
 
+                // Jalur 0V / GND menyusuri sisi kiri-bawah tanpa memotong badan ESP32
                 const tracePaths = {
                     n5v: applyTraceOffsets([
                         [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, termRefBotY + 3.2],
-                        [leftBusX, termRefBotY + 3.2],
+                        [termPos.t5v.x, termRefBotY + 2.8],
+                        [leftBusX, termRefBotY + 2.8],
                         [leftBusX, pin5vY],
                         [espLeftPinX, pin5vY]
                     ], state.traces.n5v),
                     ngnd: applyTraceOffsets([
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, termRefBotY + 7.5],
-                        [espCenterX, termRefBotY + 7.5],
-                        [espCenterX, bottomBusY],
+                        [termPos.t0v.x, termRefBotY + 6.4],
+                        [leftBusX - 1.4, termRefBotY + 6.4],
+                        [leftBusX - 1.4, bottomBusY],
                         [ttlGX, bottomBusY],
                         [ttlGX, rsBotPinY]
                     ], state.traces.ngnd),
@@ -944,9 +982,17 @@
                     }, copperLayer);
                 });
 
-                // Cabang GND ESP32 ke bus tengah
-                el("path", { class: "copper-trace is-power", d: `M ${espCenterX} ${pinGndRightY} L ${espRightPinX} ${pinGndRightY}`, stroke: "#22c55e", "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.65) }, copperLayer);
-                el("path", { class: "copper-trace is-power", d: `M ${espCenterX} ${pinGndLeftY} L ${espLeftPinX} ${pinGndLeftY}`, stroke: "#22c55e", "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.65) }, copperLayer);
+                // Cabang GND ESP32 ke bus bawah (menyusuri sisi kiri, bukan memotong tengah modul)
+                el("path", {
+                    class: "copper-trace is-power",
+                    d: buildPath([
+                        [espLeftPinX, pinGndLeftY],
+                        [leftBusX - 1.4, pinGndLeftY],
+                        [leftBusX - 1.4, bottomBusY]
+                    ], state.traces.ngnd.bend, rad),
+                    stroke: "#22c55e",
+                    "stroke-width": Math.max(0.9, state.traces.ngnd.width * 0.7)
+                }, copperLayer);
 
                 // --- OUTLINE & SILKSCREEN ---
                 TERMINAL_DEFS.forEach(def => {
@@ -964,9 +1010,9 @@
                 // Outline ESP32-32UE
                 el("rect", { x: espX, y: espY, width: espW, height: espH, rx: 1, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
                 const usbY = state.usbDir === "bottom" ? espY + espH - 0.8 : espY - 2.4;
-                el("rect", { x: espCenterX - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
-                el("text", { x: espCenterX, y: espY + 24, "font-size": 2.2, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "ESP32-32UE";
-                el("text", { x: espCenterX, y: espY + 26.8, "font-size": 1.45, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "28.4 × 55.0 mm";
+                el("rect", { x: espX + espW * 0.5 - 4.0, y: usbY, width: 8.0, height: 3.2, stroke: "#38bdf8", "stroke-width": 0.38 }, outlineLayer);
+                el("text", { x: espX + espW * 0.5, y: espY + 24, "font-size": 2.2, "font-weight": 700, "text-anchor": "middle", fill: "#e2e8f0" }, silkLayer).textContent = "ESP32-32UE";
+                el("text", { x: espX + espW * 0.5, y: espY + 26.8, "font-size": 1.45, "text-anchor": "middle", fill: "#cbd5e1" }, silkLayer).textContent = "28.4 × 55.0 mm";
 
                 // Outline Waveshare TTL to RS485 (C)
                 el("rect", { x: rsX, y: rsY, width: rsW, height: rsH, rx: 0.8, stroke: "#e2e8f0", "stroke-width": 0.35, "stroke-dasharray": "1.2,0.8" }, outlineLayer);
@@ -1000,34 +1046,23 @@
                 [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
                 [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
 
-                // --- GARIS DIMENSI (mm) ---
+                // --- GARIS DIMENSI ---
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
-
-                // Dimensi ESP32-32UE & pitch baris 25.4 mm
                 drawDimH(espX, espX + espW, espY - 2.2, `28.4 mm`);
                 drawDimV(espY, espY + espH, espX - 2.6, `55.0 mm`);
                 drawDimH(espLeftPinX, espRightPinX, espY + espH - 8.5, `25.4 mm`);
-
-                // Dimensi Waveshare TTL to RS485 (C) & pitch
                 drawDimH(rsX, rsX + rsW, rsY - 2.2, `15.2 mm`);
                 drawDimV(rsY, rsY + rsH, rsX + rsW + 2.6, `42.8 mm`, 2.0);
                 drawDimH(rsApX, rsBmX, rsTopPinY - 2.6, `5.08`, -0.8);
                 drawDimH(ttlVX, ttlTX, rsBotPinY + 2.8, `2.54`, 2.0);
 
-                // Jarak antar modul
-                const actualGap = +(rsX - (espX + espW)).toFixed(1);
-                drawDimH(espX + espW, rsX, Math.max(espY, rsY) + 12.0, `${actualGap.toFixed(1)} mm`);
-
-                // Update Header Badges & DRC
                 document.getElementById("badge-pcb-size").innerHTML = `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
-                document.getElementById("badge-module-gap").innerHTML = `<span class="text-sky-400 font-semibold">GAP MODUL:</span> <span class="text-white">${actualGap.toFixed(1)} mm</span>`;
                 document.getElementById("readout-pcb-total").textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
 
                 const issues = [];
                 if (espX < 2 || espX + espW > w - 2 || espY < 2 || espY + espH > h - 2) issues.push("ESP32 melewati batas tepi PCB.");
                 if (rsX < 2 || rsX + rsW > w - 2 || rsY < 2 || rsY + rsH > h - 2) issues.push("RS485 melewati batas tepi PCB.");
-                if (actualGap < 4) issues.push("Jarak ESP32 & RS485 terlalu rapat.");
 
                 const drcBox = document.getElementById("drc-box");
                 const drcTitle = document.getElementById("drc-title");
@@ -1037,7 +1072,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Semua komponen, pad, dan jalur berada di dalam batas PCB 1-Layer. Siap cetak 1:1.";
+                    drcDesc.textContent = "5V → ESP32 5V • 0V → GND bersama • 3V3 → RS485 V • TX2 (17) → T • RX2 (16) → R • PE terpisah.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1102,7 +1137,6 @@
                 });
             }
 
-            // Events: Jalur Tembaga
             document.getElementById("sel-active-trace").addEventListener("change", e => {
                 activeTraceKey = e.target.value;
                 syncControls();
@@ -1151,7 +1185,6 @@
                 renderPCB();
             });
 
-            // Events: Komponen & Pad
             [["inp-board-w", "boardW"], ["inp-board-h", "boardH"],
              ["inp-side-top", "sideTop"], ["inp-side-bottom", "sideBottom"],
              ["inp-side-left", "sideLeft"], ["inp-side-right", "sideRight"],
@@ -1201,7 +1234,6 @@
                 showToast("Semua parameter dikembalikan ke default.");
             });
 
-            // Events: Layer & Cetak
             document.getElementById("chk-copper").addEventListener("change", e => copperLayer.style.display = e.target.checked ? "inline" : "none");
             document.getElementById("chk-silk").addEventListener("change", e => {
                 const d = e.target.checked ? "inline" : "none";
@@ -1218,20 +1250,19 @@
                 if (isBWMode) {
                     canvasContainer.classList.add("bw-print-mode");
                     dot.classList.replace("bg-emerald-400", "bg-white");
-                    txt.textContent = "Mode BW Mirror (1:1)";
+                    txt.textContent = "Mode BW Cetak (1:1)";
                     tag.textContent = "Normal";
-                    showToast("Mode Cetak Hitam-Putih Mirror 1:1 aktif.");
+                    showToast("Mode Cetak Hitam-Putih 1:1 aktif.");
                 } else {
                     canvasContainer.classList.remove("bw-print-mode");
                     dot.classList.replace("bg-white", "bg-emerald-400");
                     txt.textContent = "Mode Normal (Hijau PCB)";
-                    tag.textContent = "BW Mirror";
+                    tag.textContent = "BW Cetak";
                     showToast("Kembali ke mode normal.");
                 }
                 renderPCB();
             });
 
-            // Pan & Zoom
             function applyZoomPan() {
                 panZoomStage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
                 document.getElementById("zoom-val").textContent = `${Math.round(scale * 100)}%`;
@@ -1263,7 +1294,6 @@
                 if (canvasContainer.hasPointerCapture(e.pointerId)) canvasContainer.releasePointerCapture(e.pointerId);
             });
 
-            // Download SVG 1:1 mm
             document.getElementById("btn-dl-svg").addEventListener("click", () => {
                 const clone = svgRoot.cloneNode(true);
                 clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -1272,24 +1302,19 @@
                 clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
                 clone.setAttribute("width", `${w}mm`);
                 clone.setAttribute("height", `${h}mm`);
-                if (isBWMode) {
-                    const content = clone.querySelector("#pcb-svg-content");
-                    if (content) content.setAttribute("transform", `translate(${w},0) scale(-1,1)`);
-                }
                 const source = '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(clone);
                 const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `PCB_1Layer_Pro_${w}x${h}mm_${isBWMode ? "BW_MIRROR" : "1to1"}.svg`;
+                a.download = `PCB_1Layer_${pcbSideView.toUpperCase()}_${w}x${h}mm_1to1.svg`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                showToast("File SVG skala 1:1 mm berhasil diunduh.");
+                showToast(`File SVG (${pcbSideView === "top" ? "Tampak Atas" : "Tampak Bawah"}) 1:1 mm berhasil diunduh.`);
             });
 
-            // Cetak / PDF 1:1
             document.getElementById("btn-print-pdf").addEventListener("click", () => {
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
@@ -1305,7 +1330,6 @@
                 }, 400);
             });
 
-            // Init
             buildTerminalControls();
             syncControls();
             renderPCB();
