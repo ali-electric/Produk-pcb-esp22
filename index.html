@@ -288,26 +288,61 @@
             <div id="tab-components" class="tab-panel hidden space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran PCB &amp; Jarak Dasar</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran Sisi PCB (Atas / Bawah / Kiri / Kanan)</h2>
                         <button id="btn-reset-all" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                             Reset Semua
                         </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                        <span class="text-slate-400">Total Papan:</span>
+                        <span id="readout-pcb-total" class="text-emerald-300 font-semibold">100.0 × 94.0 mm</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <div class="flex justify-between text-[11px]">
-                                <label for="inp-board-w" class="text-slate-300">Lebar PCB</label>
-                                <span id="val-board-w" class="font-mono text-white">100.0</span>
+                                <label for="inp-side-top" class="text-slate-300">Sisi Atas</label>
+                                <span id="val-side-top" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-board-w" type="range" min="85" max="160" step="0.5" value="100" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-top" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
-                                <label for="inp-board-h" class="text-slate-300">Tinggi PCB</label>
+                                <label for="inp-side-bottom" class="text-slate-300">Sisi Bawah</label>
+                                <span id="val-side-bottom" class="font-mono text-white">+0.0 mm</span>
+                            </div>
+                            <input id="inp-side-bottom" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-side-left" class="text-slate-300">Samping Kiri</label>
+                                <span id="val-side-left" class="font-mono text-white">+0.0 mm</span>
+                            </div>
+                            <input id="inp-side-left" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-side-right" class="text-slate-300">Samping Kanan</label>
+                                <span id="val-side-right" class="font-mono text-white">+0.0 mm</span>
+                            </div>
+                            <input id="inp-side-right" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-board-w" class="text-slate-300">Lebar Dasar</label>
+                                <span id="val-board-w" class="font-mono text-white">100.0</span>
+                            </div>
+                            <input id="inp-board-w" type="range" min="85" max="150" step="0.5" value="100" class="w-full accent-sky-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[11px]">
+                                <label for="inp-board-h" class="text-slate-300">Tinggi Dasar</label>
                                 <span id="val-board-h" class="font-mono text-white">94.0</span>
                             </div>
-                            <input id="inp-board-h" type="range" min="85" max="160" step="0.5" value="94" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-h" type="range" min="85" max="150" step="0.5" value="94" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -379,7 +414,7 @@
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
                             <span class="font-semibold text-white">Skala Ukuran Pad Kaki (70%–160%)</span>
-                            <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100%</span>
+                            <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100% (Ø1.90mm)</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
                             <button id="btn-pad-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
@@ -540,6 +575,10 @@
             const DEFAULTS = {
                 boardW: 100.0,
                 boardH: 94.0,
+                sideTop: 0.0,
+                sideBottom: 0.0,
+                sideLeft: 0.0,
+                sideRight: 0.0,
                 modGap: 15.0,
                 termVGap: 20.0,
                 termHGap: 14.0,
@@ -558,6 +597,10 @@
                 const copy = {
                     boardW: src.boardW,
                     boardH: src.boardH,
+                    sideTop: src.sideTop || 0,
+                    sideBottom: src.sideBottom || 0,
+                    sideLeft: src.sideLeft || 0,
+                    sideRight: src.sideRight || 0,
                     modGap: src.modGap,
                     termVGap: src.termVGap,
                     termHGap: src.termHGap,
@@ -734,8 +777,8 @@
             }
 
             function renderPCB() {
-                const w = state.boardW;
-                const h = state.boardH;
+                const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
+                const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
 
                 // Dimensi fisik akurat pasaran
                 const espW = 28.4;   // ESP32-32UE (38-Pin DevKit)
@@ -745,13 +788,13 @@
 
                 const singleTermW = 5.08;
                 const termH = 10.0;
-                const baseTermPinY = 10.5;
+                const baseTermPinY = +(10.5 + state.sideTop).toFixed(2);
 
-                // Posisi modul
+                // Posisi modul (mengikuti perluasan sisi atas & kiri)
                 const totalModSpan = espW + state.modGap + rsW;
-                const baseEspX = +Math.max(8.0, (w - totalModSpan) * 0.5).toFixed(2);
+                const baseEspX = +Math.max(8.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
                 const baseRsX = +(baseEspX + espW + state.modGap).toFixed(2);
-                const baseModY = +(5.5 + termH + state.termVGap).toFixed(2);
+                const baseModY = +(5.5 + state.sideTop + termH + state.termVGap).toFixed(2);
 
                 const espX = +(baseEspX + state.espDx).toFixed(2);
                 const espY = +(baseModY + state.espDy).toFixed(2);
@@ -760,7 +803,7 @@
 
                 // Posisi terminal atas (pitch 5.08 mm)
                 const totalTermSpan = singleTermW * 2 + state.termHGap + singleTermW * 3;
-                const pwrStartX = +Math.max(7.0, (w - totalTermSpan) * 0.5).toFixed(2);
+                const pwrStartX = +Math.max(7.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
                 const rsTermStartX = +(pwrStartX + singleTermW * 2 + state.termHGap).toFixed(2);
 
                 const termPos = {
@@ -818,7 +861,8 @@
 
                 // 4 Lubang Mounting M3 di sudut
                 const pScale = state.padScale;
-                [[4.2, 4.2], [w - 4.2, 4.2], [4.2, h - 4.2], [w - 4.2, h - 4.2]].forEach(([mx, my]) => {
+                const mPad = 4.2;
+                [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
                     el("circle", { cx: mx, cy: my, r: +(2.6 * pScale).toFixed(2), fill: "#eab308", class: "mounting-ring" }, mountLayer);
                     el("circle", { cx: mx, cy: my, r: +(1.6 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
@@ -978,6 +1022,7 @@
                 // Update Header Badges & DRC
                 document.getElementById("badge-pcb-size").innerHTML = `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
                 document.getElementById("badge-module-gap").innerHTML = `<span class="text-sky-400 font-semibold">GAP MODUL:</span> <span class="text-white">${actualGap.toFixed(1)} mm</span>`;
+                document.getElementById("readout-pcb-total").textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
 
                 const issues = [];
                 if (espX < 2 || espX + espW > w - 2 || espY < 2 || espY + espH > h - 2) issues.push("ESP32 melewati batas tepi PCB.");
@@ -1028,6 +1073,15 @@
                 document.getElementById("val-board-w").textContent = `${state.boardW.toFixed(1)}`;
                 document.getElementById("inp-board-h").value = String(state.boardH);
                 document.getElementById("val-board-h").textContent = `${state.boardH.toFixed(1)}`;
+
+                [["inp-side-top", "val-side-top", state.sideTop],
+                 ["inp-side-bottom", "val-side-bottom", state.sideBottom],
+                 ["inp-side-left", "val-side-left", state.sideLeft],
+                 ["inp-side-right", "val-side-right", state.sideRight]].forEach(([id, vid, val]) => {
+                    document.getElementById(id).value = String(val);
+                    document.getElementById(vid).textContent = `${fmtSigned(val)} mm`;
+                });
+
                 document.getElementById("inp-mod-gap").value = String(state.modGap);
                 document.getElementById("val-mod-gap").textContent = `${state.modGap.toFixed(1)} mm`;
                 document.getElementById("inp-term-vgap").value = String(state.termVGap);
@@ -1037,8 +1091,9 @@
 
                 document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
                 document.getElementById("readout-rs-xy").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)}`;
+                const padDiaMm = (1.90 * state.padScale).toFixed(2);
                 document.getElementById("inp-pad-scale").value = String(state.padScale);
-                document.getElementById("val-pad-scale").textContent = `${Math.round(state.padScale * 100)}%`;
+                document.getElementById("val-pad-scale").textContent = `${Math.round(state.padScale * 100)}% (Ø${padDiaMm}mm)`;
 
                 TERMINAL_DEFS.forEach(def => {
                     const r = document.getElementById(`readout-term-${def.key}`);
@@ -1097,9 +1152,12 @@
             });
 
             // Events: Komponen & Pad
-            [["inp-board-w", "boardW"], ["inp-board-h", "boardH"], ["inp-mod-gap", "modGap"], ["inp-term-vgap", "termVGap"], ["inp-term-hgap", "termHGap"]].forEach(([id, key]) => {
+            [["inp-board-w", "boardW"], ["inp-board-h", "boardH"],
+             ["inp-side-top", "sideTop"], ["inp-side-bottom", "sideBottom"],
+             ["inp-side-left", "sideLeft"], ["inp-side-right", "sideRight"],
+             ["inp-mod-gap", "modGap"], ["inp-term-vgap", "termVGap"], ["inp-term-hgap", "termHGap"]].forEach(([id, key]) => {
                 document.getElementById(id).addEventListener("input", e => {
-                    state[key] = parseFloat(e.target.value) || DEFAULTS[key];
+                    state[key] = parseFloat(e.target.value) || 0;
                     syncControls();
                     renderPCB();
                 });
@@ -1209,7 +1267,8 @@
             document.getElementById("btn-dl-svg").addEventListener("click", () => {
                 const clone = svgRoot.cloneNode(true);
                 clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-                const w = state.boardW, h = state.boardH;
+                const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
+                const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
                 clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
                 clone.setAttribute("width", `${w}mm`);
                 clone.setAttribute("height", `${h}mm`);
@@ -1232,10 +1291,12 @@
 
             // Cetak / PDF 1:1
             document.getElementById("btn-print-pdf").addEventListener("click", () => {
+                const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
+                const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
                 const prevVB = svgRoot.getAttribute("viewBox"), prevW = svgRoot.getAttribute("width"), prevH = svgRoot.getAttribute("height");
-                svgRoot.setAttribute("viewBox", `0 0 ${state.boardW} ${state.boardH}`);
-                svgRoot.setAttribute("width", `${state.boardW}mm`);
-                svgRoot.setAttribute("height", `${state.boardH}mm`);
+                svgRoot.setAttribute("viewBox", `0 0 ${w} ${h}`);
+                svgRoot.setAttribute("width", `${w}mm`);
+                svgRoot.setAttribute("height", `${h}mm`);
                 window.print();
                 setTimeout(() => {
                     svgRoot.setAttribute("viewBox", prevVB);
