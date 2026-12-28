@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Titik Akhir Terkunci</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Jalur Menyatu &amp; RS485 Rapi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Titik Akhir Terkunci di Pad • Geser Garis &amp; Atur Ketebalan • DRC Otomatis</p>
+                <p class="text-xs text-slate-400">Jalur Menyatu Tanpa Lepas • D+/D-/GND ↔ A+/B-/PE Terpisah Rapi • Siap Cetak</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Titik awal &amp; akhir tetap pada kaki komponen/terminal. Tarik garis di kanvas atau gunakan menu segmen untuk mengubah posisi &amp; ketebalan.
+                    Semua jalur tetap menyatu tanpa lepas dari rutenya • D+/D-/GND ↔ A+/B-/PE memakai jalur terpisah rapi • Aman dari short.
                 </p>
             </div>
 
@@ -203,15 +203,15 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                                <option value="nap">RS485 A+ (D+ → A+)</option>
+                                <option value="nbm">RS485 B- (D- → B-)</option>
+                                <option value="npe">RS485 PE (GND → PE)</option>
                                 <option value="n5v">5V (Terminal → ESP32)</option>
                                 <option value="ngnd">0V / GND (Terminal → G)</option>
                                 <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
                                 <option value="n3v3">3V3 (ESP32 → V)</option>
                                 <option value="ntx">TX2 / GPIO17 (Tengah → Atas CLK → T)</option>
                                 <option value="nrx">RX2 / GPIO16 (ESP32 → R)</option>
-                                <option value="nap">RS485 A+ (A+ → D+)</option>
-                                <option value="nbm">RS485 B- (B- → D-)</option>
-                                <option value="npe">RS485 PE (PE → GND)</option>
                             </select>
                         </div>
 
@@ -221,10 +221,9 @@
                         </div>
                     </div>
 
-                    <!-- Kontrol Posisi & Ketebalan Garis Terpilih (Titik Akhir Tetap di Pad) -->
                     <div class="bg-amber-500/10 border border-amber-500/35 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span id="label-seg-box" class="font-semibold text-amber-300">Posisi Garis Segmen #1 (Ujung Tetap)</span>
+                            <span id="label-seg-box" class="font-semibold text-amber-300">Posisi Garis Segmen #1 (Menyatu)</span>
                             <span id="readout-seg-xy" class="font-mono text-[11px] text-amber-200">X: +0.0 | Y: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
@@ -553,19 +552,19 @@
                 { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
-            const TRACE_KEYS = ["n5v", "ngnd", "ngnd_branch", "n3v3", "ntx", "nrx", "nap", "nbm", "npe"];
+            const TRACE_KEYS = ["nap", "nbm", "npe", "n5v", "ngnd", "ngnd_branch", "n3v3", "ntx", "nrx"];
 
             function makeDefaultTraces() {
                 return {
+                    nap:         { width: 1.0,  bend: "arc", power: false, segs: {} },
+                    nbm:         { width: 1.0,  bend: "arc", power: false, segs: {} },
+                    npe:         { width: 1.0,  bend: "arc", power: false, segs: {} },
                     n5v:         { width: 1.5,  bend: "arc", power: true,  segs: {} },
                     ngnd:        { width: 1.7,  bend: "arc", power: true,  segs: {} },
                     ngnd_branch: { width: 1.3,  bend: "arc", power: true,  segs: {} },
                     n3v3:        { width: 0.9,  bend: "arc", power: false, segs: {} },
                     ntx:         { width: 0.65, bend: "arc", power: false, segs: {} },
-                    nrx:         { width: 0.65, bend: "arc", power: false, segs: {} },
-                    nap:         { width: 1.0,  bend: "arc", power: false, segs: {} },
-                    nbm:         { width: 1.0,  bend: "arc", power: false, segs: {} },
-                    npe:         { width: 1.0,  bend: "arc", power: false, segs: {} }
+                    nrx:         { width: 0.65, bend: "arc", power: false, segs: {} }
                 };
             }
 
@@ -642,7 +641,7 @@
             }
 
             let state = cloneState(DEFAULTS);
-            let activeTraceKey = "ntx";
+            let activeTraceKey = "nap";
             let activeSegIdx = 0;
             let currentSegCounts = {};
             let pcbSideView = "top";
@@ -838,56 +837,79 @@
                 });
             }
 
-            // Membangun titik-titik jalur dengan titik awal (basePts[0]) dan titik akhir (basePts[last])
-            // tetap terkunci pada kaki komponen / terminal, sedangkan tiap segmen dapat digeser posisinya.
-            function buildAnchoredTracePoints(traceKey, basePts) {
+            // Setiap jalur membangun rangkaian titik yang terus menyatu (shared joints)
+            // dan mengunci titik awal (basePts[0]) serta titik akhir (basePts[last]) ke pad.
+            function buildConnectedTrace(traceKey, basePts) {
                 const cfg = state.traces[traceKey];
                 const n = basePts.length;
-                if (n < 2) return basePts.slice();
+                if (n < 2) return { fullPts: basePts.slice(), segments: [] };
 
                 const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
 
-                // Hitung posisi tiap titik sudut i (0..n-1) dengan menggeser segmen s (dari titik s ke s+1),
-                // namun titik 0 dan titik n-1 tetap terkunci tepat pada kaki komponen/terminal.
-                const pts = basePts.map((p, idx) => {
-                    if (idx === 0 || idx === n - 1) {
-                        return [p[0], p[1]];
-                    }
-                    const scPrev = getSegCfg(traceKey, idx - 1);
-                    const scNext = getSegCfg(traceKey, idx);
-                    const dx = (scPrev.dx + scNext.dx) * 0.5;
-                    const dy = (scPrev.dy + scNext.dy) * 0.5;
-                    return [+(p[0] + dx).toFixed(2), +(p[1] + dy).toFixed(2)];
-                });
+                // Titik sambung internal i (1 .. n-1) mengikuti pergeseran segmen yang berdekatan,
+                // sementara titik 0 dan titik n tetap tepat berada di pad awal & akhir.
+                const joints = [ [basePts[0][0], basePts[0][1]] ];
+                for (let i = 1; i < n; i++) {
+                    const scPrev = getSegCfg(traceKey, i - 1);
+                    const scNext = i < segCount ? getSegCfg(traceKey, i) : { dx: 0, dy: 0 };
+                    const jx = +(basePts[i][0] + (scPrev.dx + scNext.dx) * 0.5).toFixed(2);
+                    const jy = +(basePts[i][1] + (scPrev.dy + scNext.dy) * 0.5).toFixed(2);
+                    joints.push([jx, jy]);
+                }
+                joints[n] = [basePts[n][0], basePts[n][1]];
 
                 const segments = [];
                 for (let s = 0; s < segCount; s++) {
                     const sc = getSegCfg(traceKey, s);
-                    // Untuk segmen pertama (s === 0), titik awalnya tetap pada pad (pts[0]);
-                    // untuk segmen terakhir (s === segCount - 1), titik akhirnya tetap pada pad (pts[n-1]).
-                    const pStart = s === 0
-                        ? pts[0]
-                        : [+(pts[s][0] + sc.dx * 0.5).toFixed(2), +(pts[s][1] + sc.dy * 0.5).toFixed(2)];
-                    const pEnd = s === segCount - 1
-                        ? pts[n - 1]
-                        : [+(pts[s + 1][0] + sc.dx * 0.5).toFixed(2), +(pts[s + 1][1] + sc.dy * 0.5).toFixed(2)];
-
                     segments.push({
                         segIdx: s,
-                        pts: [pStart, pEnd],
+                        pts: [joints[s], joints[s + 1]],
                         width: sc.width !== null ? sc.width : cfg.width
                     });
                 }
 
-                // Gabungkan polyline penuh yang ujung awal & akhirnya terkunci pada pad
-                const fullPts = [basePts[0]];
-                for (let s = 0; s < segCount - 1; s++) {
-                    fullPts.push(segments[s].pts[1]);
-                }
-                fullPts.push(basePts[n - 1]);
+                return { fullPts: joints, segments };
+            }
 
-                return { fullPts, segments };
+            function buildStyledTracePath(pts, bendStyle, radius) {
+                if (!pts || pts.length < 2) return "";
+                if (pts.length === 2 || bendStyle === "ortho") {
+                    return pts.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
+                }
+
+                let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+                for (let i = 1; i < pts.length - 1; i++) {
+                    const prev = pts[i - 1];
+                    const curr = pts[i];
+                    const next = pts[i + 1];
+
+                    const v1x = prev[0] - curr[0], v1y = prev[1] - curr[1];
+                    const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+                    const len1 = Math.hypot(v1x, v1y);
+                    const len2 = Math.hypot(v2x, v2y);
+
+                    if (len1 < 0.2 || len2 < 0.2) {
+                        d += ` L ${curr[0].toFixed(2)} ${curr[1].toFixed(2)}`;
+                        continue;
+                    }
+
+                    const maxR = Math.min(radius, len1 * 0.4, len2 * 0.4);
+                    const p1x = curr[0] + (v1x / len1) * maxR;
+                    const p1y = curr[1] + (v1y / len1) * maxR;
+                    const p2x = curr[0] + (v2x / len2) * maxR;
+                    const p2y = curr[1] + (v2y / len2) * maxR;
+
+                    d += ` L ${p1x.toFixed(2)} ${p1y.toFixed(2)}`;
+                    if (bendStyle === "arc") {
+                        d += ` Q ${curr[0].toFixed(2)} ${curr[1].toFixed(2)} ${p2x.toFixed(2)} ${p2y.toFixed(2)}`;
+                    } else {
+                        d += ` L ${p2x.toFixed(2)} ${p2y.toFixed(2)}`;
+                    }
+                }
+                const last = pts[pts.length - 1];
+                d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
+                return d;
             }
 
             function buildSingleSegPath(pts) {
@@ -1022,16 +1044,17 @@
                     el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
+                // Koridor atas dengan jarak antar-jalur terpisah rapi (D+↔A+, D-↔B-, GND↔PE, 0V, 5V, TX2)
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(14.0, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(18.0, modTopEdgeY - termBottomEdgeY);
 
-                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.14).toFixed(2);
-                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.28).toFixed(2);
-                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
-                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.56).toFixed(2);
-                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.70).toFixed(2);
-                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.84).toFixed(2);
+                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.14).toFixed(2);
+                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.29).toFixed(2);
+                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.44).toFixed(2);
+                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.59).toFixed(2);
+                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.74).toFixed(2);
+                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.88).toFixed(2);
 
                 const xMid17 = +(espLeftPinX + 9.2).toFixed(2);
                 const xMid0V = +(espLeftPinX + 15.8).toFixed(2);
@@ -1052,24 +1075,28 @@
                 const yBot0V  = +(botFloorY + 2.6).toFixed(2);
                 const yBot3V3 = +(botFloorY + 5.2).toFixed(2);
 
+                // Rute rapi masing-masing punya jalur tersendiri:
+                // D+ -> A+ memakai koridor yTopAP
+                // D- -> B- memakai koridor yTopBM
+                // GND -> PE memakai koridor yTopPE
                 const baseTracePts = {
                     nap: [
-                        [rsApX, rsTopPinY],
-                        [rsApX, yTopAP],
+                        [termPos.tdp.x, termPos.tdp.y],
                         [termPos.tdp.x, yTopAP],
-                        [termPos.tdp.x, termPos.tdp.y]
+                        [rsApX, yTopAP],
+                        [rsApX, rsTopPinY]
                     ],
                     nbm: [
-                        [rsBmX, rsTopPinY],
-                        [rsBmX, yTopBM],
+                        [termPos.tdm.x, termPos.tdm.y],
                         [termPos.tdm.x, yTopBM],
-                        [termPos.tdm.x, termPos.tdm.y]
+                        [rsBmX, yTopBM],
+                        [rsBmX, rsTopPinY]
                     ],
                     npe: [
-                        [rsPeX, rsTopPinY],
-                        [rsPeX, yTopPE],
+                        [termPos.tgnd.x, termPos.tgnd.y],
                         [termPos.tgnd.x, yTopPE],
-                        [termPos.tgnd.x, termPos.tgnd.y]
+                        [rsPeX, yTopPE],
+                        [rsPeX, rsTopPinY]
                     ],
                     n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
@@ -1118,29 +1145,38 @@
                 const allTraceSegsMap = {};
                 TRACE_KEYS.forEach(k => {
                     const cfg = state.traces[k];
-                    const built = buildAnchoredTracePoints(k, baseTracePts[k]);
+                    const built = buildConnectedTrace(k, baseTracePts[k]);
                     allTraceSegsMap[k] = built.segments;
 
-                    built.segments.forEach(seg => {
-                        const isSelected = (k === activeTraceKey && seg.segIdx === activeSegIdx);
-                        const cls = [
-                            "copper-trace",
-                            cfg.power ? "is-power" : "",
-                            isSelected ? "is-selected-seg" : ""
-                        ].filter(Boolean).join(" ");
+                    const isActiveTrace = (k === activeTraceKey);
+                    const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
+                    if (isActiveTrace) clsBase.push("is-selected-seg");
 
-                        el("path", {
-                            class: cls,
-                            d: buildSingleSegPath(seg.pts),
-                            stroke: isSelected && !isBWMode ? "#facc15" : (k === activeTraceKey && !isBWMode ? "#4ade80" : "#22c55e"),
-                            "stroke-width": seg.width
-                        }, copperLayer);
+                    // Gambar jalur penuh yang terus menyatu sesuai gaya lekukan
+                    el("path", {
+                        class: clsBase.join(" "),
+                        d: buildStyledTracePath(built.fullPts, cfg.bend, state.bendRadius),
+                        stroke: isActiveTrace && !isBWMode ? "#4ade80" : "#22c55e",
+                        "stroke-width": cfg.width
+                    }, copperLayer);
+
+                    // Sorot segmen aktif & sediakan area tarik per segmen agar tetap menyatu
+                    built.segments.forEach(seg => {
+                        const isSelectedSeg = (k === activeTraceKey && seg.segIdx === activeSegIdx);
+                        if (isSelectedSeg && !isBWMode) {
+                            el("path", {
+                                class: "copper-trace is-selected-seg",
+                                d: buildSingleSegPath(seg.pts),
+                                stroke: "#facc15",
+                                "stroke-width": seg.width
+                            }, copperLayer);
+                        }
 
                         const hit = el("path", {
                             class: "trace-hit-seg no-print",
                             d: buildSingleSegPath(seg.pts),
                             stroke: "transparent",
-                            "stroke-width": Math.max(2.6, seg.width + 1.8)
+                            "stroke-width": Math.max(2.8, seg.width + 1.8)
                         }, copperLayer);
 
                         hit.addEventListener("pointerdown", ev => {
@@ -1284,7 +1320,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Titik awal & akhir terkunci di kaki komponen/terminal • Semua jalur bebas bentrok/short.";
+                    drcDesc.textContent = "Semua jalur menyatu tanpa lepas • D+/D-/GND ↔ A+/B-/PE rapi terpisah • Aman dari short saat dicetak.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1316,7 +1352,7 @@
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
                 const effSegW = sc.width !== null ? sc.width : tr.width;
 
-                document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Ujung Tetap)`;
+                document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Menyatu)`;
                 document.getElementById("inp-seg-dx").value = String(sc.dx);
                 document.getElementById("inp-seg-dy").value = String(sc.dy);
                 document.getElementById("inp-seg-width").value = String(effSegW);
