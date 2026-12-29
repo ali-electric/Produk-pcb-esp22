@@ -399,6 +399,60 @@
                     </div>
                 </div>
 
+                <!-- Skala Pad Kaki Terpisah: Terminal, ESP32, dan TTL to RS485 -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Skala Pad Kaki (Terpisah per Bagian)</h2>
+                        <button id="btn-pad-reset-all" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                            Reset Pad
+                        </button>
+                    </div>
+
+                    <!-- 1. Pad Kaki Terminal -->
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-cyan-300">1. Pad Kaki Terminal (0V/5V/RS485)</span>
+                            <span id="val-pad-term" class="font-mono text-[11px] text-cyan-200">100% (Ø3.10mm)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-term-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
+                            <button id="btn-pad-term-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
+                            <button id="btn-pad-term-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
+                        </div>
+                        <input id="inp-pad-term" type="range" min="0.45" max="1.5" step="0.02" value="1.0" class="w-full accent-cyan-400 cursor-pointer">
+                    </div>
+
+                    <!-- 2. Pad Kaki ESP32 -->
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-emerald-300">2. Pad Kaki ESP32 (Pitch 2.54mm)</span>
+                            <span id="val-pad-esp" class="font-mono text-[11px] text-emerald-200">88% (Ø1.58mm)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-esp-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
+                            <button id="btn-pad-esp-safe" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">Aman (88%)</button>
+                            <button id="btn-pad-esp-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
+                        </div>
+                        <input id="inp-pad-esp" type="range" min="0.50" max="1.25" step="0.02" value="0.88" class="w-full accent-emerald-400 cursor-pointer">
+                    </div>
+
+                    <!-- 3. Pad Kaki TTL to RS485 -->
+                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="font-semibold text-purple-300">3. Pad Kaki TTL to RS485</span>
+                            <span id="val-pad-rs" class="font-mono text-[11px] text-purple-200">90% (Ø2.34/1.71mm)</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-rs-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
+                            <button id="btn-pad-rs-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">90%</button>
+                            <button id="btn-pad-rs-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
+                        </div>
+                        <input id="inp-pad-rs" type="range" min="0.50" max="1.35" step="0.02" value="0.90" class="w-full accent-purple-400 cursor-pointer">
+                    </div>
+
+                    <p class="text-[10px] text-slate-400">Lubang bor dijaga min. Ø0.90 mm (aman untuk mata bor 0.8 mm). Untuk pitch 2.54 mm ESP32, Ø1.55–1.75 mm menjaga jarak antar-pad agar tidak short.</p>
+                </div>
+
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran Sisi PCB (Atas / Bawah / Kiri / Kanan)</h2>
@@ -521,20 +575,6 @@
                             <button id="btn-rs-up" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↑ Atas</button>
                             <button id="btn-rs-down" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">↓ Bawah</button>
                         </div>
-                    </div>
-
-                    <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
-                        <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-white">Skala Pad Kaki (35%–160%)</span>
-                            <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100% (Ø1.90mm)</span>
-                        </div>
-                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
-                            <button id="btn-pad-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                            <button id="btn-pad-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
-                            <button id="btn-pad-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
-                        </div>
-                        <input id="inp-pad-scale" type="range" min="0.35" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400 cursor-pointer">
-                        <p class="text-[10px] text-slate-400">Lubang bor dijaga min. Ø0.90 mm (aman untuk mata bor 0.8 mm).</p>
                     </div>
                 </div>
 
@@ -719,7 +759,9 @@
                 espDy: 0.0,
                 rsDx: 0.0,
                 rsDy: 0.0,
-                padScale: 1.0,
+                padScaleTerm: 1.0,
+                padScaleEsp: 0.88,
+                padScaleRs: 0.90,
                 bendRadius: 1.8,
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.4,
@@ -747,7 +789,9 @@
                     espDy: src.espDy,
                     rsDx: src.rsDx,
                     rsDy: src.rsDy,
-                    padScale: src.padScale,
+                    padScaleTerm: typeof src.padScaleTerm === "number" ? src.padScaleTerm : 1.0,
+                    padScaleEsp: typeof src.padScaleEsp === "number" ? src.padScaleEsp : 0.88,
+                    padScaleRs: typeof src.padScaleRs === "number" ? src.padScaleRs : 0.90,
                     bendRadius: src.bendRadius,
                     brandText: src.brandText || "ALI SMART ENERGY",
                     brandSize: src.brandSize || 2.4,
@@ -1244,11 +1288,10 @@
                 gridLayer.setAttribute("width", String(w));
                 gridLayer.setAttribute("height", String(h));
 
-                const pScale = state.padScale;
                 const mPad = 3.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
-                    const mRingR = Math.max(1.35, +(2.1 * pScale).toFixed(2));
-                    const mHoleR = Math.max(0.75, +(1.25 * Math.min(1.25, pScale)).toFixed(2));
+                    const mRingR = 2.1;
+                    const mHoleR = 1.25;
                     el("circle", { cx: mx, cy: my, r: mRingR, fill: "#eab308", class: "mounting-ring" }, mountLayer);
                     el("circle", { cx: mx, cy: my, r: mHoleR, fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
@@ -1494,25 +1537,31 @@
                 });
 
                 // Lubang bor dijaga minimal rIn = 0.45 mm (diameter >= 0.90 mm, aman untuk mata bor 0.8 mm)
-                // Cincin luar tetap mengikuti pScale dengan batas aman minimal rOut >= 0.85 mm
-                function addPad(px, py, rOut, rIn, color) {
-                    const safeHoleR = Math.max(0.45, +(rIn * Math.min(1.25, pScale)).toFixed(2));
-                    const scaledR = Math.max(+(safeHoleR + 0.35).toFixed(2), +(rOut * pScale).toFixed(2));
+                // Skala pad dipisahkan untuk Terminal, ESP32, dan TTL to RS485
+                function addPad(px, py, rOut, rIn, color, groupScale) {
+                    const safeHoleR = Math.max(0.45, +(rIn * Math.min(1.25, groupScale)).toFixed(2));
+                    const scaledR = Math.max(+(safeHoleR + 0.28).toFixed(2), +(rOut * groupScale).toFixed(2));
                     padRecords.push({ x: px, y: py, r: scaledR });
                     const g = el("g", {}, padsLayer);
                     el("circle", { cx: px, cy: py, r: scaledR, fill: color, class: "pad-ring" }, g);
                     el("circle", { cx: px, cy: py, r: safeHoleR, fill: "#0b1120", class: "pad-hole" }, g);
                 }
-                addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.72, "#38bdf8");
-                addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.72, "#fbbf24");
-                [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#4ade80"));
+
+                // 1. Terminal
+                addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.72, "#38bdf8", state.padScaleTerm);
+                addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.72, "#fbbf24", state.padScaleTerm);
+                [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#4ade80", state.padScaleTerm));
+
+                // 2. ESP32 (base rOut = 0.90 mm -> Ø1.80 mm at 100%, default 0.88 -> Ø1.58 mm with 2.54 mm pitch)
                 for (let i = 0; i < 19; i++) {
                     const py = +(espPinStartY + i * 2.54).toFixed(2);
-                    addPad(espLeftPinX, py, 0.95, 0.45, "#eab308");
-                    addPad(espRightPinX, py, 0.95, 0.45, "#eab308");
+                    addPad(espLeftPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp);
+                    addPad(espRightPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp);
                 }
-                [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
-                [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
+
+                // 3. TTL to RS485
+                [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.30, 0.62, "#a855f7", state.padScaleRs));
+                [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308", state.padScaleRs));
 
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
@@ -1543,6 +1592,11 @@
                 const issues = [];
                 if (espX < 2 || espX + espW > w - 2 || espY < 2 || espY + espH > h - 2) issues.push("ESP32 dekat/melewati batas tepi PCB.");
                 if (rsX < 2 || rsX + rsW > w - 2 || rsY < 2 || rsY + rsH > h - 2) issues.push("RS485 dekat/melewati batas tepi PCB.");
+
+                const espPadDia = (1.80 * state.padScaleEsp);
+                if (espPadDia >= 2.25) {
+                    issues.push(`Pad ESP32 Ø${espPadDia.toFixed(2)} mm terlalu besar untuk pitch 2.54 mm (risiko short).`);
+                }
 
                 const flatSegs = [];
                 TRACE_KEYS.forEach(k => {
@@ -1585,7 +1639,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Dimensi jarak aktif.";
+                    drcDesc.textContent = `ESP32 pad Ø${espPadDia.toFixed(2)} mm (pitch 2.54 mm, celah ${(2.54 - espPadDia).toFixed(2)} mm) • Bor aman ≥ Ø0.90 mm • Dimensi jarak aktif.`;
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1680,6 +1734,19 @@
                     ? "py-1 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400 text-sky-100"
                     : "py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200";
 
+                const termDia = (3.10 * state.padScaleTerm).toFixed(2);
+                document.getElementById("inp-pad-term").value = String(state.padScaleTerm);
+                document.getElementById("val-pad-term").textContent = `${Math.round(state.padScaleTerm * 100)}% (Ø${termDia}mm)`;
+
+                const espDia = (1.80 * state.padScaleEsp).toFixed(2);
+                document.getElementById("inp-pad-esp").value = String(state.padScaleEsp);
+                document.getElementById("val-pad-esp").textContent = `${Math.round(state.padScaleEsp * 100)}% (Ø${espDia}mm)`;
+
+                const rsTopDia = (2.60 * state.padScaleRs).toFixed(2);
+                const rsBotDia = (1.90 * state.padScaleRs).toFixed(2);
+                document.getElementById("inp-pad-rs").value = String(state.padScaleRs);
+                document.getElementById("val-pad-rs").textContent = `${Math.round(state.padScaleRs * 100)}% (Ø${rsTopDia}/${rsBotDia}mm)`;
+
                 document.getElementById("inp-board-w").value = String(state.boardW);
                 document.getElementById("val-board-w").textContent = `${state.boardW.toFixed(1)}`;
                 document.getElementById("inp-board-h").value = String(state.boardH);
@@ -1702,9 +1769,6 @@
 
                 document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
                 document.getElementById("readout-rs-xy").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)}`;
-                const padDiaMm = (1.90 * state.padScale).toFixed(2);
-                document.getElementById("inp-pad-scale").value = String(state.padScale);
-                document.getElementById("val-pad-scale").textContent = `${Math.round(state.padScale * 100)}% (Ø${padDiaMm}mm)`;
 
                 TERMINAL_DEFS.forEach(def => {
                     const r = document.getElementById(`readout-term-${def.key}`);
@@ -1712,6 +1776,36 @@
                     if (r) r.textContent = `X: ${fmtSigned(o.dx)} | Y: ${fmtSigned(o.dy)}`;
                 });
             }
+
+            function setPadScale(key, val, minV, maxV) {
+                state[key] = Math.max(minV, Math.min(maxV, +val.toFixed(2)));
+                syncControls();
+                renderPCB();
+            }
+
+            document.getElementById("inp-pad-term").addEventListener("input", e => setPadScale("padScaleTerm", parseFloat(e.target.value) || 1.0, 0.45, 1.5));
+            document.getElementById("btn-pad-term-shrink").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm - 0.04, 0.45, 1.5));
+            document.getElementById("btn-pad-term-grow").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm + 0.04, 0.45, 1.5));
+            document.getElementById("btn-pad-term-reset").addEventListener("click", () => setPadScale("padScaleTerm", 1.0, 0.45, 1.5));
+
+            document.getElementById("inp-pad-esp").addEventListener("input", e => setPadScale("padScaleEsp", parseFloat(e.target.value) || 0.88, 0.50, 1.25));
+            document.getElementById("btn-pad-esp-shrink").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp - 0.04, 0.50, 1.25));
+            document.getElementById("btn-pad-esp-grow").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp + 0.04, 0.50, 1.25));
+            document.getElementById("btn-pad-esp-safe").addEventListener("click", () => setPadScale("padScaleEsp", 0.88, 0.50, 1.25));
+
+            document.getElementById("inp-pad-rs").addEventListener("input", e => setPadScale("padScaleRs", parseFloat(e.target.value) || 0.90, 0.50, 1.35));
+            document.getElementById("btn-pad-rs-shrink").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs - 0.04, 0.50, 1.35));
+            document.getElementById("btn-pad-rs-grow").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs + 0.04, 0.50, 1.35));
+            document.getElementById("btn-pad-rs-reset").addEventListener("click", () => setPadScale("padScaleRs", 0.90, 0.50, 1.35));
+
+            document.getElementById("btn-pad-reset-all").addEventListener("click", () => {
+                state.padScaleTerm = DEFAULTS.padScaleTerm;
+                state.padScaleEsp = DEFAULTS.padScaleEsp;
+                state.padScaleRs = DEFAULTS.padScaleRs;
+                syncControls();
+                renderPCB();
+                showToast("Skala pad Terminal, ESP32, dan RS485 direset.");
+            });
 
             function stepBrand(axis, delta) {
                 if (axis === "dx") {
@@ -1928,15 +2022,6 @@
             document.getElementById("btn-rs-right").addEventListener("click", () => stepMod("rsDx", 0.5));
             document.getElementById("btn-rs-up").addEventListener("click", () => stepMod("rsDy", -0.5));
             document.getElementById("btn-rs-down").addEventListener("click", () => stepMod("rsDy", 0.5));
-
-            document.getElementById("inp-pad-scale").addEventListener("input", e => {
-                state.padScale = parseFloat(e.target.value) || 1.0;
-                syncControls();
-                renderPCB();
-            });
-            document.getElementById("btn-pad-shrink").addEventListener("click", () => { state.padScale = Math.max(0.35, +(state.padScale - 0.05).toFixed(2)); syncControls(); renderPCB(); });
-            document.getElementById("btn-pad-grow").addEventListener("click", () => { state.padScale = Math.min(1.6, +(state.padScale + 0.05).toFixed(2)); syncControls(); renderPCB(); });
-            document.getElementById("btn-pad-reset").addEventListener("click", () => { state.padScale = 1.0; syncControls(); renderPCB(); });
 
             document.getElementById("btn-reset-terms").addEventListener("click", () => {
                 state.termOffsets = makeDefaultTerms();
