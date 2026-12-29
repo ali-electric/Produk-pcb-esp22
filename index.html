@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Jalur 17→T Sesuai Gambar &amp; 16→R Rapi</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Jalur R ke Pin 16 Koridor Atas</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Pin 17 → T Sesuai Gambar • Pin 16 → R Lekukan Rapi</p>
+                <p class="text-xs text-slate-400">Pin R → 16 Koridor Atas • Pin 17 → T Sesuai Gambar</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Jalur Pin 17 → T sesuai gambar, Pin 16 → R rapi tanpa potong garis lain • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.
+                    Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Ujung terkunci ke pin/pad.
                 </p>
             </div>
 
@@ -203,7 +203,7 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">RX2 / GPIO16 → R (Rapi)</option>
+                                <option value="nrx">R → GPIO16 (Koridor Atas)</option>
                                 <option value="ntx">TX2 / GPIO17 → T (Sesuai Gambar)</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
@@ -1162,13 +1162,14 @@
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(20.0, modTopEdgeY - termBottomEdgeY);
 
-                // Pita atas: A+, B-, PE di atas modul, 0V, 5V, dan jalur 17->T di atasnya
-                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.12).toFixed(2);
-                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.24).toFixed(2);
-                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
-                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.61).toFixed(2);
-                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.74).toFixed(2);
-                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.87).toFixed(2);
+                // Pita atas: A+, B-, PE di atas modul, 0V, 5V, jalur 17->T, dan koridor atas R->16
+                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.11).toFixed(2);
+                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
+                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.33).toFixed(2);
+                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.54).toFixed(2);
+                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.66).toFixed(2);
+                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.78).toFixed(2);
+                const yTopR16 = +(termBottomEdgeY + topBandSpan * 0.90).toFixed(2);
 
                 const xMid17 = +(espLeftPinX + 6.5).toFixed(2);
                 const xMid0V = +(espLeftPinX + 17.5).toFixed(2);
@@ -1177,7 +1178,7 @@
                 const gapLeft = rsX + rsW;
                 const gapRight = espX;
                 const gapWidth = Math.max(4.0, gapRight - gapLeft);
-                const xChannel16 = +(gapLeft + gapWidth * 0.25).toFixed(2);
+                const xCorridorR16 = +(gapLeft + gapWidth * 0.42).toFixed(2);
                 const xSide17 = +(gapLeft + gapWidth * 0.78).toFixed(2);
                 const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
@@ -1186,24 +1187,16 @@
 
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
                 const botFloorY = Math.min(h - 9.6, modMaxBotY + 1.5);
-                const yBelow16ToR = +(botFloorY + 1.8).toFixed(2);
                 const yBot0V  = +(botFloorY + 4.4).toFixed(2);
                 const yBot3V3 = +(botFloorY + 7.2).toFixed(2);
 
-                const dropY16 = +(pinRx16Y + 3.6).toFixed(2);
-                const xTurn16 = +(xChannel16 - 3.6).toFixed(2);
-                const yTurnBottom16 = +(yBelow16ToR - 3.6).toFixed(2);
-                const xTurnR16 = +(ttlRX + 3.6).toFixed(2);
-
                 const baseTracePts = {
                     nrx: [
-                        [espLeftPinX, pinRx16Y],
-                        [xTurn16, pinRx16Y],
-                        [xChannel16, dropY16],
-                        [xChannel16, yTurnBottom16],
-                        [xTurnR16, yBelow16ToR],
-                        [ttlRX, yTurnBottom16],
-                        [ttlRX, rsBotPinY]
+                        [ttlRX, rsBotPinY],
+                        [ttlRX, yTopR16],
+                        [xCorridorR16, yTopR16],
+                        [xCorridorR16, pinRx16Y],
+                        [espLeftPinX, pinRx16Y]
                     ],
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
@@ -1441,7 +1434,7 @@
                     polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.npe)
                 );
                 if (Number.isFinite(minRxG) && minRxG < 1.2) {
-                    issues.push(`Jarak Pin 16 (R) ke jalur lain terlalu rapat (${minRxG.toFixed(2)} mm).`);
+                    issues.push(`Jarak jalur R → 16 ke jalur lain terlalu rapat (${minRxG.toFixed(2)} mm).`);
                 }
 
                 const drcBox = document.getElementById("drc-box");
@@ -1452,7 +1445,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin 17 → T sesuai gambar, Pin 16 → R rapi tanpa potong garis lain • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.";
+                    drcDesc.textContent = "Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Ujung terkunci ke pin/pad.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
