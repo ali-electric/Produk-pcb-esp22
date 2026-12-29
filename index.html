@@ -185,7 +185,7 @@
             <div id="tab-traces" class="tab-panel space-y-3">
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ubah Posisi &amp; Ketebalan Garis</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">Ubah Posisi, Panjang &amp; Ketebalan</h2>
                         <div class="flex gap-1.5">
                             <button id="btn-reset-seg" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-amber-200 transition">
                                 Reset Garis
@@ -247,6 +247,18 @@
                                 </div>
                                 <input id="inp-seg-dy" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
                             </div>
+                        </div>
+
+                        <div class="pt-1.5 border-t border-amber-500/20 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <label for="inp-seg-len" class="text-amber-200 font-medium">Panjang / Pendek Garis Ini</label>
+                                <span id="val-seg-len" class="font-mono text-sky-300">+0.0 mm (0.0 mm)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                                <button id="btn-seg-shorten" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">− Pendekkan</button>
+                                <button id="btn-seg-lengthen" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">+ Panjangkan</button>
+                            </div>
+                            <input id="inp-seg-len" type="range" min="-20" max="20" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
 
                         <div class="pt-1 border-t border-amber-500/20 space-y-1">
@@ -571,7 +583,10 @@
             function getSegCfg(traceKey, segIdx) {
                 const tr = state.traces[traceKey];
                 if (!tr.segs[segIdx]) {
-                    tr.segs[segIdx] = { dx: 0, dy: 0, width: null };
+                    tr.segs[segIdx] = { dx: 0, dy: 0, extLen: 0, width: null };
+                }
+                if (typeof tr.segs[segIdx].extLen !== "number") {
+                    tr.segs[segIdx].extLen = 0;
                 }
                 return tr.segs[segIdx];
             }
@@ -644,6 +659,7 @@
             let activeTraceKey = "nrx";
             let activeSegIdx = 0;
             let currentSegCounts = {};
+            let currentSegLengths = {};
             let pcbSideView = "top";
             let isBWMode = false;
             let scale = 1.0, panX = 0, panY = 0;
@@ -867,6 +883,7 @@
 
                 const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
+                if (!currentSegLengths[traceKey]) currentSegLengths[traceKey] = {};
 
                 const joints = [ [basePts[0][0], basePts[0][1]] ];
                 for (let i = 1; i < n - 1; i++) {
@@ -878,9 +895,44 @@
                 }
                 joints.push([basePts[n - 1][0], basePts[n - 1][1]]);
 
+                // Terapkan perpanjangan/pemendekan per segmen secara berantai sambil menjaga sambungan antar-segmen tetap menyatu
+                let accDx = 0;
+                let accDy = 0;
+                for (let i = 1; i < joints.length; i++) {
+                    const prevRaw = joints[i - 1];
+                    const currRaw = joints[i];
+                    const startPt = [+(prevRaw[0] + accDx).toFixed(2), +(prevRaw[1] + accDy).toFixed(2)];
+                    const endPt = [+(currRaw[0] + accDx).toFixed(2), +(currRaw[1] + accDy).toFixed(2)];
+
+                    const sc = getSegCfg(traceKey, i - 1);
+                    const vx = endPt[0] - startPt[0];
+                    const vy = endPt[1] - startPt[1];
+                    const baseLen = Math.hypot(vx, vy);
+                    const minAllowedExt = -(Math.max(0.5, baseLen - 0.8));
+                    if (sc.extLen < minAllowedExt) {
+                        sc.extLen = +minAllowedExt.toFixed(1);
+                    }
+
+                    if (Math.abs(sc.extLen) > 0.001 && baseLen > 0.01) {
+                        const ux = vx / baseLen;
+                        const uy = vy / baseLen;
+                        const deltaX = ux * sc.extLen;
+                        const deltaY = uy * sc.extLen;
+                        endPt[0] = +(endPt[0] + deltaX).toFixed(2);
+                        endPt[1] = +(endPt[1] + deltaY).toFixed(2);
+                        accDx += deltaX;
+                        accDy += deltaY;
+                    }
+
+                    joints[i - 1] = startPt;
+                    joints[i] = endPt;
+                }
+
                 const segments = [];
                 for (let s = 0; s < segCount; s++) {
                     const sc = getSegCfg(traceKey, s);
+                    const sLen = +Math.hypot(joints[s + 1][0] - joints[s][0], joints[s + 1][1] - joints[s][1]).toFixed(1);
+                    currentSegLengths[traceKey][s] = sLen;
                     segments.push({
                         segIdx: s,
                         pts: [joints[s], joints[s + 1]],
@@ -1093,7 +1145,6 @@
                 const yBot0V  = +(botFloorY + 3.6).toFixed(2);
                 const yBot3V3 = +(botFloorY + 7.2).toFixed(2);
 
-                // Pin 16 ESP32 -> R TTL to RS485 lewat celah tengah (xSide16) & baris bawah terpisah lega dari G & 0V
                 const baseTracePts = {
                     nrx: [
                         [espLeftPinX, pinRx16Y],
@@ -1376,14 +1427,19 @@
                 const tr = state.traces[activeTraceKey];
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
                 const effSegW = sc.width !== null ? sc.width : tr.width;
+                const totalSegLen = (currentSegLengths[activeTraceKey] && typeof currentSegLengths[activeTraceKey][activeSegIdx] === "number")
+                    ? currentSegLengths[activeTraceKey][activeSegIdx]
+                    : 0;
 
                 document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Menyatu)`;
                 document.getElementById("inp-seg-dx").value = String(sc.dx);
                 document.getElementById("inp-seg-dy").value = String(sc.dy);
+                document.getElementById("inp-seg-len").value = String(sc.extLen);
                 document.getElementById("inp-seg-width").value = String(effSegW);
 
                 document.getElementById("val-seg-dx").textContent = `${sc.dx.toFixed(1)} mm`;
                 document.getElementById("val-seg-dy").textContent = `${sc.dy.toFixed(1)} mm`;
+                document.getElementById("val-seg-len").textContent = `${fmtSigned(sc.extLen)} mm (${totalSegLen.toFixed(1)} mm)`;
                 document.getElementById("val-seg-width").textContent = `${effSegW.toFixed(1)} mm`;
                 document.getElementById("readout-seg-xy").textContent = `X: ${fmtSigned(sc.dx)} | Y: ${fmtSigned(sc.dy)} mm`;
 
@@ -1447,10 +1503,25 @@
                 renderPCB();
             }
 
+            function stepSegLen(delta) {
+                const sc = getSegCfg(activeTraceKey, activeSegIdx);
+                sc.extLen = Math.max(-20, Math.min(20, +(sc.extLen + delta).toFixed(1)));
+                renderPCB();
+                syncControls();
+            }
+
             document.getElementById("btn-seg-left").addEventListener("click", () => stepSeg("dx", -0.5));
             document.getElementById("btn-seg-right").addEventListener("click", () => stepSeg("dx", 0.5));
             document.getElementById("btn-seg-up").addEventListener("click", () => stepSeg("dy", -0.5));
             document.getElementById("btn-seg-down").addEventListener("click", () => stepSeg("dy", 0.5));
+
+            document.getElementById("btn-seg-shorten").addEventListener("click", () => stepSegLen(-0.5));
+            document.getElementById("btn-seg-lengthen").addEventListener("click", () => stepSegLen(0.5));
+            document.getElementById("inp-seg-len").addEventListener("input", e => {
+                getSegCfg(activeTraceKey, activeSegIdx).extLen = parseFloat(e.target.value) || 0;
+                renderPCB();
+                syncControls();
+            });
 
             document.getElementById("inp-seg-dx").addEventListener("input", e => {
                 getSegCfg(activeTraceKey, activeSegIdx).dx = parseFloat(e.target.value) || 0;
@@ -1469,7 +1540,7 @@
             });
 
             document.getElementById("btn-reset-seg").addEventListener("click", () => {
-                state.traces[activeTraceKey].segs[activeSegIdx] = { dx: 0, dy: 0, width: null };
+                state.traces[activeTraceKey].segs[activeSegIdx] = { dx: 0, dy: 0, extLen: 0, width: null };
                 syncControls();
                 renderPCB();
                 showToast(`Garis #${activeSegIdx + 1} direset.`);
