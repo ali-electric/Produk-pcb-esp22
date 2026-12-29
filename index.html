@@ -776,7 +776,7 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
             const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
-            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v1";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v2";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -793,15 +793,15 @@
 
             function makeDefaultTraces() {
                 return {
-                    nrx:         { width: 1.15, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nap:         { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nbm:         { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    npe:         { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    n5v:         { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd:        { width: 1.65, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd_branch: { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.15, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    ntx:         { width: 1.15, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
+                    nrx:         { width: 1.20, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nap:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nbm:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    npe:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n5v:         { width: 1.65, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd:        { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd_branch: { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    n3v3:        { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    ntx:         { width: 1.20, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
 
@@ -845,7 +845,7 @@
                 padScaleTerm: 0.85,
                 padScaleEsp: 0.80,
                 padScaleRs: 0.80,
-                bendRadius: 1.8,
+                bendRadius: 1.9,
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.2,
                 brandDx: 0.0,
@@ -1322,12 +1322,12 @@
 
                 const singleTermW = 5.08;
                 const termH = 10.0;
-                const baseTermPinY = +(8.5 + state.sideTop).toFixed(2);
+                const baseTermPinY = +(7.2 + state.sideTop).toFixed(2);
 
                 const totalModSpan = rsW + state.modGap + espW;
                 const baseRsX = +(state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
                 const baseEspX = +(baseRsX + rsW + state.modGap).toFixed(2);
-                const baseModY = +(3.5 + state.sideTop + termH + state.termVGap).toFixed(2);
+                const baseModY = +(2.6 + state.sideTop + termH + state.termVGap).toFixed(2);
 
                 const rsX = +(baseRsX + state.rsDx).toFixed(2);
                 const rsY = +(baseModY + state.rsDy).toFixed(2);
@@ -1426,40 +1426,42 @@
 
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(8.0, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(6.0, modTopEdgeY - termBottomEdgeY);
 
-                const xApLeft = +(rsX - 3.6).toFixed(2);
-                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
-                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.58).toFixed(2);
-                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.46).toFixed(2);
+                const xApLeft = +(Math.max(1.4, rsX - 3.2)).toFixed(2);
+                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
+                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.64).toFixed(2);
+                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.52).toFixed(2);
 
-                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.24).toFixed(2);
-                const xRxTurn = +(espLeftPinX - 4.5).toFixed(2);
+                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
+                const xRxTurn = +(rsX + rsW + state.modGap * 0.52).toFixed(2);
 
-                const xTxLeft = +(espLeftPinX - 3.2).toFixed(2);
+                const xTxLeft = +(Math.max(1.4, rsX - 2.0)).toFixed(2);
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yTxLow = +(Math.min(h - 2.2, modMaxBotY + 1.8)).toFixed(2);
-                const xTxMid = +((ttlTX + xTxLeft) * 0.5).toFixed(2);
+                const yTxLow = +(Math.min(h - 1.5, modMaxBotY + 1.2)).toFixed(2);
+                const xTxMid = +(rsX + rsW + state.modGap * 0.34).toFixed(2);
 
-                const yBot0V = +(Math.min(h - 1.6, modMaxBotY + 3.4)).toFixed(2);
-                const yBot3V3 = +(Math.min(h - 1.0, modMaxBotY + 5.0)).toFixed(2);
-                const xGndBusLeft = +(ttlGX - 3.2).toFixed(2);
-                const xGndLeftPin = +(espLeftPinX - 2.1).toFixed(2);
-                const xRightBus = +(Math.min(w - 2.2, espRightPinX + 3.2)).toFixed(2);
+                const yBot0V = +(Math.min(h - 1.1, modMaxBotY + 2.3)).toFixed(2);
+                const yBot3V3 = +(Math.min(h - 0.7, modMaxBotY + 3.4)).toFixed(2);
+                const xGndBusLeft = +(Math.max(1.0, rsX - 4.4)).toFixed(2);
+                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.18).toFixed(2);
+                const xRightBus = +(Math.min(w - 1.2, espRightPinX + 2.4)).toFixed(2);
 
                 const baseTracePts = {
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
                         [termPos.tdp.x, yApDrop],
                         [xApLeft, yApDrop],
-                        [xApLeft, rsTopPinY - 1.6],
-                        [rsApX, rsTopPinY - 1.6],
+                        [xApLeft, rsTopPinY - 1.4],
+                        [rsApX, rsTopPinY - 1.4],
                         [rsApX, rsTopPinY]
                     ],
                     nbm: [
                         [termPos.tdm.x, termPos.tdm.y],
                         [termPos.tdm.x, yBmDrop],
-                        [rsBmX, yBmDrop],
+                        [xApLeft + 1.1, yBmDrop],
+                        [xApLeft + 1.1, rsTopPinY - 0.8],
+                        [rsBmX, rsTopPinY - 0.8],
                         [rsBmX, rsTopPinY]
                     ],
                     npe: [
@@ -1477,37 +1479,37 @@
                     ],
                     ntx: [
                         [espLeftPinX, pinTx17Y],
-                        [xTxLeft, pinTx17Y],
-                        [xTxLeft, yTxLow],
+                        [xTxMid, pinTx17Y],
                         [xTxMid, yTxLow],
-                        [xTxMid, rsBotPinY + 2.2],
-                        [ttlTX, rsBotPinY + 2.2],
+                        [xTxLeft, yTxLow],
+                        [xTxLeft, rsBotPinY + 1.4],
+                        [ttlTX, rsBotPinY + 1.4],
                         [ttlTX, rsBotPinY]
                     ],
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, yBot0V],
-                        [xGndBusLeft, yBot0V],
-                        [xGndBusLeft, rsBotPinY + 3.6],
-                        [ttlGX, rsBotPinY + 3.6],
+                        [termPos.t0v.x, yBot0V - 0.7],
+                        [xGndBusLeft, yBot0V - 0.7],
+                        [xGndBusLeft, rsBotPinY + 2.4],
+                        [ttlGX, rsBotPinY + 2.4],
                         [ttlGX, rsBotPinY]
                     ],
                     ngnd_branch: [
                         [espLeftPinX, pinGndLeftY],
                         [xGndLeftPin, pinGndLeftY],
-                        [xGndLeftPin, yBot0V]
+                        [xGndLeftPin, yBot0V - 0.7]
                     ],
                     n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, yBot0V + 0.8],
-                        [xRightBus, yBot0V + 0.8],
+                        [termPos.t5v.x, yBot0V],
+                        [xRightBus, yBot0V],
                         [xRightBus, pin5vY],
                         [espRightPinX, pin5vY]
                     ],
                     n3v3: [
                         [espRightPinX, pin3v3Y],
-                        [espRightPinX + 1.8, pin3v3Y],
-                        [espRightPinX + 1.8, yBot3V3],
+                        [espRightPinX + 1.2, pin3v3Y],
+                        [espRightPinX + 1.2, yBot3V3],
                         [ttlVX, yBot3V3],
                         [ttlVX, rsBotPinY]
                     ]
@@ -2149,7 +2151,7 @@
                 showToast("Semua jalur tembaga berhasil direset.");
             });
             document.getElementById("inp-bend-radius").addEventListener("input", e => {
-                state.bendRadius = parseFloat(e.target.value) || 1.8;
+                state.bendRadius = parseFloat(e.target.value) || 1.9;
                 syncControls();
                 renderPCB();
             });
