@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Pin 16 → R Lewat Atas di Bawah B+/B-/PE • Terpisah &amp; Terkunci ke Pin</p>
+                <p class="text-xs text-slate-400">Pin 16 → R Lewat 1.5 cm di Bawah B+/B-/PE • Terpisah &amp; Terkunci ke Pin</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Jalur Pin 16 → R lewat atas di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.
+                    Jalur Pin 16 → R lewat ~1.5 cm di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.
                 </p>
             </div>
 
@@ -203,7 +203,7 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">RX2 / GPIO16 → R (Atas B+/B-/PE)</option>
+                                <option value="nrx">RX2 / GPIO16 → R (1.5cm Bawah B+/B-/PE)</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
                                 <option value="npe">RS485 PE (GND → PE)</option>
@@ -1163,11 +1163,11 @@
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(20.0, modTopEdgeY - termBottomEdgeY);
 
-                // Pita atas: A+, B-, PE berada di atas yTopRx16 sehingga pin 16 lewat atas di bawah B+, B-, PE
+                // Pita atas: A+, B-, PE di atas modul, dan RX2 / GPIO16 tepat 15.0 mm (1.5 cm) di bawah pin B+/B-/PE
                 const yTopAP = +(termBottomEdgeY + topBandSpan * 0.12).toFixed(2);
                 const yTopBM = +(termBottomEdgeY + topBandSpan * 0.24).toFixed(2);
                 const yTopPE = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
-                const yTopRx16 = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
+                const yBelowPins15cm = +(rsTopPinY + 15.0).toFixed(2);
                 const yTop0V = +(termBottomEdgeY + topBandSpan * 0.61).toFixed(2);
                 const yTop5V = +(termBottomEdgeY + topBandSpan * 0.74).toFixed(2);
                 const yTop17 = +(termBottomEdgeY + topBandSpan * 0.87).toFixed(2);
@@ -1189,7 +1189,6 @@
 
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
                 const botFloorY = Math.min(h - 9.6, modMaxBotY + 1.5);
-                const yRxBot  = +(botFloorY).toFixed(2);
                 const yBot0V  = +(botFloorY + 3.6).toFixed(2);
                 const yBot3V3 = +(botFloorY + 7.2).toFixed(2);
 
@@ -1197,10 +1196,9 @@
                     nrx: [
                         [espLeftPinX, pinRx16Y],
                         [xChannel16, pinRx16Y],
-                        [xChannel16, yTopRx16],
-                        [xLeftRs, yTopRx16],
-                        [xLeftRs, yRxBot],
-                        [ttlRX, yRxBot],
+                        [xChannel16, yBelowPins15cm],
+                        [xLeftRs, yBelowPins15cm],
+                        [xLeftRs, rsBotPinY],
                         [ttlRX, rsBotPinY]
                     ],
                     nap: [
@@ -1446,7 +1444,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin 16 → R lewat atas di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.";
+                    drcDesc.textContent = "Jalur Pin 16 → R lewat ~1.5 cm di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1533,9 +1531,9 @@
                 document.getElementById("inp-mod-gap").value = String(state.modGap);
                 document.getElementById("val-mod-gap").textContent = `${state.modGap.toFixed(1)} mm`;
                 document.getElementById("inp-term-vgap").value = String(state.termVGap);
-                document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)} mm`;
+                document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)}`;
                 document.getElementById("inp-term-hgap").value = String(state.termHGap);
-                document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)} mm`;
+                document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)}`;
 
                 document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
                 document.getElementById("readout-rs-xy").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)}`;
