@@ -224,7 +224,7 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">R → GPIO16 (Jalur Tengah)</option>
+                                <option value="nrx">R → GPIO16 (Jalur Atas-Kiri)</option>
                                 <option value="ntx">TX2 / GPIO17 → T</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
@@ -335,9 +335,9 @@
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
                                 <label for="inp-bend-radius" class="text-slate-300">Radius Lengkung Global</label>
-                                <span id="val-bend-radius" class="font-mono text-white">2.4 mm</span>
+                                <span id="val-bend-radius" class="font-mono text-white">2.0 mm</span>
                             </div>
-                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="2.0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -776,7 +776,7 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
             const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
-            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v2";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v3";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -793,15 +793,15 @@
 
             function makeDefaultTraces() {
                 return {
-                    nrx:         { width: 1.20, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nap:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nbm:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    npe:         { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    n5v:         { width: 1.65, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd:        { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd_branch: { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    ntx:         { width: 1.20, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
+                    nrx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nap:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nbm:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    npe:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n5v:         { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd:        { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    n3v3:        { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
 
@@ -845,7 +845,7 @@
                 padScaleTerm: 0.85,
                 padScaleEsp: 0.80,
                 padScaleRs: 0.80,
-                bendRadius: 1.9,
+                bendRadius: 2.0,
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.2,
                 brandDx: 0.0,
@@ -1426,42 +1426,43 @@
 
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(6.0, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(5.5, modTopEdgeY - termBottomEdgeY);
 
-                const xApLeft = +(Math.max(1.4, rsX - 3.2)).toFixed(2);
-                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
-                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.64).toFixed(2);
-                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.52).toFixed(2);
+                const xApLeft = +(Math.max(1.5, rsX - 3.6)).toFixed(2);
+                const xBmLeft = +(Math.max(2.6, rsX - 2.2)).toFixed(2);
+                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
+                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.62).toFixed(2);
+                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
 
-                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
-                const xRxTurn = +(rsX + rsW + state.modGap * 0.52).toFixed(2);
+                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.20).toFixed(2);
+                const xRxTurn = +(rsX + rsW + state.modGap * 0.56).toFixed(2);
 
-                const xTxLeft = +(Math.max(1.4, rsX - 2.0)).toFixed(2);
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yTxLow = +(Math.min(h - 1.5, modMaxBotY + 1.2)).toFixed(2);
-                const xTxMid = +(rsX + rsW + state.modGap * 0.34).toFixed(2);
+                const yTxLow = +(Math.min(h - 1.4, modMaxBotY + 1.0)).toFixed(2);
+                const yBotGnd = +(Math.min(h - 0.9, modMaxBotY + 2.1)).toFixed(2);
+                const yBot3V3 = +(Math.min(h - 0.5, modMaxBotY + 3.2)).toFixed(2);
 
-                const yBot0V = +(Math.min(h - 1.1, modMaxBotY + 2.3)).toFixed(2);
-                const yBot3V3 = +(Math.min(h - 0.7, modMaxBotY + 3.4)).toFixed(2);
-                const xGndBusLeft = +(Math.max(1.0, rsX - 4.4)).toFixed(2);
-                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.18).toFixed(2);
-                const xRightBus = +(Math.min(w - 1.2, espRightPinX + 2.4)).toFixed(2);
+                const xTxMid = +(rsX + rsW + state.modGap * 0.34).toFixed(2);
+                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.16).toFixed(2);
+                const xGndBusLeft = +(Math.max(1.2, rsX - 5.0)).toFixed(2);
+                const xRightBus3V3 = +(Math.min(w - 0.8, espRightPinX + 2.6)).toFixed(2);
+                const xRightBus5V = +(Math.min(w - 1.6, espRightPinX + 1.4)).toFixed(2);
 
                 const baseTracePts = {
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
                         [termPos.tdp.x, yApDrop],
                         [xApLeft, yApDrop],
-                        [xApLeft, rsTopPinY - 1.4],
-                        [rsApX, rsTopPinY - 1.4],
+                        [xApLeft, rsTopPinY - 1.5],
+                        [rsApX, rsTopPinY - 1.5],
                         [rsApX, rsTopPinY]
                     ],
                     nbm: [
                         [termPos.tdm.x, termPos.tdm.y],
                         [termPos.tdm.x, yBmDrop],
-                        [xApLeft + 1.1, yBmDrop],
-                        [xApLeft + 1.1, rsTopPinY - 0.8],
-                        [rsBmX, rsTopPinY - 0.8],
+                        [xBmLeft, yBmDrop],
+                        [xBmLeft, rsTopPinY - 0.9],
+                        [rsBmX, rsTopPinY - 0.9],
                         [rsBmX, rsTopPinY]
                     ],
                     npe: [
@@ -1481,37 +1482,35 @@
                         [espLeftPinX, pinTx17Y],
                         [xTxMid, pinTx17Y],
                         [xTxMid, yTxLow],
-                        [xTxLeft, yTxLow],
-                        [xTxLeft, rsBotPinY + 1.4],
-                        [ttlTX, rsBotPinY + 1.4],
+                        [ttlTX, yTxLow],
                         [ttlTX, rsBotPinY]
                     ],
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, yBot0V - 0.7],
-                        [xGndBusLeft, yBot0V - 0.7],
-                        [xGndBusLeft, rsBotPinY + 2.4],
-                        [ttlGX, rsBotPinY + 2.4],
+                        [termPos.t0v.x, yBotGnd],
+                        [xGndBusLeft, yBotGnd],
+                        [xGndBusLeft, rsBotPinY + 2.2],
+                        [ttlGX, rsBotPinY + 2.2],
                         [ttlGX, rsBotPinY]
                     ],
                     ngnd_branch: [
                         [espLeftPinX, pinGndLeftY],
                         [xGndLeftPin, pinGndLeftY],
-                        [xGndLeftPin, yBot0V - 0.7]
-                    ],
-                    n5v: [
-                        [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, yBot0V],
-                        [xRightBus, yBot0V],
-                        [xRightBus, pin5vY],
-                        [espRightPinX, pin5vY]
+                        [xGndLeftPin, yBotGnd]
                     ],
                     n3v3: [
                         [espRightPinX, pin3v3Y],
-                        [espRightPinX + 1.2, pin3v3Y],
-                        [espRightPinX + 1.2, yBot3V3],
+                        [xRightBus3V3, pin3v3Y],
+                        [xRightBus3V3, yBot3V3],
                         [ttlVX, yBot3V3],
                         [ttlVX, rsBotPinY]
+                    ],
+                    n5v: [
+                        [termPos.t5v.x, termPos.t5v.y],
+                        [termPos.t5v.x, pin5vY - 2.0],
+                        [xRightBus5V, pin5vY - 2.0],
+                        [xRightBus5V, pin5vY],
+                        [espRightPinX, pin5vY]
                     ]
                 };
 
@@ -2151,7 +2150,7 @@
                 showToast("Semua jalur tembaga berhasil direset.");
             });
             document.getElementById("inp-bend-radius").addEventListener("input", e => {
-                state.bendRadius = parseFloat(e.target.value) || 1.9;
+                state.bendRadius = parseFloat(e.target.value) || 2.0;
                 syncControls();
                 renderPCB();
             });
