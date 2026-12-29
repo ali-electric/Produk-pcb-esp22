@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Klik Garis Tanpa Menggeser Blok • Pin 16 → R Terpisah &amp; Terkunci ke Pin</p>
+                <p class="text-xs text-slate-400">Hanya Jalur Terpilih yang Berubah • Papan PCB Tetap Diam • Pin 16 → R Terkunci</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Klik garis tembaga tidak menggeser blok • Jalur Pin 16 → R terpisah &amp; terkunci ke pin/pad.
+                    Hanya jalur/segmen yang dipilih atau digeser yang berubah • Papan PCB tidak bergerak.
                 </p>
             </div>
 
@@ -1083,6 +1083,68 @@
                 });
             }
 
+            function renderSingleTraceLayer(traceKey, basePts) {
+                const existingGroup = copperLayer.querySelector(`g[data-trace-group="${traceKey}"]`);
+                if (existingGroup) existingGroup.remove();
+
+                const tg = el("g", { "data-trace-group": traceKey }, copperLayer);
+                const cfg = state.traces[traceKey];
+                const built = buildConnectedTrace(traceKey, basePts);
+
+                const isActiveTrace = (traceKey === activeTraceKey);
+                const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
+                if (isActiveTrace) clsBase.push("is-selected-seg");
+
+                el("path", {
+                    class: clsBase.join(" "),
+                    "data-trace-key": traceKey,
+                    d: buildStyledTracePath(built.fullPts, cfg.bend, state.bendRadius),
+                    stroke: isActiveTrace && !isBWMode ? "#4ade80" : "#22c55e",
+                    "stroke-width": cfg.width
+                }, tg);
+
+                built.segments.forEach(seg => {
+                    const isSelectedSeg = (traceKey === activeTraceKey && seg.segIdx === activeSegIdx);
+                    el("path", {
+                        class: "copper-trace is-selected-seg",
+                        "data-trace-key": traceKey,
+                        "data-seg-idx": String(seg.segIdx),
+                        d: buildSingleSegPath(seg.pts),
+                        stroke: isSelectedSeg && !isBWMode ? "#facc15" : "transparent",
+                        "stroke-width": seg.width
+                    }, tg);
+
+                    const hit = el("path", {
+                        class: "trace-hit-seg no-print",
+                        d: buildSingleSegPath(seg.pts),
+                        stroke: "transparent",
+                        "stroke-width": Math.max(2.8, seg.width + 1.8)
+                    }, tg);
+
+                    hit.addEventListener("pointerdown", ev => {
+                        if (ev.button !== 0 && ev.pointerType === "mouse") return;
+                        ev.stopPropagation();
+                        const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+                        const sc = getSegCfg(traceKey, seg.segIdx);
+                        pendingDrag = {
+                            traceKey: traceKey,
+                            segIdx: seg.segIdx,
+                            pointerId: ev.pointerId,
+                            startClientX: ev.clientX,
+                            startClientY: ev.clientY,
+                            startBoardX: pt.x,
+                            startBoardY: pt.y,
+                            origDx: sc.dx,
+                            origDy: sc.dy,
+                            hitEl: hit
+                        };
+                        canvasContainer.setPointerCapture(ev.pointerId);
+                    });
+                });
+
+                return built;
+            }
+
             function renderPCB() {
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
@@ -1171,8 +1233,12 @@
                 }
 
                 [mountLayer, copperLayer, outlineLayer, silkLayer, padsLayer, dimLayer].forEach(l => l.innerHTML = "");
+                boardBg.setAttribute("x", "0");
+                boardBg.setAttribute("y", "0");
                 boardBg.setAttribute("width", String(w));
                 boardBg.setAttribute("height", String(h));
+                gridLayer.setAttribute("x", "0");
+                gridLayer.setAttribute("y", "0");
                 gridLayer.setAttribute("width", String(w));
                 gridLayer.setAttribute("height", String(h));
 
@@ -1283,61 +1349,9 @@
                 const allTraceSegsMap = {};
                 const fullTracePtsMap = {};
                 TRACE_KEYS.forEach(k => {
-                    const cfg = state.traces[k];
-                    const built = buildConnectedTrace(k, baseTracePts[k]);
+                    const built = renderSingleTraceLayer(k, baseTracePts[k]);
                     allTraceSegsMap[k] = built.segments;
                     fullTracePtsMap[k] = built.fullPts;
-
-                    const isActiveTrace = (k === activeTraceKey);
-                    const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
-                    if (isActiveTrace) clsBase.push("is-selected-seg");
-
-                    el("path", {
-                        class: clsBase.join(" "),
-                        "data-trace-key": k,
-                        d: buildStyledTracePath(built.fullPts, cfg.bend, state.bendRadius),
-                        stroke: isActiveTrace && !isBWMode ? "#4ade80" : "#22c55e",
-                        "stroke-width": cfg.width
-                    }, copperLayer);
-
-                    built.segments.forEach(seg => {
-                        const isSelectedSeg = (k === activeTraceKey && seg.segIdx === activeSegIdx);
-                        el("path", {
-                            class: "copper-trace is-selected-seg",
-                            "data-trace-key": k,
-                            "data-seg-idx": String(seg.segIdx),
-                            d: buildSingleSegPath(seg.pts),
-                            stroke: isSelectedSeg && !isBWMode ? "#facc15" : "transparent",
-                            "stroke-width": seg.width
-                        }, copperLayer);
-
-                        const hit = el("path", {
-                            class: "trace-hit-seg no-print",
-                            d: buildSingleSegPath(seg.pts),
-                            stroke: "transparent",
-                            "stroke-width": Math.max(2.8, seg.width + 1.8)
-                        }, copperLayer);
-
-                        hit.addEventListener("pointerdown", ev => {
-                            if (ev.button !== 0 && ev.pointerType === "mouse") return;
-                            ev.stopPropagation();
-                            const pt = clientToBoardCoords(ev.clientX, ev.clientY);
-                            const sc = getSegCfg(k, seg.segIdx);
-                            pendingDrag = {
-                                traceKey: k,
-                                segIdx: seg.segIdx,
-                                pointerId: ev.pointerId,
-                                startClientX: ev.clientX,
-                                startClientY: ev.clientY,
-                                startBoardX: pt.x,
-                                startBoardY: pt.y,
-                                origDx: sc.dx,
-                                origDy: sc.dy,
-                                hitEl: hit
-                            };
-                            canvasContainer.setPointerCapture(ev.pointerId);
-                        });
-                    });
                 });
 
                 TERMINAL_DEFS.forEach(def => {
@@ -1468,7 +1482,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Klik garis tembaga tidak menggeser blok • Jalur Pin 16 → R terpisah & terkunci ke pin/pad.";
+                    drcDesc.textContent = "Hanya jalur/segmen yang dipilih atau digeser yang berubah • Papan PCB tidak bergerak.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
