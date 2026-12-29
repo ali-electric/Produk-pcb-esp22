@@ -556,7 +556,7 @@
 
             function makeDefaultTraces() {
                 return {
-                    nrx:         { width: 0.75, bend: "arc", power: false, segs: {} },
+                    nrx:         { width: 0.7,  bend: "arc", power: false, segs: {} },
                     nap:         { width: 1.0,  bend: "arc", power: false, segs: {} },
                     nbm:         { width: 1.0,  bend: "arc", power: false, segs: {} },
                     npe:         { width: 1.0,  bend: "arc", power: false, segs: {} },
@@ -1075,12 +1075,12 @@
                 const yTop17 = +(termBottomEdgeY + topBandSpan * 0.88).toFixed(2);
 
                 const xMid17 = +(espLeftPinX + 9.2).toFixed(2);
-                const xMid0V = +(espLeftPinX + 16.8).toFixed(2);
+                const xMid0V = +(espLeftPinX + 17.5).toFixed(2);
                 const yAboveClk = +(pinClkY - 2.2).toFixed(2);
 
                 const gapLeft = rsX + rsW;
                 const gapRight = espX;
-                const xSide16 = +(gapLeft + (gapRight - gapLeft) * 0.28).toFixed(2);
+                const xSide16 = +(gapLeft + (gapRight - gapLeft) * 0.25).toFixed(2);
                 const xSide17 = +(gapLeft + (gapRight - gapLeft) * 0.68).toFixed(2);
                 const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
@@ -1088,12 +1088,12 @@
                 const xRight5V  = +(espRightPinX + 6.0).toFixed(2);
 
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const botFloorY = Math.min(h - 7.8, modMaxBotY + 1.5);
+                const botFloorY = Math.min(h - 9.6, modMaxBotY + 1.5);
                 const yRxBot  = +(botFloorY).toFixed(2);
-                const yBot0V  = +(botFloorY + 2.8).toFixed(2);
-                const yBot3V3 = +(botFloorY + 5.6).toFixed(2);
+                const yBot0V  = +(botFloorY + 3.6).toFixed(2);
+                const yBot3V3 = +(botFloorY + 7.2).toFixed(2);
 
-                // Pin 16 ESP32 -> R TTL to RS485 lewat celah tengah (xSide16) & level bawah terpisah dari 0V/GND & G
+                // Pin 16 ESP32 -> R TTL to RS485 lewat celah tengah (xSide16) & baris bawah terpisah lega dari G & 0V
                 const baseTracePts = {
                     nrx: [
                         [espLeftPinX, pinRx16Y],
@@ -1330,10 +1330,11 @@
                 const minRxG = Math.min(
                     polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd),
                     polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd_branch),
+                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ntx),
                     polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.n3v3)
                 );
-                if (Number.isFinite(minRxG) && minRxG < 1.2) {
-                    issues.push(`Jarak Pin 16 (R) ke G/0V/3V3 terlalu rapat (${minRxG.toFixed(2)} mm).`);
+                if (Number.isFinite(minRxG) && minRxG < 1.5) {
+                    issues.push(`Jarak Pin 16 (R) ke jalur lain terlalu rapat (${minRxG.toFixed(2)} mm).`);
                 }
 
                 const drcBox = document.getElementById("drc-box");
@@ -1344,7 +1345,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin 16 → R terpisah rapi dari G & 0V • Semua jalur menyatu tanpa lepas • Aman dari short saat dicetak.";
+                    drcDesc.textContent = "Jalur Pin 16 → R terpisah lega dari G & 0V • Semua jalur menyatu tanpa lepas • Aman dari short saat dicetak.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
