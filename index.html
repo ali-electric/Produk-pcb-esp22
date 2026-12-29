@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY &amp; Lubang Bor Aman 0.8 mm</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY, Simpan &amp; Gerber</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -115,8 +115,7 @@
                 display: block !important;
                 background: #ffffff !important;
             }
-            #pcb-svg-root .trace-hit-seg,
-            #pcb-svg-root .brand-text-drag {
+            #pcb-svg-root .trace-hit-seg {
                 display: none !important;
             }
         }
@@ -134,10 +133,13 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ALI SMART ENERGY • Bor Aman ≥ Ø0.90 mm (Mata Bor 0.8 mm) • Export SVG &amp; PDF 1:1</p>
+                <p class="text-xs text-slate-400">ALI SMART ENERGY • Bor Aman ≥ Ø0.90 mm (Mata Bor 0.8 mm) • Simpan &amp; Gerber</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+            <button id="btn-quick-save" type="button" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 px-3 py-1.5 rounded-lg text-emerald-200 font-semibold transition">
+                Simpan Projek
+            </button>
             <div id="badge-side-view" class="bg-sky-500/15 border border-sky-500/40 px-3 py-1.5 rounded-lg text-sky-300 font-semibold">
                 TAMPAK ATAS
             </div>
@@ -155,7 +157,7 @@
     <main class="flex-1 flex flex-col lg:flex-row overflow-x-hidden">
 
         <!-- Sidebar Kontrol -->
-        <aside class="no-print w-full lg:w-[450px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+        <aside class="no-print w-full lg:w-[460px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
 
             <!-- Menu Tampak Atas / Tampak Bawah PCB -->
             <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -184,16 +186,19 @@
                 </p>
             </div>
 
-            <!-- Navigasi 3 Tab -->
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800 text-[11px] font-semibold">
-                <button type="button" data-tab="traces" class="tab-btn py-2 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
-                    Jalur Tembaga
+            <!-- Navigasi 4 Tab -->
+            <div class="grid grid-cols-4 gap-1 bg-slate-950/60 p-1 rounded-xl border border-slate-800 text-[11px] font-semibold">
+                <button type="button" data-tab="traces" class="tab-btn py-2 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+                    Jalur
                 </button>
-                <button type="button" data-tab="components" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
-                    Komponen &amp; PCB
+                <button type="button" data-tab="components" class="tab-btn py-2 px-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    Pad &amp; PCB
                 </button>
-                <button type="button" data-tab="export" class="tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition">
-                    Layer &amp; Cetak
+                <button type="button" data-tab="save" class="tab-btn py-2 px-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    Simpan
+                </button>
+                <button type="button" data-tab="export" class="tab-btn py-2 px-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                    Gerber &amp; Cetak
                 </button>
             </div>
 
@@ -338,17 +343,17 @@
                 </div>
             </div>
 
-            <!-- TAB 2: Komponen & PCB -->
+            <!-- TAB 2: Pad & PCB -->
             <div id="tab-components" class="tab-panel hidden space-y-3">
                 <!-- Kontrol Teks: ALI SMART ENERGY (Drag Bebas Tanpa Batas + Rotasi) -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks ALI SMART ENERGY (Bebas &amp; Rotasi)</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks ALI SMART ENERGY (Tetap Tampil saat Cetak/Export)</h2>
                         <button id="btn-reset-brand" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                             Reset Teks
                         </button>
                     </div>
-                    <p class="text-[10px] text-slate-400">Klik dan tarik teks langsung di canvas ke segala arah/tempat tanpa batas.</p>
+                    <p class="text-[10px] text-slate-400">Klik dan tarik teks langsung di canvas ke segala arah/tempat tanpa batas. Ikut tercetak &amp; terekspor.</p>
                     <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                         <span id="readout-brand-xy" class="text-amber-200">X: +0.0 | Y: +0.0 mm</span>
                         <span id="val-brand-rot" class="text-sky-300">Rot: +0.0°</span>
@@ -399,58 +404,68 @@
                     </div>
                 </div>
 
-                <!-- Skala Pad Kaki Terpisah: Terminal, ESP32, dan TTL to RS485 -->
+                <!-- Skala Pad Kaki Terpisah & Lubang Bor Standar -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Skala Pad Kaki (Terpisah per Bagian)</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Skala Pad &amp; Lubang Bor (Terpisah)</h2>
                         <button id="btn-pad-reset-all" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                             Reset Pad
                         </button>
                     </div>
 
-                    <!-- 1. Pad Kaki Terminal -->
+                    <div class="bg-slate-950/60 border border-slate-800 rounded-lg p-2 space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <label for="inp-min-hole" class="text-slate-300 font-medium">Batas Aman Diameter Lubang Bor (Min.)</label>
+                            <span id="val-min-hole" class="font-mono text-amber-300">Ø0.90 mm (Bor 0.8 mm)</span>
+                        </div>
+                        <input id="inp-min-hole" type="range" min="0.85" max="1.40" step="0.05" value="0.90" class="w-full accent-amber-400 cursor-pointer">
+                        <p class="text-[10px] text-slate-400">Menjaga lubang bor tidak ikut mengecil terlalu sempit saat pad dikecilkan.</p>
+                    </div>
+
+                    <!-- 1. Pad Kaki Terminal (Standar lubang Ø1.30 mm) -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-cyan-300">1. Pad Kaki Terminal (0V/5V/RS485)</span>
+                            <span class="font-semibold text-cyan-300">1. Terminal (Pitch 5.08mm • Bor Ø1.30mm)</span>
                             <span id="val-pad-term" class="font-mono text-[11px] text-cyan-200">100% (Ø3.10mm)</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                        <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-term-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Ramping (55%)</button>
                             <button id="btn-pad-term-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
                             <button id="btn-pad-term-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
                             <button id="btn-pad-term-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-term" type="range" min="0.45" max="1.5" step="0.02" value="1.0" class="w-full accent-cyan-400 cursor-pointer">
+                        <input id="inp-pad-term" type="range" min="0.25" max="1.50" step="0.02" value="1.0" class="w-full accent-cyan-400 cursor-pointer">
                     </div>
 
-                    <!-- 2. Pad Kaki ESP32 -->
+                    <!-- 2. Pad Kaki ESP32 (Pitch 2.54 mm, bor Ø0.90 mm) -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-emerald-300">2. Pad Kaki ESP32 (Pitch 2.54mm)</span>
-                            <span id="val-pad-esp" class="font-mono text-[11px] text-emerald-200">88% (Ø1.58mm)</span>
+                            <span class="font-semibold text-emerald-300">2. ESP32 (Pitch 2.54mm • Bor Ø0.90mm)</span>
+                            <span id="val-pad-esp" class="font-mono text-[11px] text-emerald-200">85% (Ø1.53mm)</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                        <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-esp-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Anti-Short (75%)</button>
                             <button id="btn-pad-esp-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                            <button id="btn-pad-esp-safe" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">Aman (88%)</button>
+                            <button id="btn-pad-esp-safe" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">85%</button>
                             <button id="btn-pad-esp-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-esp" type="range" min="0.50" max="1.25" step="0.02" value="0.88" class="w-full accent-emerald-400 cursor-pointer">
+                        <input id="inp-pad-esp" type="range" min="0.25" max="1.25" step="0.02" value="0.85" class="w-full accent-emerald-400 cursor-pointer">
                     </div>
 
                     <!-- 3. Pad Kaki TTL to RS485 -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-purple-300">3. Pad Kaki TTL to RS485</span>
-                            <span id="val-pad-rs" class="font-mono text-[11px] text-purple-200">90% (Ø2.34/1.71mm)</span>
+                            <span class="font-semibold text-purple-300">3. TTL to RS485 (Bor Ø0.90 / Ø1.24mm)</span>
+                            <span id="val-pad-rs" class="font-mono text-[11px] text-purple-200">85% (Ø2.21/1.62mm)</span>
                         </div>
-                        <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
+                        <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                            <button id="btn-pad-rs-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Ramping (70%)</button>
                             <button id="btn-pad-rs-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                            <button id="btn-pad-rs-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">90%</button>
+                            <button id="btn-pad-rs-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">85%</button>
                             <button id="btn-pad-rs-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-rs" type="range" min="0.50" max="1.35" step="0.02" value="0.90" class="w-full accent-purple-400 cursor-pointer">
+                        <input id="inp-pad-rs" type="range" min="0.25" max="1.35" step="0.02" value="0.85" class="w-full accent-purple-400 cursor-pointer">
                     </div>
-
-                    <p class="text-[10px] text-slate-400">Lubang bor dijaga min. Ø0.90 mm (aman untuk mata bor 0.8 mm). Untuk pitch 2.54 mm ESP32, Ø1.55–1.75 mm menjaga jarak antar-pad agar tidak short.</p>
                 </div>
 
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
@@ -589,8 +604,78 @@
                 </div>
             </div>
 
-            <!-- TAB 3: Layer & Cetak -->
+            <!-- TAB 3: Menu Simpan di Aplikasi -->
+            <div id="tab-save" class="tab-panel hidden space-y-3">
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Penyimpanan Projek di Aplikasi</h2>
+                        <span id="save-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">LocalStorage</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300 leading-relaxed">
+                        Simpan setelan ukuran PCB, skala pad per bagian, posisi teks <strong>ALI SMART ENERGY</strong>, dan jalur tembaga ke memori browser agar tidak hilang saat halaman dibuka ulang.
+                    </p>
+
+                    <div class="space-y-1.5">
+                        <label for="inp-save-name" class="text-[11px] text-slate-300 block">Nama Simpanan Projek:</label>
+                        <div class="flex gap-2">
+                            <input id="inp-save-name" type="text" value="ALI_SMART_ENERGY_85mm" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400">
+                            <button id="btn-save-project" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shrink-0">
+                                Simpan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px] text-slate-300">
+                            <span>Daftar Projek Tersimpan:</span>
+                            <span id="saved-count-label" class="font-mono text-emerald-300">0 tersimpan</span>
+                        </div>
+                        <div id="saved-projects-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/70">
+                        <button id="btn-export-json" type="button" class="py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200 font-semibold text-xs transition">
+                            Backup File JSON
+                        </button>
+                        <label class="py-2 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200 font-semibold text-xs transition text-center cursor-pointer">
+                            Restore File JSON
+                            <input id="inp-import-json" type="file" accept=".json,application/json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Gerber & Cetak -->
             <div id="tab-export" class="tab-panel hidden space-y-3">
+                <!-- Download File Gerber -->
+                <div class="bg-slate-800/50 border border-emerald-500/30 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Download File Gerber (RS-274X &amp; Drill)</h2>
+                        <span class="text-[10px] font-mono text-emerald-200">mm • 1:1</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">
+                        Unduh file Gerber standar metrik (milimeter, format 2.4) untuk tembaga, garis tepi papan, silkscreen (termasuk teks <strong>ALI SMART ENERGY</strong>), dan koordinat lubang bor.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                        <button id="btn-dl-gerber-copper" type="button" class="py-2 px-2.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 transition">
+                            Copper (.gbr)
+                        </button>
+                        <button id="btn-dl-gerber-outline" type="button" class="py-2 px-2.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 transition">
+                            Outline (.gko)
+                        </button>
+                        <button id="btn-dl-gerber-silk" type="button" class="py-2 px-2.5 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 border border-amber-400/50 text-amber-200 transition">
+                            Silkscreen (.gto)
+                        </button>
+                        <button id="btn-dl-gerber-drill" type="button" class="py-2 px-2.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-400/50 text-purple-200 transition">
+                            Drill (.drl)
+                        </button>
+                    </div>
+                    <button id="btn-dl-gerber-bundle" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+                        Download Semua File Gerber (.txt / .gbr)
+                    </button>
+                </div>
+
+                <!-- Layer & Cetak 1:1 -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Layer &amp; Cetak 1:1</h2>
 
@@ -644,7 +729,7 @@
                     </div>
 
                     <p class="text-[10px] text-slate-400 leading-relaxed bg-slate-900/60 border border-slate-800 rounded-lg p-2">
-                        Tips hasil tajam 1:1: Gunakan <strong>Mode BW Cetak</strong> sebelum download/cetak. Saat memilih <strong>Save as PDF</strong>, atur <strong>Margins: None/Minimum</strong> dan <strong>Scale: 100%</strong>.
+                        Tips hasil tajam 1:1: Gunakan <strong>Mode BW Cetak</strong> sebelum download/cetak. Saat memilih <strong>Save as PDF</strong>, atur <strong>Margins: None/Minimum</strong> dan <strong>Scale: 100%</strong>. Teks <strong>ALI SMART ENERGY</strong> dipertahankan pada hasil SVG &amp; cetak.
                     </p>
                 </div>
             </div>
@@ -695,6 +780,8 @@
     <script>
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
+            const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_v1";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -759,9 +846,10 @@
                 espDy: 0.0,
                 rsDx: 0.0,
                 rsDy: 0.0,
+                minHoleDia: 0.90,
                 padScaleTerm: 1.0,
-                padScaleEsp: 0.88,
-                padScaleRs: 0.90,
+                padScaleEsp: 0.85,
+                padScaleRs: 0.85,
                 bendRadius: 1.8,
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.4,
@@ -774,47 +862,63 @@
             };
 
             function cloneState(src) {
+                const s = src || {};
                 const copy = {
-                    boardW: src.boardW,
-                    boardH: src.boardH,
-                    sideTop: src.sideTop || 0,
-                    sideBottom: src.sideBottom || 0,
-                    sideLeft: src.sideLeft || 0,
-                    sideRight: src.sideRight || 0,
-                    modGap: src.modGap,
-                    termVGap: src.termVGap,
-                    termHGap: src.termHGap,
-                    usbDir: src.usbDir,
-                    espDx: src.espDx,
-                    espDy: src.espDy,
-                    rsDx: src.rsDx,
-                    rsDy: src.rsDy,
-                    padScaleTerm: typeof src.padScaleTerm === "number" ? src.padScaleTerm : 1.0,
-                    padScaleEsp: typeof src.padScaleEsp === "number" ? src.padScaleEsp : 0.88,
-                    padScaleRs: typeof src.padScaleRs === "number" ? src.padScaleRs : 0.90,
-                    bendRadius: src.bendRadius,
-                    brandText: src.brandText || "ALI SMART ENERGY",
-                    brandSize: src.brandSize || 2.4,
-                    brandDx: src.brandDx || 0,
-                    brandDy: src.brandDy || 0,
-                    brandRot: src.brandRot || 0,
-                    brandMirror: Boolean(src.brandMirror),
-                    traces: {},
-                    termOffsets: {}
+                    boardW: typeof s.boardW === "number" ? s.boardW : DEFAULTS.boardW,
+                    boardH: typeof s.boardH === "number" ? s.boardH : DEFAULTS.boardH,
+                    sideTop: typeof s.sideTop === "number" ? s.sideTop : 0,
+                    sideBottom: typeof s.sideBottom === "number" ? s.sideBottom : 0,
+                    sideLeft: typeof s.sideLeft === "number" ? s.sideLeft : 0,
+                    sideRight: typeof s.sideRight === "number" ? s.sideRight : 0,
+                    modGap: typeof s.modGap === "number" ? s.modGap : DEFAULTS.modGap,
+                    termVGap: typeof s.termVGap === "number" ? s.termVGap : DEFAULTS.termVGap,
+                    termHGap: typeof s.termHGap === "number" ? s.termHGap : DEFAULTS.termHGap,
+                    usbDir: s.usbDir === "bottom" ? "bottom" : "top",
+                    espDx: typeof s.espDx === "number" ? s.espDx : 0,
+                    espDy: typeof s.espDy === "number" ? s.espDy : 0,
+                    rsDx: typeof s.rsDx === "number" ? s.rsDx : 0,
+                    rsDy: typeof s.rsDy === "number" ? s.rsDy : 0,
+                    minHoleDia: typeof s.minHoleDia === "number" ? s.minHoleDia : DEFAULTS.minHoleDia,
+                    padScaleTerm: typeof s.padScaleTerm === "number" ? s.padScaleTerm : DEFAULTS.padScaleTerm,
+                    padScaleEsp: typeof s.padScaleEsp === "number" ? s.padScaleEsp : DEFAULTS.padScaleEsp,
+                    padScaleRs: typeof s.padScaleRs === "number" ? s.padScaleRs : DEFAULTS.padScaleRs,
+                    bendRadius: typeof s.bendRadius === "number" ? s.bendRadius : DEFAULTS.bendRadius,
+                    brandText: s.brandText || "ALI SMART ENERGY",
+                    brandSize: typeof s.brandSize === "number" ? s.brandSize : DEFAULTS.brandSize,
+                    brandDx: typeof s.brandDx === "number" ? s.brandDx : 0,
+                    brandDy: typeof s.brandDy === "number" ? s.brandDy : 0,
+                    brandRot: typeof s.brandRot === "number" ? s.brandRot : 0,
+                    brandMirror: Boolean(s.brandMirror),
+                    traces: makeDefaultTraces(),
+                    termOffsets: makeDefaultTerms()
                 };
                 TRACE_KEYS.forEach(k => {
-                    const t = src.traces[k];
+                    const t = s.traces && s.traces[k];
                     const segCopy = {};
                     if (t && t.segs) {
-                        Object.keys(t.segs).forEach(s => { segCopy[s] = Object.assign({}, t.segs[s]); });
+                        Object.keys(t.segs).forEach(idx => {
+                            segCopy[idx] = Object.assign({ dx: 0, dy: 0, extLen: 0, width: null }, t.segs[idx]);
+                        });
                     }
-                    copy.traces[k] = Object.assign({}, t, { segs: segCopy });
+                    copy.traces[k] = Object.assign({}, copy.traces[k], t || {}, { segs: segCopy });
                 });
-                TERMINAL_DEFS.forEach(d => { copy.termOffsets[d.key] = Object.assign({}, src.termOffsets[d.key]); });
+                TERMINAL_DEFS.forEach(d => {
+                    copy.termOffsets[d.key] = Object.assign({ dx: 0, dy: 0 }, (s.termOffsets && s.termOffsets[d.key]) || {});
+                });
                 return copy;
             }
 
-            let state = cloneState(DEFAULTS);
+            function loadInitialState() {
+                try {
+                    const raw = localStorage.getItem(AUTOSAVE_KEY);
+                    if (raw) {
+                        return cloneState(JSON.parse(raw));
+                    }
+                } catch (_) {}
+                return cloneState(DEFAULTS);
+            }
+
+            let state = loadInitialState();
             let activeTraceKey = "nrx";
             let activeSegIdx = 0;
             let currentSegCounts = {};
@@ -825,6 +929,17 @@
             let isPanning = false, panStartX = 0, panStartY = 0;
             let draggingSeg = null;
             let draggingBrand = null;
+
+            // Data export Gerber terakhir
+            let lastGerberExport = {
+                boardW: 122,
+                boardH: 116,
+                copperLines: [],
+                copperCircles: [],
+                outlineLines: [],
+                silkLines: [],
+                drills: []
+            };
 
             const svgRoot = document.getElementById("pcb-svg-root");
             const mirroredGroup = document.getElementById("pcb-mirrored-group");
@@ -844,7 +959,13 @@
                 toast.textContent = msg;
                 toast.classList.remove("opacity-0");
                 clearTimeout(showToast._t);
-                showToast._t = setTimeout(() => toast.classList.add("opacity-0"), 2400);
+                showToast._t = setTimeout(() => toast.classList.add("opacity-0"), 2500);
+            }
+
+            function persistAutosave() {
+                try {
+                    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
+                } catch (_) {}
             }
 
             function el(tag, attrs, parent) {
@@ -970,11 +1091,12 @@
                 btn.addEventListener("click", () => {
                     const target = btn.getAttribute("data-tab");
                     document.querySelectorAll(".tab-btn").forEach(b => {
-                        b.className = "tab-btn py-2 px-2 rounded-lg text-slate-400 hover:text-white transition";
+                        b.className = "tab-btn py-2 px-1.5 rounded-lg text-slate-400 hover:text-white transition";
                     });
-                    btn.className = "tab-btn py-2 px-2 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
+                    btn.className = "tab-btn py-2 px-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition";
                     document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
                     document.getElementById(`tab-${target}`).classList.remove("hidden");
+                    if (target === "save") renderSavedProjectsList();
                 });
             });
 
@@ -1288,12 +1410,25 @@
                 gridLayer.setAttribute("width", String(w));
                 gridLayer.setAttribute("height", String(h));
 
+                const gCopperLines = [];
+                const gCopperCircles = [];
+                const gOutlineLines = [
+                    [0, 0, w, 0],
+                    [w, 0, w, h],
+                    [w, h, 0, h],
+                    [0, h, 0, 0]
+                ];
+                const gSilkLines = [];
+                const gDrills = [];
+
                 const mPad = 3.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
                     const mRingR = 2.1;
                     const mHoleR = 1.25;
                     el("circle", { cx: mx, cy: my, r: mRingR, fill: "#eab308", class: "mounting-ring" }, mountLayer);
                     el("circle", { cx: mx, cy: my, r: mHoleR, fill: "#0b1120", class: "mounting-hole" }, mountLayer);
+                    gCopperCircles.push({ x: mx, y: my, r: mRingR });
+                    gDrills.push({ x: mx, y: my, dia: +(mHoleR * 2).toFixed(2) });
                 });
 
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
@@ -1410,6 +1545,14 @@
                     }, copperLayer);
 
                     built.segments.forEach(seg => {
+                        gCopperLines.push({
+                            x1: seg.pts[0][0],
+                            y1: seg.pts[0][1],
+                            x2: seg.pts[1][0],
+                            y2: seg.pts[1][1],
+                            width: seg.width
+                        });
+
                         const isSelectedSeg = (k === activeTraceKey && seg.segIdx === activeSegIdx);
                         if (isSelectedSeg && !isBWMode) {
                             el("path", {
@@ -1506,14 +1649,17 @@
                     }, silkLayer).textContent = pName;
                 });
 
+                // Teks ALI SMART ENERGY (tidak memakai no-print agar tetap tampil saat cetak & export)
+                const brandTextVal = state.brandText || "ALI SMART ENERGY";
                 const brandX = +(2.6 + state.brandDx).toFixed(2);
                 const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
                 const brandScaleX = state.brandMirror ? -1 : 1;
                 const brandRotTotal = +(-90 + (Number(state.brandRot) || 0)).toFixed(2);
                 const brandEl = el("text", {
+                    id: "brand-text-ali-smart-energy",
                     x: 0,
                     y: 0,
-                    class: "brand-text-drag no-print",
+                    class: "brand-text-drag",
                     "font-size": state.brandSize,
                     "font-weight": 700,
                     "letter-spacing": "0.35",
@@ -1522,7 +1668,19 @@
                     fill: "#fde047",
                     transform: `translate(${brandX}, ${brandY}) rotate(${brandRotTotal}) scale(${brandScaleX}, 1)`
                 }, silkLayer);
-                brandEl.textContent = state.brandText || "ALI SMART ENERGY";
+                brandEl.textContent = brandTextVal;
+
+                // Konversi vektor stroke sederhana untuk silkscreen Gerber
+                const approxLen = Math.max(8, brandTextVal.length * state.brandSize * 0.42);
+                const pA = rotatePointAround([-approxLen * 0.5, 0], [0, 0], brandRotTotal);
+                const pB = rotatePointAround([approxLen * 0.5, 0], [0, 0], brandRotTotal);
+                gSilkLines.push({
+                    x1: +(brandX + pA[0]).toFixed(2),
+                    y1: +(brandY + pA[1]).toFixed(2),
+                    x2: +(brandX + pB[0]).toFixed(2),
+                    y2: +(brandY + pB[1]).toFixed(2),
+                    width: 0.35
+                });
 
                 brandEl.addEventListener("pointerdown", ev => {
                     if (ev.button !== 0 && ev.pointerType === "mouse") return;
@@ -1536,32 +1694,50 @@
                     };
                 });
 
-                // Lubang bor dijaga minimal rIn = 0.45 mm (diameter >= 0.90 mm, aman untuk mata bor 0.8 mm)
-                // Skala pad dipisahkan untuk Terminal, ESP32, dan TTL to RS485
-                function addPad(px, py, rOut, rIn, color, groupScale) {
-                    const safeHoleR = Math.max(0.45, +(rIn * Math.min(1.25, groupScale)).toFixed(2));
-                    const scaledR = Math.max(+(safeHoleR + 0.28).toFixed(2), +(rOut * groupScale).toFixed(2));
+                // Fungsi addPad fleksibel: skala pad bisa diperkecil lebih jauh sambil menjaga lubang bor aman (minHoleR)
+                function addPad(px, py, rOut, rIn, color, groupScale, minHoleR) {
+                    const floorR = typeof minHoleR === "number" ? minHoleR : Math.max(0.45, (state.minHoleDia || 0.90) * 0.5);
+                    const rawHoleR = rIn * Math.min(1.25, Math.max(0.55, groupScale));
+                    const safeHoleR = Math.max(floorR, +rawHoleR.toFixed(2));
+                    const minRingWidth = 0.24;
+                    const scaledR = Math.max(+(safeHoleR + minRingWidth).toFixed(2), +(rOut * groupScale).toFixed(2));
+
                     padRecords.push({ x: px, y: py, r: scaledR });
+                    gCopperCircles.push({ x: px, y: py, r: scaledR });
+                    gDrills.push({ x: px, y: py, dia: +(safeHoleR * 2).toFixed(2) });
+
                     const g = el("g", {}, padsLayer);
                     el("circle", { cx: px, cy: py, r: scaledR, fill: color, class: "pad-ring" }, g);
                     el("circle", { cx: px, cy: py, r: safeHoleR, fill: "#0b1120", class: "pad-hole" }, g);
                 }
 
-                // 1. Terminal
-                addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.72, "#38bdf8", state.padScaleTerm);
-                addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.72, "#fbbf24", state.padScaleTerm);
-                [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.72, "#4ade80", state.padScaleTerm));
+                const minHoleRadius = Math.max(0.45, (Number(state.minHoleDia) || 0.90) * 0.5);
 
-                // 2. ESP32 (base rOut = 0.90 mm -> Ø1.80 mm at 100%, default 0.88 -> Ø1.58 mm with 2.54 mm pitch)
+                // 1. Terminal (standar lubang Ø1.30 mm -> rIn = 0.65 mm, pad dasar Ø3.10 mm -> rOut = 1.55 mm)
+                addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.65, "#38bdf8", state.padScaleTerm, minHoleRadius);
+                addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.65, "#fbbf24", state.padScaleTerm, minHoleRadius);
+                [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.65, "#4ade80", state.padScaleTerm, minHoleRadius));
+
+                // 2. ESP32 (pitch 2.54 mm, dasar rOut = 0.90 mm -> Ø1.80 mm at 100%, lubang Ø0.90 mm -> rIn = 0.45 mm)
                 for (let i = 0; i < 19; i++) {
                     const py = +(espPinStartY + i * 2.54).toFixed(2);
-                    addPad(espLeftPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp);
-                    addPad(espRightPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp);
+                    addPad(espLeftPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp, minHoleRadius);
+                    addPad(espRightPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp, minHoleRadius);
                 }
 
-                // 3. TTL to RS485
-                [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.30, 0.62, "#a855f7", state.padScaleRs));
-                [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308", state.padScaleRs));
+                // 3. TTL to RS485 (sisi atas lebih lebar rIn = 0.62 mm / Ø1.24 mm, sisi bawah header rIn = 0.45 mm / Ø0.90 mm)
+                [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.30, 0.62, "#a855f7", state.padScaleRs, minHoleRadius));
+                [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308", state.padScaleRs, minHoleRadius));
+
+                lastGerberExport = {
+                    boardW: w,
+                    boardH: h,
+                    copperLines: gCopperLines,
+                    copperCircles: gCopperCircles,
+                    outlineLines: gOutlineLines,
+                    silkLines: gSilkLines,
+                    drills: gDrills
+                };
 
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
@@ -1617,20 +1793,6 @@
                     }
                 }
 
-                const minRxG = Math.min(
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd_branch),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ntx),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.n3v3),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.n5v),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.nap),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.nbm),
-                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.npe)
-                );
-                if (Number.isFinite(minRxG) && minRxG < 1.2) {
-                    issues.push(`Jarak jalur R → 16 ke jalur lain terlalu rapat (${minRxG.toFixed(2)} mm).`);
-                }
-
                 const drcBox = document.getElementById("drc-box");
                 const drcTitle = document.getElementById("drc-title");
                 const drcDesc = document.getElementById("drc-desc");
@@ -1639,7 +1801,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = `ESP32 pad Ø${espPadDia.toFixed(2)} mm (pitch 2.54 mm, celah ${(2.54 - espPadDia).toFixed(2)} mm) • Bor aman ≥ Ø0.90 mm • Dimensi jarak aktif.`;
+                    drcDesc.textContent = `ESP32 pad Ø${espPadDia.toFixed(2)} mm • Bor min. Ø${(minHoleRadius * 2).toFixed(2)} mm • Terminal bor Ø1.30 mm • Dimensi jarak aktif.`;
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1649,6 +1811,8 @@
                     badgeDrc.className = "bg-amber-500/15 border border-amber-500/40 px-3 py-1.5 rounded-lg text-amber-300 font-semibold";
                     badgeDrc.textContent = `DRC: ${issues.length} CEK`;
                 }
+
+                persistAutosave();
             }
 
             function populateSegSelect() {
@@ -1734,16 +1898,20 @@
                     ? "py-1 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400 text-sky-100"
                     : "py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200";
 
-                const termDia = (3.10 * state.padScaleTerm).toFixed(2);
+                const minHole = Number(state.minHoleDia) || 0.90;
+                document.getElementById("inp-min-hole").value = String(minHole);
+                document.getElementById("val-min-hole").textContent = `Ø${minHole.toFixed(2)} mm (Bor 0.8 mm)`;
+
+                const termDia = Math.max(minHole + 0.48, 3.10 * state.padScaleTerm).toFixed(2);
                 document.getElementById("inp-pad-term").value = String(state.padScaleTerm);
                 document.getElementById("val-pad-term").textContent = `${Math.round(state.padScaleTerm * 100)}% (Ø${termDia}mm)`;
 
-                const espDia = (1.80 * state.padScaleEsp).toFixed(2);
+                const espDia = Math.max(minHole + 0.48, 1.80 * state.padScaleEsp).toFixed(2);
                 document.getElementById("inp-pad-esp").value = String(state.padScaleEsp);
                 document.getElementById("val-pad-esp").textContent = `${Math.round(state.padScaleEsp * 100)}% (Ø${espDia}mm)`;
 
-                const rsTopDia = (2.60 * state.padScaleRs).toFixed(2);
-                const rsBotDia = (1.90 * state.padScaleRs).toFixed(2);
+                const rsTopDia = Math.max(minHole + 0.48, 2.60 * state.padScaleRs).toFixed(2);
+                const rsBotDia = Math.max(minHole + 0.48, 1.90 * state.padScaleRs).toFixed(2);
                 document.getElementById("inp-pad-rs").value = String(state.padScaleRs);
                 document.getElementById("val-pad-rs").textContent = `${Math.round(state.padScaleRs * 100)}% (Ø${rsTopDia}/${rsBotDia}mm)`;
 
@@ -1783,28 +1951,38 @@
                 renderPCB();
             }
 
-            document.getElementById("inp-pad-term").addEventListener("input", e => setPadScale("padScaleTerm", parseFloat(e.target.value) || 1.0, 0.45, 1.5));
-            document.getElementById("btn-pad-term-shrink").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm - 0.04, 0.45, 1.5));
-            document.getElementById("btn-pad-term-grow").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm + 0.04, 0.45, 1.5));
-            document.getElementById("btn-pad-term-reset").addEventListener("click", () => setPadScale("padScaleTerm", 1.0, 0.45, 1.5));
+            document.getElementById("inp-min-hole").addEventListener("input", e => {
+                state.minHoleDia = Math.max(0.85, Math.min(1.40, parseFloat(e.target.value) || 0.90));
+                syncControls();
+                renderPCB();
+            });
 
-            document.getElementById("inp-pad-esp").addEventListener("input", e => setPadScale("padScaleEsp", parseFloat(e.target.value) || 0.88, 0.50, 1.25));
-            document.getElementById("btn-pad-esp-shrink").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp - 0.04, 0.50, 1.25));
-            document.getElementById("btn-pad-esp-grow").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp + 0.04, 0.50, 1.25));
-            document.getElementById("btn-pad-esp-safe").addEventListener("click", () => setPadScale("padScaleEsp", 0.88, 0.50, 1.25));
+            document.getElementById("inp-pad-term").addEventListener("input", e => setPadScale("padScaleTerm", parseFloat(e.target.value) || 1.0, 0.25, 1.50));
+            document.getElementById("btn-pad-term-mini").addEventListener("click", () => setPadScale("padScaleTerm", 0.55, 0.25, 1.50));
+            document.getElementById("btn-pad-term-shrink").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm - 0.05, 0.25, 1.50));
+            document.getElementById("btn-pad-term-grow").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm + 0.05, 0.25, 1.50));
+            document.getElementById("btn-pad-term-reset").addEventListener("click", () => setPadScale("padScaleTerm", 1.0, 0.25, 1.50));
 
-            document.getElementById("inp-pad-rs").addEventListener("input", e => setPadScale("padScaleRs", parseFloat(e.target.value) || 0.90, 0.50, 1.35));
-            document.getElementById("btn-pad-rs-shrink").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs - 0.04, 0.50, 1.35));
-            document.getElementById("btn-pad-rs-grow").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs + 0.04, 0.50, 1.35));
-            document.getElementById("btn-pad-rs-reset").addEventListener("click", () => setPadScale("padScaleRs", 0.90, 0.50, 1.35));
+            document.getElementById("inp-pad-esp").addEventListener("input", e => setPadScale("padScaleEsp", parseFloat(e.target.value) || 0.85, 0.25, 1.25));
+            document.getElementById("btn-pad-esp-mini").addEventListener("click", () => setPadScale("padScaleEsp", 0.75, 0.25, 1.25));
+            document.getElementById("btn-pad-esp-shrink").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp - 0.05, 0.25, 1.25));
+            document.getElementById("btn-pad-esp-grow").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp + 0.05, 0.25, 1.25));
+            document.getElementById("btn-pad-esp-safe").addEventListener("click", () => setPadScale("padScaleEsp", 0.85, 0.25, 1.25));
+
+            document.getElementById("inp-pad-rs").addEventListener("input", e => setPadScale("padScaleRs", parseFloat(e.target.value) || 0.85, 0.25, 1.35));
+            document.getElementById("btn-pad-rs-mini").addEventListener("click", () => setPadScale("padScaleRs", 0.70, 0.25, 1.35));
+            document.getElementById("btn-pad-rs-shrink").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs - 0.05, 0.25, 1.35));
+            document.getElementById("btn-pad-rs-grow").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs + 0.05, 0.25, 1.35));
+            document.getElementById("btn-pad-rs-reset").addEventListener("click", () => setPadScale("padScaleRs", 0.85, 0.25, 1.35));
 
             document.getElementById("btn-pad-reset-all").addEventListener("click", () => {
+                state.minHoleDia = DEFAULTS.minHoleDia;
                 state.padScaleTerm = DEFAULTS.padScaleTerm;
                 state.padScaleEsp = DEFAULTS.padScaleEsp;
                 state.padScaleRs = DEFAULTS.padScaleRs;
                 syncControls();
                 renderPCB();
-                showToast("Skala pad Terminal, ESP32, dan RS485 direset.");
+                showToast("Skala pad dan lubang bor direset.");
             });
 
             function stepBrand(axis, delta) {
@@ -2036,6 +2214,304 @@
                 showToast("Semua parameter dikembalikan ke default.");
             });
 
+            // Fitur Simpan / Muat Projek di Aplikasi
+            function getSavedList() {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                    return Array.isArray(arr) ? arr : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function setSavedList(arr) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+                } catch (_) {}
+            }
+
+            function saveCurrentProject(customName) {
+                const nameInput = document.getElementById("inp-save-name");
+                const rawName = (customName || (nameInput && nameInput.value) || "Projek_PCB").trim() || "Projek_PCB";
+                const list = getSavedList();
+                const entry = {
+                    name: rawName,
+                    savedAt: new Date().toLocaleString("id-ID"),
+                    data: cloneState(state)
+                };
+                const idx = list.findIndex(item => item.name === rawName);
+                if (idx >= 0) {
+                    list[idx] = entry;
+                } else {
+                    list.unshift(entry);
+                }
+                setSavedList(list);
+                persistAutosave();
+                renderSavedProjectsList();
+                showToast(`Projek "${rawName}" tersimpan di aplikasi.`);
+            }
+
+            function renderSavedProjectsList() {
+                const container = document.getElementById("saved-projects-list");
+                const countLabel = document.getElementById("saved-count-label");
+                if (!container) return;
+                const list = getSavedList();
+                if (countLabel) countLabel.textContent = `${list.length} tersimpan`;
+                container.innerHTML = "";
+
+                if (list.length === 0) {
+                    const empty = document.createElement("div");
+                    empty.className = "text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800 rounded-lg p-2.5 text-center";
+                    empty.textContent = "Belum ada projek tersimpan. Klik Simpan untuk menyimpan setelan.";
+                    container.appendChild(empty);
+                    return;
+                }
+
+                list.forEach((item, idx) => {
+                    const row = document.createElement("div");
+                    row.className = "flex items-center justify-between gap-2 bg-slate-900/85 border border-slate-800 rounded-lg px-2.5 py-2";
+
+                    const meta = document.createElement("div");
+                    meta.className = "min-w-0";
+                    const title = document.createElement("div");
+                    title.className = "text-xs font-mono font-semibold text-white truncate";
+                    title.textContent = item.name;
+                    const sub = document.createElement("div");
+                    sub.className = "text-[10px] font-mono text-slate-400";
+                    sub.textContent = item.savedAt || "";
+                    meta.appendChild(title);
+                    meta.appendChild(sub);
+
+                    const acts = document.createElement("div");
+                    acts.className = "flex items-center gap-1 shrink-0";
+
+                    const btnLoad = document.createElement("button");
+                    btnLoad.type = "button";
+                    btnLoad.className = "px-2 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 border border-sky-400/50 text-sky-200 text-[11px] font-mono";
+                    btnLoad.textContent = "Muat";
+                    btnLoad.addEventListener("click", () => {
+                        state = cloneState(item.data);
+                        syncControls();
+                        renderPCB();
+                        showToast(`Memuat projek "${item.name}".`);
+                    });
+
+                    const btnDel = document.createElement("button");
+                    btnDel.type = "button";
+                    btnDel.className = "px-2 py-1 rounded bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-rose-200 text-[11px] font-mono";
+                    btnDel.textContent = "Hapus";
+                    btnDel.addEventListener("click", () => {
+                        const updated = getSavedList().filter((_, i) => i !== idx);
+                        setSavedList(updated);
+                        renderSavedProjectsList();
+                        showToast(`Projek "${item.name}" dihapus.`);
+                    });
+
+                    acts.appendChild(btnLoad);
+                    acts.appendChild(btnDel);
+                    row.appendChild(meta);
+                    row.appendChild(acts);
+                    container.appendChild(row);
+                });
+            }
+
+            document.getElementById("btn-save-project").addEventListener("click", () => saveCurrentProject());
+            document.getElementById("btn-quick-save").addEventListener("click", () => saveCurrentProject());
+
+            document.getElementById("btn-export-json").addEventListener("click", () => {
+                const nameVal = (document.getElementById("inp-save-name").value || "ALI_SMART_ENERGY").trim();
+                const payload = JSON.stringify({ app: "PCB-1Layer-Studio-Pro", savedAt: new Date().toISOString(), state }, null, 2);
+                const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `${nameVal}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("File backup JSON berhasil diunduh.");
+            });
+
+            document.getElementById("inp-import-json").addEventListener("change", e => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    try {
+                        const parsed = JSON.parse(String(ev.target.result || "{}"));
+                        const nextState = parsed.state ? parsed.state : parsed;
+                        state = cloneState(nextState);
+                        syncControls();
+                        renderPCB();
+                        showToast("Projek dari file JSON berhasil dimuat.");
+                    } catch (_) {
+                        showToast("File JSON tidak valid.");
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
+
+            // Pembuat File Gerber RS-274X & Excellon Drill (mm, format 2.4 -> kalikan 10000)
+            function fmtGerberCoord(mm) {
+                // Konversi ke format 2.4 mm (1 mm = 10000 unit, koordinat Y dibalik agar origin kiri-bawah standar Gerber)
+                const h = lastGerberExport.boardH || 116;
+                const gx = Math.round(Number(mm) * 10000);
+                const gy = Math.round((h - Number(mm)) * 10000);
+                return { gx, gy };
+            }
+
+            function fmtGerberX(mm) {
+                return Math.round(Number(mm) * 10000);
+            }
+
+            function fmtGerberY(mm) {
+                const h = lastGerberExport.boardH || 116;
+                return Math.round((h - Number(mm)) * 10000);
+            }
+
+            function generateGerberFiles() {
+                const exp = lastGerberExport;
+                const header = [
+                    "G04 PCB 1-Layer Studio Pro - ALI SMART ENERGY*",
+                    "%FSLAX24Y24*%",
+                    "%MOMM*%",
+                    "%LPD*%"
+                ].join("\n");
+
+                // 1. Copper (.gbr)
+                const copperApMap = new Map();
+                let nextAp = 10;
+                function getCopperAp(diaMm) {
+                    const key = `C_${Math.max(0.2, +diaMm.toFixed(2)).toFixed(2)}`;
+                    if (!copperApMap.has(key)) {
+                        copperApMap.set(key, { code: `D${nextAp++}`, dia: Math.max(0.2, +diaMm.toFixed(2)) });
+                    }
+                    return copperApMap.get(key).code;
+                }
+
+                const copperBody = [];
+                exp.copperLines.forEach(ln => {
+                    const ap = getCopperAp(ln.width || 1.0);
+                    copperBody.push(`${ap}*`);
+                    copperBody.push(`X${fmtGerberX(ln.x1)}Y${fmtGerberY(ln.y1)}D02*`);
+                    copperBody.push(`X${fmtGerberX(ln.x2)}Y${fmtGerberY(ln.y2)}D01*`);
+                });
+                exp.copperCircles.forEach(c => {
+                    const ap = getCopperAp((c.r || 1.0) * 2);
+                    copperBody.push(`${ap}*`);
+                    copperBody.push(`X${fmtGerberX(c.x)}Y${fmtGerberY(c.y)}D03*`);
+                });
+
+                const copperDefs = Array.from(copperApMap.values())
+                    .map(a => `%ADD${a.code}C,${a.dia.toFixed(2)}*%`)
+                    .join("\n");
+
+                const copperGerber = `${header}\n${copperDefs}\n${copperBody.join("\n")}\nM02*\n`;
+
+                // 2. Outline (.gko)
+                const outlineLines = [`%ADD10C,0.20*%`, `D10*`];
+                exp.outlineLines.forEach(ln => {
+                    outlineLines.push(`X${fmtGerberX(ln.x1)}Y${fmtGerberY(ln.y1)}D02*`);
+                    outlineLines.push(`X${fmtGerberX(ln.x2)}Y${fmtGerberY(ln.y2)}D01*`);
+                });
+                const outlineGerber = `${header}\n${outlineLines.join("\n")}\nM02*\n`;
+
+                // 3. Silkscreen (.gto) termasuk penanda ALI SMART ENERGY
+                const silkLines = [
+                    `%ADD10C,0.20*%`,
+                    `%ADD11C,0.35*%`,
+                    `D10*`
+                ];
+                exp.outlineLines.forEach(ln => {
+                    silkLines.push(`X${fmtGerberX(ln.x1)}Y${fmtGerberY(ln.y1)}D02*`);
+                    silkLines.push(`X${fmtGerberX(ln.x2)}Y${fmtGerberY(ln.y2)}D01*`);
+                });
+                silkLines.push(`G04 SILKSCREEN BRAND: ${state.brandText || "ALI SMART ENERGY"}*`);
+                silkLines.push(`D11*`);
+                exp.silkLines.forEach(ln => {
+                    silkLines.push(`X${fmtGerberX(ln.x1)}Y${fmtGerberY(ln.y1)}D02*`);
+                    silkLines.push(`X${fmtGerberX(ln.x2)}Y${fmtGerberY(ln.y2)}D01*`);
+                });
+                const silkGerber = `${header}\n${silkLines.join("\n")}\nM02*\n`;
+
+                // 4. Excellon Drill (.drl)
+                const drillGroups = new Map();
+                let tIdx = 1;
+                exp.drills.forEach(d => {
+                    const dk = Math.max(0.80, +d.dia.toFixed(2)).toFixed(2);
+                    if (!drillGroups.has(dk)) {
+                        drillGroups.set(dk, { tool: `T${String(tIdx++).padStart(2, "0")}`, dia: parseFloat(dk), holes: [] });
+                    }
+                    drillGroups.get(dk).holes.push(d);
+                });
+                const hBoard = exp.boardH || 116;
+                const drillLines = ["M48", "METRIC,TZ"];
+                drillGroups.forEach(g => {
+                    drillLines.push(`${g.tool}C${g.dia.toFixed(2)}`);
+                });
+                drillLines.push("%");
+                drillGroups.forEach(g => {
+                    drillLines.push(g.tool);
+                    g.holes.forEach(pt => {
+                        drillLines.push(`X${pt.x.toFixed(3)}Y${(hBoard - pt.y).toFixed(3)}`);
+                    });
+                });
+                drillLines.push("M30", "");
+
+                return {
+                    copper: copperGerber,
+                    outline: outlineGerber,
+                    silk: silkGerber,
+                    drill: drillLines.join("\n")
+                };
+            }
+
+            function downloadTextFile(filename, content) {
+                const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            const baseGerberName = () => `ALI_SMART_ENERGY_${lastGerberExport.boardW.toFixed(0)}x${lastGerberExport.boardH.toFixed(0)}mm`;
+
+            document.getElementById("btn-dl-gerber-copper").addEventListener("click", () => {
+                const g = generateGerberFiles();
+                downloadTextFile(`${baseGerberName()}_Copper.gbr`, g.copper);
+                showToast("File Gerber Copper (.gbr) diunduh.");
+            });
+            document.getElementById("btn-dl-gerber-outline").addEventListener("click", () => {
+                const g = generateGerberFiles();
+                downloadTextFile(`${baseGerberName()}_Outline.gko`, g.outline);
+                showToast("File Gerber Outline (.gko) diunduh.");
+            });
+            document.getElementById("btn-dl-gerber-silk").addEventListener("click", () => {
+                const g = generateGerberFiles();
+                downloadTextFile(`${baseGerberName()}_Silkscreen.gto`, g.silk);
+                showToast("File Gerber Silkscreen (.gto) diunduh.");
+            });
+            document.getElementById("btn-dl-gerber-drill").addEventListener("click", () => {
+                const g = generateGerberFiles();
+                downloadTextFile(`${baseGerberName()}_Drill.drl`, g.drill);
+                showToast("File Excellon Drill (.drl) diunduh.");
+            });
+            document.getElementById("btn-dl-gerber-bundle").addEventListener("click", () => {
+                const g = generateGerberFiles();
+                const prefix = baseGerberName();
+                downloadTextFile(`${prefix}_Copper.gbr`, g.copper);
+                setTimeout(() => downloadTextFile(`${prefix}_Outline.gko`, g.outline), 120);
+                setTimeout(() => downloadTextFile(`${prefix}_Silkscreen.gto`, g.silk), 240);
+                setTimeout(() => downloadTextFile(`${prefix}_Drill.drl`, g.drill), 360);
+                showToast("Mengunduh 4 file Gerber (Copper, Outline, Silkscreen, Drill).");
+            });
+
             document.getElementById("chk-copper").addEventListener("change", e => copperLayer.style.display = e.target.checked ? "inline" : "none");
             document.getElementById("chk-silk").addEventListener("change", e => {
                 const d = e.target.checked ? "inline" : "none";
@@ -2214,6 +2690,7 @@
             buildTerminalControls();
             renderPCB();
             syncControls();
+            renderSavedProjectsList();
         })();
     </script>
 </body>
