@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY &amp; Dimensi Jarak</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY &amp; Lubang Bor Aman 0.8 mm</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -70,7 +70,7 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 10mm;
+                margin: 5mm;
             }
             html, body {
                 background: #ffffff !important;
@@ -80,6 +80,8 @@
                 width: 100% !important;
                 height: auto !important;
                 overflow: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             .no-print {
                 display: none !important;
@@ -91,6 +93,7 @@
                 padding: 0 !important;
                 margin: 0 !important;
                 overflow: visible !important;
+                min-height: 0 !important;
             }
             #pan-zoom-stage {
                 transform: none !important;
@@ -104,6 +107,10 @@
                 box-shadow: none !important;
                 border: none !important;
                 display: block !important;
+                background: #ffffff !important;
+            }
+            #pcb-svg-root .trace-hit-seg {
+                display: none !important;
             }
         }
     </style>
@@ -120,7 +127,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">ALI SMART ENERGY • Dimensi Jarak Modul &amp; Terminal • Pin R → 16</p>
+                <p class="text-xs text-slate-400">ALI SMART ENERGY • Bor Aman ≥ Ø0.90 mm (Mata Bor 0.8 mm) • Export SVG &amp; PDF 1:1</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -388,28 +395,28 @@
                                 <label for="inp-side-top" class="text-slate-300">Sisi Atas</label>
                                 <span id="val-side-top" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-top" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-top" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-bottom" class="text-slate-300">Sisi Bawah</label>
                                 <span id="val-side-bottom" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-bottom" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-bottom" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-left" class="text-slate-300">Samping Kiri</label>
                                 <span id="val-side-left" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-left" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-left" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-right" class="text-slate-300">Samping Kanan</label>
                                 <span id="val-side-right" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-right" type="range" min="-4" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-right" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -419,14 +426,14 @@
                                 <label for="inp-board-w" class="text-slate-300">Lebar Dasar</label>
                                 <span id="val-board-w" class="font-mono text-white">122.0</span>
                             </div>
-                            <input id="inp-board-w" type="range" min="100" max="170" step="0.5" value="122" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-w" type="range" min="60" max="170" step="0.5" value="122" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-board-h" class="text-slate-300">Tinggi Dasar</label>
                                 <span id="val-board-h" class="font-mono text-white">116.0</span>
                             </div>
-                            <input id="inp-board-h" type="range" min="100" max="170" step="0.5" value="116" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-h" type="range" min="60" max="170" step="0.5" value="116" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -496,7 +503,7 @@
 
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="font-semibold text-white">Skala Pad Kaki (70%–160%)</span>
+                            <span class="font-semibold text-white">Skala Pad Kaki (35%–160%)</span>
                             <span id="val-pad-scale" class="font-mono text-[11px] text-emerald-300">100% (Ø1.90mm)</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-[11px] font-mono">
@@ -504,7 +511,8 @@
                             <button id="btn-pad-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
                             <button id="btn-pad-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-scale" type="range" min="0.7" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400 cursor-pointer">
+                        <input id="inp-pad-scale" type="range" min="0.35" max="1.6" step="0.05" value="1.0" class="w-full accent-emerald-400 cursor-pointer">
+                        <p class="text-[10px] text-slate-400">Lubang bor dijaga min. Ø0.90 mm (aman untuk mata bor 0.8 mm).</p>
                     </div>
                 </div>
 
@@ -569,9 +577,13 @@
                             Download SVG (1:1)
                         </button>
                         <button id="btn-print-pdf" type="button" class="py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
-                            Cetak / PDF (1:1)
+                            Download / Cetak PDF (1:1)
                         </button>
                     </div>
+
+                    <p class="text-[10px] text-slate-400 leading-relaxed bg-slate-900/60 border border-slate-800 rounded-lg p-2">
+                        Tips hasil tajam 1:1: Gunakan <strong>Mode BW Cetak</strong> sebelum download/cetak. Saat memilih <strong>Save as PDF</strong>, atur <strong>Margins: None/Minimum</strong> dan <strong>Scale: 100%</strong>.
+                    </p>
                 </div>
             </div>
         </aside>
@@ -763,7 +775,7 @@
                 toast.textContent = msg;
                 toast.classList.remove("opacity-0");
                 clearTimeout(showToast._t);
-                showToast._t = setTimeout(() => toast.classList.add("opacity-0"), 2200);
+                showToast._t = setTimeout(() => toast.classList.add("opacity-0"), 2400);
             }
 
             function el(tag, attrs, parent) {
@@ -1210,8 +1222,10 @@
                 const pScale = state.padScale;
                 const mPad = 3.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
-                    el("circle", { cx: mx, cy: my, r: +(2.1 * pScale).toFixed(2), fill: "#eab308", class: "mounting-ring" }, mountLayer);
-                    el("circle", { cx: mx, cy: my, r: +(1.25 * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "mounting-hole" }, mountLayer);
+                    const mRingR = Math.max(1.35, +(2.1 * pScale).toFixed(2));
+                    const mHoleR = Math.max(0.75, +(1.25 * Math.min(1.25, pScale)).toFixed(2));
+                    el("circle", { cx: mx, cy: my, r: mRingR, fill: "#eab308", class: "mounting-ring" }, mountLayer);
+                    el("circle", { cx: mx, cy: my, r: mHoleR, fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                 });
 
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
@@ -1424,7 +1438,6 @@
                     }, silkLayer).textContent = pName;
                 });
 
-                // Teks pinggir kiri: ALI SMART ENERGY (dapat diubah ukuran, digeser X/Y, dan di-mirror)
                 const brandX = +(2.6 + state.brandDx).toFixed(2);
                 const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
                 const brandScaleX = state.brandMirror ? -1 : 1;
@@ -1440,12 +1453,15 @@
                 }, silkLayer);
                 brandEl.textContent = state.brandText || "ALI SMART ENERGY";
 
+                // Lubang bor dijaga minimal rIn = 0.45 mm (diameter >= 0.90 mm, aman untuk mata bor 0.8 mm)
+                // Cincin luar tetap mengikuti pScale dengan batas aman minimal rOut >= 0.85 mm
                 function addPad(px, py, rOut, rIn, color) {
-                    const scaledR = +(rOut * pScale).toFixed(2);
+                    const safeHoleR = Math.max(0.45, +(rIn * Math.min(1.25, pScale)).toFixed(2));
+                    const scaledR = Math.max(+(safeHoleR + 0.35).toFixed(2), +(rOut * pScale).toFixed(2));
                     padRecords.push({ x: px, y: py, r: scaledR });
                     const g = el("g", {}, padsLayer);
                     el("circle", { cx: px, cy: py, r: scaledR, fill: color, class: "pad-ring" }, g);
-                    el("circle", { cx: px, cy: py, r: +(rIn * Math.min(1.25, pScale)).toFixed(2), fill: "#0b1120", class: "pad-hole" }, g);
+                    el("circle", { cx: px, cy: py, r: safeHoleR, fill: "#0b1120", class: "pad-hole" }, g);
                 }
                 addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.72, "#38bdf8");
                 addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.72, "#fbbf24");
@@ -1458,7 +1474,6 @@
                 [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
                 [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
 
-                // Garis dimensi papan & modul
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
                 drawDimH(rsX, rsX + rsW, rsY - 2.2, `15.2 mm`);
@@ -1469,7 +1484,6 @@
                 drawDimH(rsApX, rsBmX, rsTopPinY - 2.6, `5.08`, -0.8);
                 drawDimH(ttlVX, ttlTX, rsBotPinY + 2.8, `2.54`, 2.0);
 
-                // Garis dimensi jarak antar-modul & antar-terminal
                 const modGapDist = Math.max(0, +(espX - (rsX + rsW)).toFixed(1));
                 const dimModGapY = +(Math.min(rsY, espY) + Math.min(rsH, espH) * 0.5).toFixed(2);
                 drawDimH(rsX + rsW, espX, dimModGapY, `${modGapDist.toFixed(1)} mm`, -1.2);
@@ -1850,7 +1864,7 @@
                 syncControls();
                 renderPCB();
             });
-            document.getElementById("btn-pad-shrink").addEventListener("click", () => { state.padScale = Math.max(0.7, +(state.padScale - 0.05).toFixed(2)); syncControls(); renderPCB(); });
+            document.getElementById("btn-pad-shrink").addEventListener("click", () => { state.padScale = Math.max(0.35, +(state.padScale - 0.05).toFixed(2)); syncControls(); renderPCB(); });
             document.getElementById("btn-pad-grow").addEventListener("click", () => { state.padScale = Math.min(1.6, +(state.padScale + 0.05).toFixed(2)); syncControls(); renderPCB(); });
             document.getElementById("btn-pad-reset").addEventListener("click", () => { state.padScale = 1.0; syncControls(); renderPCB(); });
 
@@ -1912,7 +1926,7 @@
 
             canvasContainer.addEventListener("pointerdown", e => {
                 if (draggingSeg) return;
-                if (e.button !== 0 && ev.pointerType === "mouse") return;
+                if (e.button !== 0 && e.pointerType === "mouse") return;
                 isPanning = true;
                 panStartX = e.clientX - panX;
                 panStartY = e.clientY - panY;
@@ -1948,31 +1962,75 @@
             canvasContainer.addEventListener("pointerup", endPointerAction);
             canvasContainer.addEventListener("pointercancel", endPointerAction);
 
-            document.getElementById("btn-dl-svg").addEventListener("click", () => {
+            function buildCleanExportSVG() {
                 const clone = svgRoot.cloneNode(true);
-                clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
+
+                clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
                 clone.setAttribute("viewBox", `0 0 ${w} ${h}`);
                 clone.setAttribute("width", `${w}mm`);
                 clone.setAttribute("height", `${h}mm`);
-                const source = '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(clone);
-                const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+                clone.removeAttribute("class");
+                clone.setAttribute("style", isBWMode ? "background:#ffffff;" : "background:#0b1120;");
+
+                clone.querySelectorAll(".trace-hit-seg").forEach(n => n.remove());
+
+                if (isBWMode) {
+                    const bg = clone.querySelector("#pcb-board-bg");
+                    if (bg) {
+                        bg.setAttribute("fill", "#ffffff");
+                        bg.setAttribute("stroke", "#000000");
+                        bg.setAttribute("stroke-width", "0.45");
+                    }
+                    clone.querySelectorAll(".copper-trace").forEach(t => {
+                        t.setAttribute("stroke", "#000000");
+                        t.setAttribute("opacity", "1");
+                    });
+                    clone.querySelectorAll(".pad-ring, .mounting-ring").forEach(p => {
+                        p.setAttribute("fill", "#000000");
+                        p.setAttribute("stroke", "#000000");
+                    });
+                    clone.querySelectorAll(".pad-hole, .mounting-hole").forEach(p => {
+                        p.setAttribute("fill", "#ffffff");
+                    });
+                    clone.querySelectorAll("#layer-silkscreen text").forEach(t => {
+                        t.setAttribute("fill", "#000000");
+                    });
+                    ["#layer-outlines", "#layer-dimensions", "#layer-grid-1mm"].forEach(sel => {
+                        const l = clone.querySelector(sel);
+                        if (l) l.remove();
+                    });
+                }
+
+                return {
+                    svgText: '<?xml version="1.0" encoding="utf-8"?>\n' + new XMLSerializer().serializeToString(clone),
+                    w,
+                    h
+                };
+            }
+
+            document.getElementById("btn-dl-svg").addEventListener("click", () => {
+                const { svgText, w, h } = buildCleanExportSVG();
+                const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = `PCB_1Layer_${pcbSideView.toUpperCase()}_${w}x${h}mm_1to1.svg`;
+                const modeTag = isBWMode ? "BW" : "COLOR";
+                a.download = `PCB_1Layer_${pcbSideView.toUpperCase()}_${modeTag}_${w}x${h}mm_1to1.svg`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                showToast(`File SVG (${pcbSideView === "top" ? "Tampak Atas" : "Tampak Bawah"}) 1:1 mm berhasil diunduh.`);
+                showToast(`SVG 1:1 (${modeTag}, ${w}×${h} mm) berhasil diunduh.`);
             });
 
             document.getElementById("btn-print-pdf").addEventListener("click", () => {
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
                 const prevVB = svgRoot.getAttribute("viewBox"), prevW = svgRoot.getAttribute("width"), prevH = svgRoot.getAttribute("height");
+                document.documentElement.style.setProperty("--print-w", `${w}mm`);
+                document.documentElement.style.setProperty("--print-h", `${h}mm`);
                 svgRoot.setAttribute("viewBox", `0 0 ${w} ${h}`);
                 svgRoot.setAttribute("width", `${w}mm`);
                 svgRoot.setAttribute("height", `${h}mm`);
