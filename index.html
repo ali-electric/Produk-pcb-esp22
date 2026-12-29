@@ -37,6 +37,12 @@
         .trace-hit-seg:active {
             cursor: grabbing;
         }
+        .brand-text-drag {
+            cursor: grab;
+        }
+        .brand-text-drag:active {
+            cursor: grabbing;
+        }
         .bw-print-mode #pcb-svg-root {
             background-color: #ffffff !important;
         }
@@ -109,7 +115,8 @@
                 display: block !important;
                 background: #ffffff !important;
             }
-            #pcb-svg-root .trace-hit-seg {
+            #pcb-svg-root .trace-hit-seg,
+            #pcb-svg-root .brand-text-drag {
                 display: none !important;
             }
         }
@@ -333,16 +340,18 @@
 
             <!-- TAB 2: Komponen & PCB -->
             <div id="tab-components" class="tab-panel hidden space-y-3">
-                <!-- Kontrol Teks Pinggir Kiri: ALI SMART ENERGY -->
+                <!-- Kontrol Teks: ALI SMART ENERGY (Drag Bebas Tanpa Batas + Rotasi) -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks Pinggir Kiri (ALI SMART ENERGY)</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks ALI SMART ENERGY (Bebas &amp; Rotasi)</h2>
                         <button id="btn-reset-brand" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                             Reset Teks
                         </button>
                     </div>
+                    <p class="text-[10px] text-slate-400">Klik dan tarik teks langsung di canvas ke segala arah/tempat tanpa batas.</p>
                     <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                         <span id="readout-brand-xy" class="text-amber-200">X: +0.0 | Y: +0.0 mm</span>
+                        <span id="val-brand-rot" class="text-sky-300">Rot: +0.0°</span>
                         <span id="val-brand-size" class="text-emerald-300">Size: 2.4 mm</span>
                     </div>
                     <div class="grid grid-cols-5 gap-1 text-[11px] font-mono">
@@ -352,27 +361,40 @@
                         <button id="btn-brand-down" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">↓ Bawah</button>
                         <button id="btn-brand-mirror" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">Mirror</button>
                     </div>
+                    <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
+                        <button id="btn-brand-rot-ccw-15" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">↺ −15°</button>
+                        <button id="btn-brand-rot-ccw-1" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">↺ −1°</button>
+                        <button id="btn-brand-rot-cw-1" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">↻ +1°</button>
+                        <button id="btn-brand-rot-cw-15" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">↻ +15°</button>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[10px] text-slate-300">
+                            <label for="inp-brand-rot">Sudut Rotasi Teks</label>
+                            <span id="val-brand-rot-mini" class="font-mono text-sky-300">0.0°</span>
+                        </div>
+                        <input id="inp-brand-rot" type="range" min="-180" max="180" step="1" value="0" class="w-full accent-sky-400 cursor-pointer">
+                    </div>
                     <div class="grid grid-cols-3 gap-2 pt-0.5">
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-300">
                                 <label for="inp-brand-size">Ukuran</label>
                                 <span id="val-brand-size-mini" class="font-mono text-emerald-300">2.4</span>
                             </div>
-                            <input id="inp-brand-size" type="range" min="1.2" max="6.0" step="0.1" value="2.4" class="w-full accent-emerald-400 cursor-pointer">
+                            <input id="inp-brand-size" type="range" min="1.2" max="8.0" step="0.1" value="2.4" class="w-full accent-emerald-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-300">
                                 <label for="inp-brand-dx">Geser X</label>
                                 <span id="val-brand-dx" class="font-mono text-amber-200">0.0</span>
                             </div>
-                            <input id="inp-brand-dx" type="range" min="-20" max="40" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            <input id="inp-brand-dx" type="range" min="-200" max="200" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-300">
                                 <label for="inp-brand-dy">Geser Y</label>
                                 <span id="val-brand-dy" class="font-mono text-amber-200">0.0</span>
                             </div>
-                            <input id="inp-brand-dy" type="range" min="-40" max="40" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                            <input id="inp-brand-dy" type="range" min="-200" max="200" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -703,6 +725,7 @@
                 brandSize: 2.4,
                 brandDx: 0.0,
                 brandDy: 0.0,
+                brandRot: 0.0,
                 brandMirror: false,
                 traces: makeDefaultTraces(),
                 termOffsets: makeDefaultTerms()
@@ -730,6 +753,7 @@
                     brandSize: src.brandSize || 2.4,
                     brandDx: src.brandDx || 0,
                     brandDy: src.brandDy || 0,
+                    brandRot: src.brandRot || 0,
                     brandMirror: Boolean(src.brandMirror),
                     traces: {},
                     termOffsets: {}
@@ -756,6 +780,7 @@
             let scale = 1.0, panX = 0, panY = 0;
             let isPanning = false, panStartX = 0, panStartY = 0;
             let draggingSeg = null;
+            let draggingBrand = null;
 
             const svgRoot = document.getElementById("pcb-svg-root");
             const mirroredGroup = document.getElementById("pcb-mirrored-group");
@@ -1441,17 +1466,32 @@
                 const brandX = +(2.6 + state.brandDx).toFixed(2);
                 const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
                 const brandScaleX = state.brandMirror ? -1 : 1;
+                const brandRotTotal = +(-90 + (Number(state.brandRot) || 0)).toFixed(2);
                 const brandEl = el("text", {
                     x: 0,
                     y: 0,
+                    class: "brand-text-drag no-print",
                     "font-size": state.brandSize,
                     "font-weight": 700,
                     "letter-spacing": "0.35",
                     "text-anchor": "middle",
+                    "dominant-baseline": "central",
                     fill: "#fde047",
-                    transform: `translate(${brandX}, ${brandY}) rotate(-90) scale(${brandScaleX}, 1)`
+                    transform: `translate(${brandX}, ${brandY}) rotate(${brandRotTotal}) scale(${brandScaleX}, 1)`
                 }, silkLayer);
                 brandEl.textContent = state.brandText || "ALI SMART ENERGY";
+
+                brandEl.addEventListener("pointerdown", ev => {
+                    if (ev.button !== 0 && ev.pointerType === "mouse") return;
+                    ev.stopPropagation();
+                    const pt = clientToBoardCoords(ev.clientX, ev.clientY);
+                    draggingBrand = {
+                        startBoardX: pt.x,
+                        startBoardY: pt.y,
+                        origDx: state.brandDx,
+                        origDy: state.brandDy
+                    };
+                });
 
                 // Lubang bor dijaga minimal rIn = 0.45 mm (diameter >= 0.90 mm, aman untuk mata bor 0.8 mm)
                 // Cincin luar tetap mengikuti pScale dengan batas aman minimal rOut >= 0.85 mm
@@ -1583,6 +1623,13 @@
                 }
             }
 
+            function syncRangeUnclamped(inpEl, val) {
+                const num = Number(val) || 0;
+                if (num < parseFloat(inpEl.min)) inpEl.min = String(Math.floor(num - 20));
+                if (num > parseFloat(inpEl.max)) inpEl.max = String(Math.ceil(num + 20));
+                inpEl.value = String(num);
+            }
+
             function syncControls() {
                 populateSegSelect();
                 const tr = state.traces[activeTraceKey];
@@ -1616,13 +1663,17 @@
                 document.getElementById("inp-bend-radius").value = String(state.bendRadius);
                 document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
 
+                const bRot = Number(state.brandRot) || 0;
                 document.getElementById("inp-brand-size").value = String(state.brandSize);
-                document.getElementById("inp-brand-dx").value = String(state.brandDx);
-                document.getElementById("inp-brand-dy").value = String(state.brandDy);
+                syncRangeUnclamped(document.getElementById("inp-brand-dx"), state.brandDx);
+                syncRangeUnclamped(document.getElementById("inp-brand-dy"), state.brandDy);
+                document.getElementById("inp-brand-rot").value = String(bRot);
                 document.getElementById("val-brand-size").textContent = `Size: ${state.brandSize.toFixed(1)} mm`;
                 document.getElementById("val-brand-size-mini").textContent = state.brandSize.toFixed(1);
                 document.getElementById("val-brand-dx").textContent = fmtSigned(state.brandDx);
                 document.getElementById("val-brand-dy").textContent = fmtSigned(state.brandDy);
+                document.getElementById("val-brand-rot").textContent = `Rot: ${fmtSigned(bRot)}°`;
+                document.getElementById("val-brand-rot-mini").textContent = `${fmtSigned(bRot)}°`;
                 document.getElementById("readout-brand-xy").textContent = `X: ${fmtSigned(state.brandDx)} | Y: ${fmtSigned(state.brandDy)} mm`;
                 const btnMirror = document.getElementById("btn-brand-mirror");
                 btnMirror.className = state.brandMirror
@@ -1645,9 +1696,9 @@
                 document.getElementById("inp-mod-gap").value = String(state.modGap);
                 document.getElementById("val-mod-gap").textContent = `${state.modGap.toFixed(1)} mm`;
                 document.getElementById("inp-term-vgap").value = String(state.termVGap);
-                document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)}`;
+                document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)} mm`;
                 document.getElementById("inp-term-hgap").value = String(state.termHGap);
-                document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)}`;
+                document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)} mm`;
 
                 document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
                 document.getElementById("readout-rs-xy").textContent = `X: ${fmtSigned(state.rsDx)} | Y: ${fmtSigned(state.rsDy)}`;
@@ -1664,20 +1715,38 @@
 
             function stepBrand(axis, delta) {
                 if (axis === "dx") {
-                    state.brandDx = Math.max(-20, Math.min(40, +(state.brandDx + delta).toFixed(1)));
+                    state.brandDx = +(state.brandDx + delta).toFixed(1);
                 } else {
-                    state.brandDy = Math.max(-40, Math.min(40, +(state.brandDy + delta).toFixed(1)));
+                    state.brandDy = +(state.brandDy + delta).toFixed(1);
                 }
                 syncControls();
                 renderPCB();
             }
 
-            document.getElementById("btn-brand-left").addEventListener("click", () => stepBrand("dx", -0.5));
-            document.getElementById("btn-brand-right").addEventListener("click", () => stepBrand("dx", 0.5));
+            function stepBrandRot(deltaDeg) {
+                let nextDeg = (Number(state.brandRot) || 0) + deltaDeg;
+                if (nextDeg > 180) nextDeg -= 360;
+                if (nextDeg < -180) nextDeg += 360;
+                state.brandRot = +nextDeg.toFixed(1);
+                syncControls();
+                renderPCB();
+            }
+
+            document.getElementById("btn-brand-left").addEventListener("click", () => stepBrand("dx", -1.0));
+            document.getElementById("btn-brand-right").addEventListener("click", () => stepBrand("dx", 1.0));
             document.getElementById("btn-brand-up").addEventListener("click", () => stepBrand("dy", -1.0));
             document.getElementById("btn-brand-down").addEventListener("click", () => stepBrand("dy", 1.0));
             document.getElementById("btn-brand-mirror").addEventListener("click", () => {
                 state.brandMirror = !state.brandMirror;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("btn-brand-rot-ccw-15").addEventListener("click", () => stepBrandRot(-15));
+            document.getElementById("btn-brand-rot-ccw-1").addEventListener("click", () => stepBrandRot(-1));
+            document.getElementById("btn-brand-rot-cw-1").addEventListener("click", () => stepBrandRot(1));
+            document.getElementById("btn-brand-rot-cw-15").addEventListener("click", () => stepBrandRot(15));
+            document.getElementById("inp-brand-rot").addEventListener("input", e => {
+                state.brandRot = parseFloat(e.target.value) || 0;
                 syncControls();
                 renderPCB();
             });
@@ -1700,10 +1769,11 @@
                 state.brandSize = DEFAULTS.brandSize;
                 state.brandDx = DEFAULTS.brandDx;
                 state.brandDy = DEFAULTS.brandDy;
+                state.brandRot = DEFAULTS.brandRot;
                 state.brandMirror = DEFAULTS.brandMirror;
                 syncControls();
                 renderPCB();
-                showToast("Teks pinggir kiri direset.");
+                showToast("Teks ALI SMART ENERGY direset.");
             });
 
             function stepTraceRot(deltaDeg) {
@@ -1925,7 +1995,7 @@
             }, { passive: false });
 
             canvasContainer.addEventListener("pointerdown", e => {
-                if (draggingSeg) return;
+                if (draggingSeg || draggingBrand) return;
                 if (e.button !== 0 && e.pointerType === "mouse") return;
                 isPanning = true;
                 panStartX = e.clientX - panX;
@@ -1934,6 +2004,17 @@
             });
 
             canvasContainer.addEventListener("pointermove", e => {
+                if (draggingBrand) {
+                    const pt = clientToBoardCoords(e.clientX, e.clientY);
+                    let dx = pt.x - draggingBrand.startBoardX;
+                    if (pcbSideView === "bottom") dx = -dx;
+                    const dy = pt.y - draggingBrand.startBoardY;
+                    state.brandDx = +(draggingBrand.origDx + dx).toFixed(1);
+                    state.brandDy = +(draggingBrand.origDy + dy).toFixed(1);
+                    syncControls();
+                    renderPCB();
+                    return;
+                }
                 if (draggingSeg) {
                     const pt = clientToBoardCoords(e.clientX, e.clientY);
                     let dx = pt.x - draggingSeg.startBoardX;
@@ -1953,6 +2034,9 @@
             });
 
             function endPointerAction(e) {
+                if (draggingBrand) {
+                    draggingBrand = null;
+                }
                 if (draggingSeg) {
                     draggingSeg = null;
                 }
