@@ -837,6 +837,7 @@
                 });
             }
 
+            // SUDAH DIPERBAIKI: indeks terakhir array sepanjang n adalah n - 1
             function buildConnectedTrace(traceKey, basePts) {
                 const cfg = state.traces[traceKey];
                 const n = basePts.length;
@@ -845,15 +846,20 @@
                 const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
 
+                // Titik awal terkunci di pad awal
                 const joints = [ [basePts[0][0], basePts[0][1]] ];
-                for (let i = 1; i < n; i++) {
+
+                // Hanya geser titik sambung internal (indeks 1 sampai n - 2)
+                for (let i = 1; i < n - 1; i++) {
                     const scPrev = getSegCfg(traceKey, i - 1);
-                    const scNext = i < segCount ? getSegCfg(traceKey, i) : { dx: 0, dy: 0 };
+                    const scNext = getSegCfg(traceKey, i);
                     const jx = +(basePts[i][0] + (scPrev.dx + scNext.dx) * 0.5).toFixed(2);
                     const jy = +(basePts[i][1] + (scPrev.dy + scNext.dy) * 0.5).toFixed(2);
                     joints.push([jx, jy]);
                 }
-                joints[n] = [basePts[n][0], basePts[n][1]];
+
+                // Titik akhir terkunci di pad akhir (indeks n - 1)
+                joints.push([basePts[n - 1][0], basePts[n - 1][1]]);
 
                 const segments = [];
                 for (let s = 0; s < segCount; s++) {
