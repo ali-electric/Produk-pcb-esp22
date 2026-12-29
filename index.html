@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Jalur Menyatu Tanpa Lepas • D+/D-/GND ↔ A+/B-/PE Terpisah Rapi • Siap Cetak</p>
+                <p class="text-xs text-slate-400">Jalur Menyatu Tanpa Lepas • Pin 16 → R Terpisah dari G &amp; 0V • Siap Cetak</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Semua jalur tetap menyatu tanpa lepas dari rutenya • D+/D-/GND ↔ A+/B-/PE memakai jalur terpisah rapi • Aman dari short.
+                    Jalur Pin 16 → R terpisah rapi dari G &amp; 0V • Semua jalur menyatu tanpa lepas • Aman dari short saat dicetak.
                 </p>
             </div>
 
@@ -203,6 +203,7 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
+                                <option value="nrx">RX2 / GPIO16 → R (Terpisah G &amp; 0V)</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
                                 <option value="npe">RS485 PE (GND → PE)</option>
@@ -211,7 +212,6 @@
                                 <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
                                 <option value="n3v3">3V3 (ESP32 → V)</option>
                                 <option value="ntx">TX2 / GPIO17 (Tengah → Atas CLK → T)</option>
-                                <option value="nrx">RX2 / GPIO16 (ESP32 → R)</option>
                             </select>
                         </div>
 
@@ -552,10 +552,11 @@
                 { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
-            const TRACE_KEYS = ["nap", "nbm", "npe", "n5v", "ngnd", "ngnd_branch", "n3v3", "ntx", "nrx"];
+            const TRACE_KEYS = ["nrx", "nap", "nbm", "npe", "n5v", "ngnd", "ngnd_branch", "n3v3", "ntx"];
 
             function makeDefaultTraces() {
                 return {
+                    nrx:         { width: 0.75, bend: "arc", power: false, segs: {} },
                     nap:         { width: 1.0,  bend: "arc", power: false, segs: {} },
                     nbm:         { width: 1.0,  bend: "arc", power: false, segs: {} },
                     npe:         { width: 1.0,  bend: "arc", power: false, segs: {} },
@@ -563,8 +564,7 @@
                     ngnd:        { width: 1.7,  bend: "arc", power: true,  segs: {} },
                     ngnd_branch: { width: 1.3,  bend: "arc", power: true,  segs: {} },
                     n3v3:        { width: 0.9,  bend: "arc", power: false, segs: {} },
-                    ntx:         { width: 0.65, bend: "arc", power: false, segs: {} },
-                    nrx:         { width: 0.65, bend: "arc", power: false, segs: {} }
+                    ntx:         { width: 0.65, bend: "arc", power: false, segs: {} }
                 };
             }
 
@@ -641,7 +641,7 @@
             }
 
             let state = cloneState(DEFAULTS);
-            let activeTraceKey = "nap";
+            let activeTraceKey = "nrx";
             let activeSegIdx = 0;
             let currentSegCounts = {};
             let pcbSideView = "top";
@@ -694,7 +694,27 @@
                 return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
             }
 
-            function polylineCrossesPolyline(p1, p2) {
+            function segDistToSeg(a, b, c, d) {
+                function distPointToSeg(px, py, x1, y1, x2, y2) {
+                    const dx = x2 - x1, dy = y2 - y1;
+                    const lenSq = dx * dx + dy * dy;
+                    let t = 0;
+                    if (lenSq > 0.00001) {
+                        t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+                    }
+                    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+                }
+                if (segmentsIntersect(a, b, c, d)) return 0;
+                return Math.min(
+                    distPointToSeg(a[0], a[1], c[0], c[1], d[0], d[1]),
+                    distPointToSeg(b[0], b[1], c[0], c[1], d[0], d[1]),
+                    distPointToSeg(c[0], c[1], a[0], a[1], b[0], b[1]),
+                    distPointToSeg(d[0], d[1], a[0], a[1], b[0], b[1])
+                );
+            }
+
+            function polylineMinClearance(p1, p2) {
+                let minD = Infinity;
                 for (let i = 0; i < p1.length - 1; i++) {
                     for (let j = 0; j < p2.length - 1; j++) {
                         if (Math.hypot(p1[i][0] - p2[j][0], p1[i][1] - p2[j][1]) < 0.05 ||
@@ -703,12 +723,15 @@
                             Math.hypot(p1[i+1][0] - p2[j+1][0], p1[i+1][1] - p2[j+1][1]) < 0.05) {
                             continue;
                         }
-                        if (segmentsIntersect(p1[i], p1[i+1], p2[j], p2[j+1])) {
-                            return true;
-                        }
+                        const d = segDistToSeg(p1[i], p1[i+1], p2[j], p2[j+1]);
+                        if (d < minD) minD = d;
                     }
                 }
-                return false;
+                return minD;
+            }
+
+            function polylineCrossesPolyline(p1, p2) {
+                return polylineMinClearance(p1, p2) <= 0.01;
             }
 
             function segmentIntersectsRectInterior(p1, p2, rect) {
@@ -837,7 +860,6 @@
                 });
             }
 
-            // SUDAH DIPERBAIKI: indeks terakhir array sepanjang n adalah n - 1
             function buildConnectedTrace(traceKey, basePts) {
                 const cfg = state.traces[traceKey];
                 const n = basePts.length;
@@ -846,10 +868,7 @@
                 const segCount = n - 1;
                 currentSegCounts[traceKey] = segCount;
 
-                // Titik awal terkunci di pad awal
                 const joints = [ [basePts[0][0], basePts[0][1]] ];
-
-                // Hanya geser titik sambung internal (indeks 1 sampai n - 2)
                 for (let i = 1; i < n - 1; i++) {
                     const scPrev = getSegCfg(traceKey, i - 1);
                     const scNext = getSegCfg(traceKey, i);
@@ -857,8 +876,6 @@
                     const jy = +(basePts[i][1] + (scPrev.dy + scNext.dy) * 0.5).toFixed(2);
                     joints.push([jx, jy]);
                 }
-
-                // Titik akhir terkunci di pad akhir (indeks n - 1)
                 joints.push([basePts[n - 1][0], basePts[n - 1][1]]);
 
                 const segments = [];
@@ -1058,25 +1075,33 @@
                 const yTop17 = +(termBottomEdgeY + topBandSpan * 0.88).toFixed(2);
 
                 const xMid17 = +(espLeftPinX + 9.2).toFixed(2);
-                const xMid0V = +(espLeftPinX + 15.8).toFixed(2);
+                const xMid0V = +(espLeftPinX + 16.8).toFixed(2);
                 const yAboveClk = +(pinClkY - 2.2).toFixed(2);
 
                 const gapLeft = rsX + rsW;
                 const gapRight = espX;
-                const xSide16 = +((gapLeft + gapRight) * 0.5 - 2.4).toFixed(2);
-                const xSide17 = +((gapLeft + gapRight) * 0.5 + 2.4).toFixed(2);
+                const xSide16 = +(gapLeft + (gapRight - gapLeft) * 0.28).toFixed(2);
+                const xSide17 = +(gapLeft + (gapRight - gapLeft) * 0.68).toFixed(2);
                 const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
                 const xRight3V3 = +(espRightPinX + 3.0).toFixed(2);
                 const xRight5V  = +(espRightPinX + 6.0).toFixed(2);
 
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const botFloorY = Math.min(h - 2.6, modMaxBotY + 1.8);
-                const yBot16  = +(botFloorY).toFixed(2);
-                const yBot0V  = +(botFloorY + 2.6).toFixed(2);
-                const yBot3V3 = +(botFloorY + 5.2).toFixed(2);
+                const botFloorY = Math.min(h - 7.8, modMaxBotY + 1.5);
+                const yRxBot  = +(botFloorY).toFixed(2);
+                const yBot0V  = +(botFloorY + 2.8).toFixed(2);
+                const yBot3V3 = +(botFloorY + 5.6).toFixed(2);
 
+                // Pin 16 ESP32 -> R TTL to RS485 lewat celah tengah (xSide16) & level bawah terpisah dari 0V/GND & G
                 const baseTracePts = {
+                    nrx: [
+                        [espLeftPinX, pinRx16Y],
+                        [xSide16, pinRx16Y],
+                        [xSide16, yRxBot],
+                        [ttlRX, yRxBot],
+                        [ttlRX, rsBotPinY]
+                    ],
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
                         [termPos.tdp.x, yTopAP],
@@ -1123,13 +1148,6 @@
                         [rsMidBottomX, yTop17],
                         [ttlTX, rsBotPinY]
                     ],
-                    nrx: [
-                        [espLeftPinX, pinRx16Y],
-                        [xSide16, pinRx16Y],
-                        [xSide16, yBot16],
-                        [ttlRX, yBot16],
-                        [ttlRX, rsBotPinY]
-                    ],
                     n3v3: [
                         [espRightPinX, pin3v3Y],
                         [xRight3V3, pin3v3Y],
@@ -1140,10 +1158,12 @@
                 };
 
                 const allTraceSegsMap = {};
+                const fullTracePtsMap = {};
                 TRACE_KEYS.forEach(k => {
                     const cfg = state.traces[k];
                     const built = buildConnectedTrace(k, baseTracePts[k]);
                     allTraceSegsMap[k] = built.segments;
+                    fullTracePtsMap[k] = built.fullPts;
 
                     const isActiveTrace = (k === activeTraceKey);
                     const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
@@ -1307,6 +1327,15 @@
                     }
                 }
 
+                const minRxG = Math.min(
+                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd),
+                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.ngnd_branch),
+                    polylineMinClearance(fullTracePtsMap.nrx, fullTracePtsMap.n3v3)
+                );
+                if (Number.isFinite(minRxG) && minRxG < 1.2) {
+                    issues.push(`Jarak Pin 16 (R) ke G/0V/3V3 terlalu rapat (${minRxG.toFixed(2)} mm).`);
+                }
+
                 const drcBox = document.getElementById("drc-box");
                 const drcTitle = document.getElementById("drc-title");
                 const drcDesc = document.getElementById("drc-desc");
@@ -1315,7 +1344,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Semua jalur menyatu tanpa lepas • D+/D-/GND ↔ A+/B-/PE rapi terpisah • Aman dari short saat dicetak.";
+                    drcDesc.textContent = "Jalur Pin 16 → R terpisah rapi dari G & 0V • Semua jalur menyatu tanpa lepas • Aman dari short saat dicetak.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
