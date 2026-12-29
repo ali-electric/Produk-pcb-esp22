@@ -32,9 +32,9 @@
             filter: drop-shadow(0 0 1.9px rgba(250, 204, 21, 0.95));
         }
         .trace-hit-seg {
-            cursor: grab;
+            cursor: pointer;
         }
-        .trace-hit-seg:active {
+        .trace-hit-seg.is-dragging {
             cursor: grabbing;
         }
         .bw-print-mode #pcb-svg-root {
@@ -118,7 +118,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Pin 16 → R Lewat 1.5 cm di Bawah B+/B-/PE • Terpisah &amp; Terkunci ke Pin</p>
+                <p class="text-xs text-slate-400">Klik Garis Tanpa Menggeser Blok • Pin 16 → R Terpisah &amp; Terkunci ke Pin</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +164,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Jalur Pin 16 → R lewat ~1.5 cm di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.
+                    Klik garis tembaga tidak menggeser blok • Jalur Pin 16 → R terpisah &amp; terkunci ke pin/pad.
                 </p>
             </div>
 
@@ -246,7 +246,7 @@
 
                     <div class="bg-amber-500/10 border border-amber-500/35 rounded-lg p-2.5 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span id="label-seg-box" class="font-semibold text-amber-300">Posisi Garis Segmen #1 (Menyatu)</span>
+                            <span id="label-seg-box" class="font-semibold text-amber-300">Posisi Garis Segmen #1 (Terpisah)</span>
                             <span id="readout-seg-xy" class="font-mono text-[11px] text-amber-200">X: +0.0 | Y: +0.0 mm</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1.5 text-xs font-mono">
@@ -687,6 +687,7 @@
             let isBWMode = false;
             let scale = 1.0, panX = 0, panY = 0;
             let isPanning = false, panStartX = 0, panStartY = 0;
+            let pendingDrag = null;
             let draggingSeg = null;
 
             const svgRoot = document.getElementById("pcb-svg-root");
@@ -1059,6 +1060,29 @@
                 return { x, y };
             }
 
+            function updateSelectionHighlight() {
+                copperLayer.querySelectorAll(".copper-trace").forEach(pathNode => {
+                    const tk = pathNode.getAttribute("data-trace-key");
+                    const sk = pathNode.getAttribute("data-seg-idx");
+                    if (!tk) return;
+                    const cfg = state.traces[tk];
+                    const isActiveTrace = (tk === activeTraceKey);
+                    if (sk === null) {
+                        const cls = ["copper-trace", cfg && cfg.power ? "is-power" : ""];
+                        if (isActiveTrace) cls.push("is-selected-seg");
+                        pathNode.setAttribute("class", cls.join(" "));
+                        if (!isBWMode) {
+                            pathNode.setAttribute("stroke", isActiveTrace ? "#4ade80" : "#22c55e");
+                        }
+                    } else {
+                        const isSelectedSeg = isActiveTrace && (parseInt(sk, 10) === activeSegIdx);
+                        if (!isBWMode) {
+                            pathNode.setAttribute("stroke", isSelectedSeg ? "#facc15" : "transparent");
+                        }
+                    }
+                });
+            }
+
             function renderPCB() {
                 const w = +(state.boardW + state.sideLeft + state.sideRight).toFixed(2);
                 const h = +(state.boardH + state.sideTop + state.sideBottom).toFixed(2);
@@ -1270,6 +1294,7 @@
 
                     el("path", {
                         class: clsBase.join(" "),
+                        "data-trace-key": k,
                         d: buildStyledTracePath(built.fullPts, cfg.bend, state.bendRadius),
                         stroke: isActiveTrace && !isBWMode ? "#4ade80" : "#22c55e",
                         "stroke-width": cfg.width
@@ -1277,14 +1302,14 @@
 
                     built.segments.forEach(seg => {
                         const isSelectedSeg = (k === activeTraceKey && seg.segIdx === activeSegIdx);
-                        if (isSelectedSeg && !isBWMode) {
-                            el("path", {
-                                class: "copper-trace is-selected-seg",
-                                d: buildSingleSegPath(seg.pts),
-                                stroke: "#facc15",
-                                "stroke-width": seg.width
-                            }, copperLayer);
-                        }
+                        el("path", {
+                            class: "copper-trace is-selected-seg",
+                            "data-trace-key": k,
+                            "data-seg-idx": String(seg.segIdx),
+                            d: buildSingleSegPath(seg.pts),
+                            stroke: isSelectedSeg && !isBWMode ? "#facc15" : "transparent",
+                            "stroke-width": seg.width
+                        }, copperLayer);
 
                         const hit = el("path", {
                             class: "trace-hit-seg no-print",
@@ -1296,22 +1321,21 @@
                         hit.addEventListener("pointerdown", ev => {
                             if (ev.button !== 0 && ev.pointerType === "mouse") return;
                             ev.stopPropagation();
-                            activeTraceKey = k;
-                            activeSegIdx = seg.segIdx;
                             const pt = clientToBoardCoords(ev.clientX, ev.clientY);
                             const sc = getSegCfg(k, seg.segIdx);
-                            draggingSeg = {
+                            pendingDrag = {
                                 traceKey: k,
                                 segIdx: seg.segIdx,
+                                pointerId: ev.pointerId,
+                                startClientX: ev.clientX,
+                                startClientY: ev.clientY,
                                 startBoardX: pt.x,
                                 startBoardY: pt.y,
                                 origDx: sc.dx,
-                                origDy: sc.dy
+                                origDy: sc.dy,
+                                hitEl: hit
                             };
-                            document.getElementById("sel-active-trace").value = k;
-                            populateSegSelect();
-                            syncControls();
-                            renderPCB();
+                            canvasContainer.setPointerCapture(ev.pointerId);
                         });
                     });
                 });
@@ -1444,7 +1468,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin 16 → R lewat ~1.5 cm di bawah B+/B-/PE • Terpisah dari jalur lain • Ujung terkunci ke pin/pad.";
+                    drcDesc.textContent = "Klik garis tembaga tidak menggeser blok • Jalur Pin 16 → R terpisah & terkunci ke pin/pad.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1496,7 +1520,7 @@
                 document.getElementById("val-tr-rot").textContent = `${fmtSigned(rotVal)}°`;
                 syncPivotButtons(tr.pivot || "start");
 
-                document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Menyatu)`;
+                document.getElementById("label-seg-box").textContent = `Posisi Garis Segmen #${activeSegIdx + 1} (Terpisah)`;
                 document.getElementById("inp-seg-dx").value = String(sc.dx);
                 document.getElementById("inp-seg-dy").value = String(sc.dy);
                 document.getElementById("inp-seg-len").value = String(sc.extLen);
@@ -1582,13 +1606,13 @@
                 activeTraceKey = e.target.value;
                 activeSegIdx = 0;
                 syncControls();
-                renderPCB();
+                updateSelectionHighlight();
             });
 
             document.getElementById("sel-active-seg").addEventListener("change", e => {
                 activeSegIdx = parseInt(e.target.value, 10) || 0;
                 syncControls();
-                renderPCB();
+                updateSelectionHighlight();
             });
 
             function stepSeg(axis, delta) {
@@ -1767,7 +1791,7 @@
             }, { passive: false });
 
             canvasContainer.addEventListener("pointerdown", e => {
-                if (draggingSeg) return;
+                if (pendingDrag || draggingSeg) return;
                 if (e.button !== 0 && e.pointerType === "mouse") return;
                 isPanning = true;
                 panStartX = e.clientX - panX;
@@ -1776,6 +1800,20 @@
             });
 
             canvasContainer.addEventListener("pointermove", e => {
+                if (pendingDrag && !draggingSeg) {
+                    const distPx = Math.hypot(e.clientX - pendingDrag.startClientX, e.clientY - pendingDrag.startClientY);
+                    if (distPx >= 4) {
+                        draggingSeg = pendingDrag;
+                        pendingDrag = null;
+                        activeTraceKey = draggingSeg.traceKey;
+                        activeSegIdx = draggingSeg.segIdx;
+                        document.getElementById("sel-active-trace").value = activeTraceKey;
+                        if (draggingSeg.hitEl) draggingSeg.hitEl.classList.add("is-dragging");
+                        syncControls();
+                        updateSelectionHighlight();
+                    }
+                    return;
+                }
                 if (draggingSeg) {
                     const pt = clientToBoardCoords(e.clientX, e.clientY);
                     let dx = pt.x - draggingSeg.startBoardX;
@@ -1795,7 +1833,16 @@
             });
 
             function endPointerAction(e) {
+                if (pendingDrag) {
+                    activeTraceKey = pendingDrag.traceKey;
+                    activeSegIdx = pendingDrag.segIdx;
+                    document.getElementById("sel-active-trace").value = activeTraceKey;
+                    syncControls();
+                    updateSelectionHighlight();
+                    pendingDrag = null;
+                }
                 if (draggingSeg) {
+                    if (draggingSeg.hitEl) draggingSeg.hitEl.classList.remove("is-dragging");
                     draggingSeg = null;
                 }
                 isPanning = false;
