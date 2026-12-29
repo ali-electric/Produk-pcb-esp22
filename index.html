@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Jalur R ke Pin 16 Koridor Atas</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY &amp; Dimensi Jarak</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -59,7 +59,9 @@
         .bw-print-mode .mounting-hole {
             fill: #ffffff !important;
         }
-        .bw-print-mode #layer-silkscreen,
+        .bw-print-mode #layer-silkscreen text {
+            fill: #000000 !important;
+        }
         .bw-print-mode #layer-outlines,
         .bw-print-mode #layer-dimensions,
         .bw-print-mode #layer-grid-1mm {
@@ -118,7 +120,7 @@
             </div>
             <div>
                 <h1 class="text-base sm:text-lg font-bold text-white leading-tight">PCB 1-Layer Studio Pro (Skala 1:1 mm)</h1>
-                <p class="text-xs text-slate-400">Pin R → 16 Koridor Atas • Pin 17 → T Sesuai Gambar</p>
+                <p class="text-xs text-slate-400">ALI SMART ENERGY • Dimensi Jarak Modul &amp; Terminal • Pin R → 16</p>
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -164,7 +166,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Ujung terkunci ke pin/pad.
+                    Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Dimensi jarak aktif.
                 </p>
             </div>
 
@@ -324,6 +326,50 @@
 
             <!-- TAB 2: Komponen & PCB -->
             <div id="tab-components" class="tab-panel hidden space-y-3">
+                <!-- Kontrol Teks Pinggir Kiri: ALI SMART ENERGY -->
+                <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks Pinggir Kiri (ALI SMART ENERGY)</h2>
+                        <button id="btn-reset-brand" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+                            Reset Teks
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                        <span id="readout-brand-xy" class="text-amber-200">X: +0.0 | Y: +0.0 mm</span>
+                        <span id="val-brand-size" class="text-emerald-300">Size: 2.4 mm</span>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1 text-[11px] font-mono">
+                        <button id="btn-brand-left" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">← Kiri</button>
+                        <button id="btn-brand-right" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">Kanan →</button>
+                        <button id="btn-brand-up" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">↑ Atas</button>
+                        <button id="btn-brand-down" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">↓ Bawah</button>
+                        <button id="btn-brand-mirror" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200">Mirror</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-0.5">
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-300">
+                                <label for="inp-brand-size">Ukuran</label>
+                                <span id="val-brand-size-mini" class="font-mono text-emerald-300">2.4</span>
+                            </div>
+                            <input id="inp-brand-size" type="range" min="1.2" max="6.0" step="0.1" value="2.4" class="w-full accent-emerald-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-300">
+                                <label for="inp-brand-dx">Geser X</label>
+                                <span id="val-brand-dx" class="font-mono text-amber-200">0.0</span>
+                            </div>
+                            <input id="inp-brand-dx" type="range" min="-20" max="40" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-[10px] text-slate-300">
+                                <label for="inp-brand-dy">Geser Y</label>
+                                <span id="val-brand-dy" class="font-mono text-amber-200">0.0</span>
+                            </div>
+                            <input id="inp-brand-dy" type="range" min="-40" max="40" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran Sisi PCB (Atas / Bawah / Kiri / Kanan)</h2>
@@ -641,6 +687,11 @@
                 rsDy: 0.0,
                 padScale: 1.0,
                 bendRadius: 1.8,
+                brandText: "ALI SMART ENERGY",
+                brandSize: 2.4,
+                brandDx: 0.0,
+                brandDy: 0.0,
+                brandMirror: false,
                 traces: makeDefaultTraces(),
                 termOffsets: makeDefaultTerms()
             };
@@ -663,6 +714,11 @@
                     rsDy: src.rsDy,
                     padScale: src.padScale,
                     bendRadius: src.bendRadius,
+                    brandText: src.brandText || "ALI SMART ENERGY",
+                    brandSize: src.brandSize || 2.4,
+                    brandDx: src.brandDx || 0,
+                    brandDy: src.brandDy || 0,
+                    brandMirror: Boolean(src.brandMirror),
                     traces: {},
                     termOffsets: {}
                 };
@@ -1162,7 +1218,6 @@
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(20.0, modTopEdgeY - termBottomEdgeY);
 
-                // Pita atas: A+, B-, PE di atas modul, 0V, 5V, jalur 17->T, dan koridor atas R->16
                 const yTopAP = +(termBottomEdgeY + topBandSpan * 0.11).toFixed(2);
                 const yTopBM = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
                 const yTopPE = +(termBottomEdgeY + topBandSpan * 0.33).toFixed(2);
@@ -1369,6 +1424,22 @@
                     }, silkLayer).textContent = pName;
                 });
 
+                // Teks pinggir kiri: ALI SMART ENERGY (dapat diubah ukuran, digeser X/Y, dan di-mirror)
+                const brandX = +(2.6 + state.brandDx).toFixed(2);
+                const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
+                const brandScaleX = state.brandMirror ? -1 : 1;
+                const brandEl = el("text", {
+                    x: 0,
+                    y: 0,
+                    "font-size": state.brandSize,
+                    "font-weight": 700,
+                    "letter-spacing": "0.35",
+                    "text-anchor": "middle",
+                    fill: "#fde047",
+                    transform: `translate(${brandX}, ${brandY}) rotate(-90) scale(${brandScaleX}, 1)`
+                }, silkLayer);
+                brandEl.textContent = state.brandText || "ALI SMART ENERGY";
+
                 function addPad(px, py, rOut, rIn, color) {
                     const scaledR = +(rOut * pScale).toFixed(2);
                     padRecords.push({ x: px, y: py, r: scaledR });
@@ -1387,6 +1458,7 @@
                 [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.3, 0.62, "#a855f7"));
                 [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308"));
 
+                // Garis dimensi papan & modul
                 drawDimH(0, w, -6.5, `${w.toFixed(1)} mm`);
                 drawDimV(0, h, -7.2, `${h.toFixed(1)} mm`);
                 drawDimH(rsX, rsX + rsW, rsY - 2.2, `15.2 mm`);
@@ -1396,6 +1468,20 @@
                 drawDimH(espLeftPinX, espRightPinX, espY + espH - 8.5, `25.4 mm`);
                 drawDimH(rsApX, rsBmX, rsTopPinY - 2.6, `5.08`, -0.8);
                 drawDimH(ttlVX, ttlTX, rsBotPinY + 2.8, `2.54`, 2.0);
+
+                // Garis dimensi jarak antar-modul & antar-terminal
+                const modGapDist = Math.max(0, +(espX - (rsX + rsW)).toFixed(1));
+                const dimModGapY = +(Math.min(rsY, espY) + Math.min(rsH, espH) * 0.5).toFixed(2);
+                drawDimH(rsX + rsW, espX, dimModGapY, `${modGapDist.toFixed(1)} mm`, -1.2);
+
+                const rsTermBotY = baseTermPinY + termH * 0.5;
+                const rsToTermDist = Math.max(0, +(rsY - rsTermBotY).toFixed(1));
+                const rsDimVX = +(rsX + rsW * 0.5).toFixed(2);
+                drawDimV(rsTermBotY, rsY, rsDimVX, `${rsToTermDist.toFixed(1)} mm`, -1.5);
+
+                const espToTermDist = Math.max(0, +(espY - rsTermBotY).toFixed(1));
+                const espDimVX = +(espX + espW * 0.5).toFixed(2);
+                drawDimV(rsTermBotY, espY, espDimVX, `${espToTermDist.toFixed(1)} mm`, 1.8);
 
                 document.getElementById("badge-pcb-size").innerHTML = `<span class="text-emerald-400 font-semibold">PCB:</span> <span class="text-white">${w.toFixed(1)} × ${h.toFixed(1)} mm</span>`;
                 document.getElementById("readout-pcb-total").textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
@@ -1445,7 +1531,7 @@
                 if (issues.length === 0) {
                     drcBox.className = "rounded-xl p-3 border bg-emerald-500/10 border-emerald-500/30 text-xs space-y-1";
                     drcTitle.className = "text-emerald-300 font-semibold";
-                    drcDesc.textContent = "Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Ujung terkunci ke pin/pad.";
+                    drcDesc.textContent = "Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Dimensi jarak aktif.";
                     badgeDrc.className = "bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold";
                     badgeDrc.textContent = "DRC: AMAN";
                 } else {
@@ -1516,6 +1602,19 @@
                 document.getElementById("inp-bend-radius").value = String(state.bendRadius);
                 document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
 
+                document.getElementById("inp-brand-size").value = String(state.brandSize);
+                document.getElementById("inp-brand-dx").value = String(state.brandDx);
+                document.getElementById("inp-brand-dy").value = String(state.brandDy);
+                document.getElementById("val-brand-size").textContent = `Size: ${state.brandSize.toFixed(1)} mm`;
+                document.getElementById("val-brand-size-mini").textContent = state.brandSize.toFixed(1);
+                document.getElementById("val-brand-dx").textContent = fmtSigned(state.brandDx);
+                document.getElementById("val-brand-dy").textContent = fmtSigned(state.brandDy);
+                document.getElementById("readout-brand-xy").textContent = `X: ${fmtSigned(state.brandDx)} | Y: ${fmtSigned(state.brandDy)} mm`;
+                const btnMirror = document.getElementById("btn-brand-mirror");
+                btnMirror.className = state.brandMirror
+                    ? "py-1 rounded bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400 text-sky-100"
+                    : "py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sky-200";
+
                 document.getElementById("inp-board-w").value = String(state.boardW);
                 document.getElementById("val-board-w").textContent = `${state.boardW.toFixed(1)}`;
                 document.getElementById("inp-board-h").value = String(state.boardH);
@@ -1548,6 +1647,50 @@
                     if (r) r.textContent = `X: ${fmtSigned(o.dx)} | Y: ${fmtSigned(o.dy)}`;
                 });
             }
+
+            function stepBrand(axis, delta) {
+                if (axis === "dx") {
+                    state.brandDx = Math.max(-20, Math.min(40, +(state.brandDx + delta).toFixed(1)));
+                } else {
+                    state.brandDy = Math.max(-40, Math.min(40, +(state.brandDy + delta).toFixed(1)));
+                }
+                syncControls();
+                renderPCB();
+            }
+
+            document.getElementById("btn-brand-left").addEventListener("click", () => stepBrand("dx", -0.5));
+            document.getElementById("btn-brand-right").addEventListener("click", () => stepBrand("dx", 0.5));
+            document.getElementById("btn-brand-up").addEventListener("click", () => stepBrand("dy", -1.0));
+            document.getElementById("btn-brand-down").addEventListener("click", () => stepBrand("dy", 1.0));
+            document.getElementById("btn-brand-mirror").addEventListener("click", () => {
+                state.brandMirror = !state.brandMirror;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("inp-brand-size").addEventListener("input", e => {
+                state.brandSize = parseFloat(e.target.value) || 2.4;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("inp-brand-dx").addEventListener("input", e => {
+                state.brandDx = parseFloat(e.target.value) || 0;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("inp-brand-dy").addEventListener("input", e => {
+                state.brandDy = parseFloat(e.target.value) || 0;
+                syncControls();
+                renderPCB();
+            });
+            document.getElementById("btn-reset-brand").addEventListener("click", () => {
+                state.brandSize = DEFAULTS.brandSize;
+                state.brandDx = DEFAULTS.brandDx;
+                state.brandDy = DEFAULTS.brandDy;
+                state.brandMirror = DEFAULTS.brandMirror;
+                syncControls();
+                renderPCB();
+                showToast("Teks pinggir kiri direset.");
+            });
 
             function stepTraceRot(deltaDeg) {
                 const tr = state.traces[activeTraceKey];
@@ -1769,7 +1912,7 @@
 
             canvasContainer.addEventListener("pointerdown", e => {
                 if (draggingSeg) return;
-                if (e.button !== 0 && e.pointerType === "mouse") return;
+                if (e.button !== 0 && ev.pointerType === "mouse") return;
                 isPanning = true;
                 panStartX = e.clientX - panX;
                 panStartY = e.clientY - panY;
