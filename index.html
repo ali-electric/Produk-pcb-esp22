@@ -37,6 +37,9 @@
         .trace-hit-seg:active {
             cursor: grabbing;
         }
+        .trace-hit-thicken {
+            cursor: ns-resize;
+        }
         .brand-text-drag {
             cursor: grab;
         }
@@ -157,7 +160,7 @@
     <main class="flex-1 flex flex-col lg:flex-row overflow-x-hidden">
 
         <!-- Sidebar Kontrol -->
-        <aside class="no-print w-full lg:w-[460px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+        <aside class="no-print w-full lg:w-[465px] bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 p-4 flex flex-col gap-3.5 lg:max-h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
 
             <!-- Menu Tampak Atas / Tampak Bawah PCB -->
             <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-2">
@@ -226,8 +229,7 @@
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
                                 <option value="ntx">TX2 / GPIO17 → T (Lewat Atas CLK)</option>
                                 <option value="nrx">R → GPIO16 (Koridor RS485)</option>
-                                <option value="ngnd">0V / GND (Koridor ESP32 → G)</option>
-                                <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
+                                <option value="ngnd">0V → GND ESP32 &amp; G RS485</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
                                 <option value="npe">RS485 PE (GND → PE)</option>
@@ -240,6 +242,41 @@
                             <label for="sel-active-seg" class="text-[11px] text-slate-300 block">Pilih Garis / Segmen:</label>
                             <select id="sel-active-seg" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2 py-2 text-xs text-amber-200 font-mono focus:outline-none focus:border-amber-400"></select>
                         </div>
+                    </div>
+
+                    <!-- Menu Tebalkan Jalur dengan Cara Tarik Garis -->
+                    <div class="bg-cyan-500/10 border border-cyan-500/35 rounded-lg p-2.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-semibold text-cyan-300">Tebalkan Jalur (Tarik Garis)</span>
+                            <span id="readout-thicken-mode" class="font-mono text-[11px] text-cyan-200">Geser Posisi</span>
+                        </div>
+                        <button id="btn-toggle-thicken-drag" type="button" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-200 transition">
+                            Mode Tarik Garis: Geser Posisi (Klik untuk Tebalkan)
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="space-y-1">
+                                <label for="sel-thicken-step" class="text-[10px] text-slate-300 block">Default Jarak Tebal:</label>
+                                <select id="sel-thicken-step" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-cyan-100 font-mono focus:outline-none focus:border-cyan-400">
+                                    <option value="0.2">+0.2 mm (Halus)</option>
+                                    <option value="0.5" selected>+0.5 mm (Standar)</option>
+                                    <option value="1.0">+1.0 mm (Tebal)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="sel-thicken-target" class="text-[10px] text-slate-300 block">Pilihan Garis Target:</label>
+                                <select id="sel-thicken-target" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-cyan-100 font-mono focus:outline-none focus:border-cyan-400">
+                                    <option value="segment">Garis / Segmen Terpilih</option>
+                                    <option value="whole">Seluruh Jalur Terpilih</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-xs font-mono">
+                            <button id="btn-thicken-step-minus" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">− Tipiskan (Step)</button>
+                            <button id="btn-thicken-step-plus" type="button" class="py-1.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-200">+ Tebalkan (Step)</button>
+                        </div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">
+                            Saat mode tarik tebal aktif, tarik garis ke atas/kanan untuk menebalkan atau ke bawah/kiri untuk menipiskan sesuai kelipatan jarak tebal default.
+                        </p>
                     </div>
 
                     <!-- Kontrol Rotasi dari Titik Kaki / Solderan -->
@@ -308,9 +345,9 @@
                         <div class="pt-1 border-t border-amber-500/20 space-y-1">
                             <div class="flex justify-between text-xs">
                                 <label for="inp-seg-width" class="text-amber-200 font-medium">Ketebalan Garis Segmen Ini</label>
-                                <span id="val-seg-width" class="font-mono text-emerald-300">1.5 mm</span>
+                                <span id="val-seg-width" class="font-mono text-emerald-300">1.3 mm</span>
                             </div>
-                            <input id="inp-seg-width" type="range" min="0.4" max="3.0" step="0.1" value="1.5" class="w-full accent-emerald-400 cursor-pointer">
+                            <input id="inp-seg-width" type="range" min="0.4" max="3.5" step="0.05" value="1.3" class="w-full accent-emerald-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -318,9 +355,9 @@
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
                                 <label for="inp-tr-width" class="text-slate-300">Ketebalan Dasar Jalur Terpilih</label>
-                                <span id="val-tr-width" class="font-mono text-emerald-300">1.5 mm</span>
+                                <span id="val-tr-width" class="font-mono text-emerald-300">1.3 mm</span>
                             </div>
-                            <input id="inp-tr-width" type="range" min="0.4" max="3.0" step="0.1" value="1.5" class="w-full accent-emerald-400 cursor-pointer">
+                            <input id="inp-tr-width" type="range" min="0.4" max="3.5" step="0.05" value="1.3" class="w-full accent-emerald-400 cursor-pointer">
                         </div>
 
                         <div class="space-y-1">
@@ -468,7 +505,7 @@
                     </div>
                 </div>
 
-                <!-- Ukuran PCB & Jarak Antar Komponen (Tidak Dikunci, Bebas Diubah) -->
+                <!-- Ukuran PCB & Jarak Antar Komponen -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran PCB &amp; Jarak Komponen (Bebas Ubah)</h2>
@@ -776,7 +813,7 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
             const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
-            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v5";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v7";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -789,19 +826,18 @@
                 { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
-            const TRACE_KEYS = ["ntx", "nrx", "ngnd", "ngnd_branch", "nap", "nbm", "npe", "n5v", "n3v3"];
+            const TRACE_KEYS = ["ntx", "nrx", "ngnd", "nap", "nbm", "npe", "n5v", "n3v3"];
 
             function makeDefaultTraces() {
                 return {
-                    ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nrx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    ngnd:        { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    nap:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nbm:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    npe:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    n5v:         { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
+                    ntx:  { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nrx:  { width: 1.25, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    ngnd: { width: 1.80, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    nap:  { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nbm:  { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    npe:  { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n5v:  { width: 1.70, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    n3v3: { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
 
@@ -846,6 +882,8 @@
                 padScaleEsp: 0.80,
                 padScaleRs: 0.80,
                 bendRadius: 2.0,
+                thickenStep: 0.5,
+                thickenTarget: "segment",
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.2,
                 brandDx: 0.0,
@@ -878,6 +916,8 @@
                     padScaleEsp: typeof s.padScaleEsp === "number" ? s.padScaleEsp : DEFAULTS.padScaleEsp,
                     padScaleRs: typeof s.padScaleRs === "number" ? s.padScaleRs : DEFAULTS.padScaleRs,
                     bendRadius: typeof s.bendRadius === "number" ? s.bendRadius : DEFAULTS.bendRadius,
+                    thickenStep: typeof s.thickenStep === "number" ? s.thickenStep : DEFAULTS.thickenStep,
+                    thickenTarget: s.thickenTarget === "whole" ? "whole" : "segment",
                     brandText: s.brandText || "ALI SMART ENERGY",
                     brandSize: typeof s.brandSize === "number" ? s.brandSize : DEFAULTS.brandSize,
                     brandDx: typeof s.brandDx === "number" ? s.brandDx : 0,
@@ -916,6 +956,7 @@
             let state = loadInitialState();
             let activeTraceKey = "ntx";
             let activeSegIdx = 0;
+            let thickenDragMode = false;
             let currentSegCounts = {};
             let currentSegLengths = {};
             let pcbSideView = "top";
@@ -923,6 +964,7 @@
             let scale = 1.0, panX = 0, panY = 0;
             let isPanning = false, panStartX = 0, panStartY = 0;
             let draggingSeg = null;
+            let draggingThicken = null;
             let draggingBrand = null;
 
             let lastGerberExport = {
@@ -976,6 +1018,10 @@
             function fmtSigned(v) {
                 const n = Number(v) || 0;
                 return (n >= 0 ? "+" : "") + n.toFixed(1);
+            }
+
+            function clampWidth(w) {
+                return Math.max(0.4, Math.min(3.5, +Number(w).toFixed(2)));
             }
 
             function rotatePointAround(pt, center, deg) {
@@ -1363,6 +1409,7 @@
                 const pinRx16Y = leftPinY("16");
                 const pinTx17Y = leftPinY("17");
                 const pinGndLeftY = leftPinY("GND");
+                const pin21Y = leftPinY("21");
                 const pin5vY = rightPinY("5V");
                 const pin3v3Y = rightPinY("3V3");
 
@@ -1436,25 +1483,26 @@
                 const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
 
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yTxLow = +(Math.min(h - 1.4, modMaxBotY + 1.1)).toFixed(2);
-                const yBotGnd = +(Math.min(h - 0.9, modMaxBotY + 2.3)).toFixed(2);
-                const yBot3V3 = +(Math.min(h - 0.5, modMaxBotY + 3.5)).toFixed(2);
+                const yBelowEspBottom = +(Math.min(h - 1.8, modMaxBotY + 2.2)).toFixed(2);
+                const yBot3V3 = +(Math.min(h - 0.8, modMaxBotY + 4.4)).toFixed(2);
 
                 // Pin 16 -> lurus ke koridor tengah TTL to RS485 -> turun ke pin R
                 const xRsCorridor = +(rsX + rsW * 0.5).toFixed(2);
 
                 // Pin 17 -> ke koridor tengah ESP32 -> ke atas melewati pin CLK -> belok di bawah A+ B- PE -> ke pin T TTL
-                const xEspMidCorridor = +(espX + espW * 0.42).toFixed(2);
-                const yAboveClk = +(Math.min(pinClkY - 2.2, espY - 1.4)).toFixed(2);
-                const yBelowRsTop = +(rsTopPinY + 5.6).toFixed(2);
-                const xTxLeftLane = +(Math.max(1.2, rsX - 4.8)).toFixed(2);
+                const xEspTxCorridor = +(espX + espW * 0.42).toFixed(2);
+                const yAboveClk = +(Math.min(pinClkY - 2.4, espY - 1.5)).toFixed(2);
+                const yBelowRsTop = +(rsTopPinY + 5.8).toFixed(2);
+                const xTxLeftLane = +(Math.max(1.2, rsX - 5.0)).toFixed(2);
 
-                // 0V -> lurus ke bawah pakai koridor tengah ESP32 -> belok menuju pin GND di ESP dan GND TTL to RS485
-                const xEspGndCorridor = +(espX + espW * 0.58).toFixed(2);
-                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.22).toFixed(2);
-                const xGndBusLeft = +(Math.max(0.8, rsX - 6.0)).toFixed(2);
+                // 0V -> lurus ke bawah menuju tengah koridor ESP32 -> sebelum melewati pin 21 belok ke pin GND kiri ESP32
+                // -> lanjut ke bawah di koridor tengah ESP32 melewati kaki paling bawah ESP32 -> belok ke kiri -> naik ke pin G RS485
+                const xEspGndCorridor = +(espX + espW * 0.62).toFixed(2);
+                const yBeforePin21 = +(Math.min(pinGndLeftY, pin21Y - 1.3)).toFixed(2);
+                const xGndBusLeft = +(Math.max(0.8, rsX - 6.6)).toFixed(2);
+                const yAboveRsBotG = +(rsBotPinY - 2.2).toFixed(2);
 
-                // 3V3 dan 5V di jalur kanan terpisah agar tidak bertabrakan dengan 0V atau Pin 17
+                // 3V3 dan 5V di jalur kanan terpisah agar tidak bertabrakan dengan jalur 0V
                 const xRightBus3V3 = +(Math.min(w - 0.8, espRightPinX + 2.8)).toFixed(2);
                 const xRightBus5V = +(Math.min(w - 1.7, espRightPinX + 1.5)).toFixed(2);
 
@@ -1490,8 +1538,8 @@
                     ],
                     ntx: [
                         [espLeftPinX, pinTx17Y],
-                        [xEspMidCorridor, pinTx17Y],
-                        [xEspMidCorridor, yAboveClk],
+                        [xEspTxCorridor, pinTx17Y],
+                        [xEspTxCorridor, yAboveClk],
                         [xTxLeftLane, yAboveClk],
                         [xTxLeftLane, yBelowRsTop],
                         [ttlTX, yBelowRsTop],
@@ -1501,16 +1549,14 @@
                         [termPos.t0v.x, termPos.t0v.y],
                         [termPos.t0v.x, espY - 2.6],
                         [xEspGndCorridor, espY - 2.6],
-                        [xEspGndCorridor, yBotGnd],
-                        [xGndBusLeft, yBotGnd],
-                        [xGndBusLeft, rsBotPinY + 2.2],
-                        [ttlGX, rsBotPinY + 2.2],
-                        [ttlGX, rsBotPinY]
-                    ],
-                    ngnd_branch: [
+                        [xEspGndCorridor, yBeforePin21],
                         [espLeftPinX, pinGndLeftY],
-                        [xGndLeftPin, pinGndLeftY],
-                        [xGndLeftPin, yBotGnd]
+                        [xEspGndCorridor, yBeforePin21],
+                        [xEspGndCorridor, yBelowEspBottom],
+                        [xGndBusLeft, yBelowEspBottom],
+                        [xGndBusLeft, yAboveRsBotG],
+                        [ttlGX, yAboveRsBotG],
+                        [ttlGX, rsBotPinY]
                     ],
                     n3v3: [
                         [espRightPinX, pin3v3Y],
@@ -1559,16 +1605,16 @@
                             el("path", {
                                 class: "copper-trace is-selected-seg",
                                 d: buildSingleSegPath(seg.pts),
-                                stroke: "#facc15",
+                                stroke: thickenDragMode ? "#38bdf8" : "#facc15",
                                 "stroke-width": seg.width
                             }, copperLayer);
                         }
 
                         const hit = el("path", {
-                            class: "trace-hit-seg no-print",
+                            class: `trace-hit-seg no-print ${thickenDragMode ? "trace-hit-thicken" : ""}`,
                             d: buildSingleSegPath(seg.pts),
                             stroke: "transparent",
-                            "stroke-width": Math.max(2.8, seg.width + 1.8)
+                            "stroke-width": Math.max(3.0, seg.width + 2.0)
                         }, copperLayer);
 
                         hit.addEventListener("pointerdown", ev => {
@@ -1577,15 +1623,30 @@
                             activeTraceKey = k;
                             activeSegIdx = seg.segIdx;
                             const pt = clientToBoardCoords(ev.clientX, ev.clientY);
-                            const sc = getSegCfg(k, seg.segIdx);
-                            draggingSeg = {
-                                traceKey: k,
-                                segIdx: seg.segIdx,
-                                startBoardX: pt.x,
-                                startBoardY: pt.y,
-                                origDx: sc.dx,
-                                origDy: sc.dy
-                            };
+
+                            if (thickenDragMode) {
+                                const sc = getSegCfg(k, seg.segIdx);
+                                const startW = state.thickenTarget === "whole"
+                                    ? state.traces[k].width
+                                    : (sc.width !== null ? sc.width : state.traces[k].width);
+                                draggingThicken = {
+                                    traceKey: k,
+                                    segIdx: seg.segIdx,
+                                    startX: ev.clientX,
+                                    startY: ev.clientY,
+                                    origWidth: startW
+                                };
+                            } else {
+                                const sc = getSegCfg(k, seg.segIdx);
+                                draggingSeg = {
+                                    traceKey: k,
+                                    segIdx: seg.segIdx,
+                                    startBoardX: pt.x,
+                                    startBoardY: pt.y,
+                                    origDx: sc.dx,
+                                    origDy: sc.dy
+                                };
+                            }
                             document.getElementById("sel-active-trace").value = k;
                             populateSegSelect();
                             syncControls();
@@ -1858,6 +1919,20 @@
                     ? currentSegLengths[activeTraceKey][activeSegIdx]
                     : 0;
 
+                document.getElementById("sel-thicken-step").value = String(state.thickenStep || 0.5);
+                document.getElementById("sel-thicken-target").value = state.thickenTarget || "segment";
+                const btnThickMode = document.getElementById("btn-toggle-thicken-drag");
+                const readThickMode = document.getElementById("readout-thicken-mode");
+                if (thickenDragMode) {
+                    btnThickMode.className = "w-full py-1.5 px-2.5 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/35 border border-cyan-400 text-xs font-semibold text-cyan-100 transition";
+                    btnThickMode.textContent = "Mode Tarik Garis: Tebalkan Aktif (Klik untuk Geser)";
+                    readThickMode.textContent = `Tebalkan (+${Number(state.thickenStep || 0.5).toFixed(1)} mm)`;
+                } else {
+                    btnThickMode.className = "w-full py-1.5 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-cyan-200 transition";
+                    btnThickMode.textContent = "Mode Tarik Garis: Geser Posisi (Klik untuk Tebalkan)";
+                    readThickMode.textContent = "Geser Posisi";
+                }
+
                 const rotVal = Number(tr.rotDeg) || 0;
                 document.getElementById("inp-tr-rot").value = String(rotVal);
                 document.getElementById("val-tr-rot").textContent = `${fmtSigned(rotVal)}°`;
@@ -1872,12 +1947,12 @@
                 document.getElementById("val-seg-dx").textContent = `${sc.dx.toFixed(1)} mm`;
                 document.getElementById("val-seg-dy").textContent = `${sc.dy.toFixed(1)} mm`;
                 document.getElementById("val-seg-len").textContent = `${fmtSigned(sc.extLen)} mm (${totalSegLen.toFixed(1)} mm)`;
-                document.getElementById("val-seg-width").textContent = `${effSegW.toFixed(1)} mm`;
+                document.getElementById("val-seg-width").textContent = `${effSegW.toFixed(2)} mm`;
                 document.getElementById("readout-seg-xy").textContent = `X: ${fmtSigned(sc.dx)} | Y: ${fmtSigned(sc.dy)} mm`;
 
                 document.getElementById("inp-tr-width").value = String(tr.width);
                 document.getElementById("sel-tr-bend").value = tr.bend;
-                document.getElementById("val-tr-width").textContent = `${tr.width.toFixed(1)} mm`;
+                document.getElementById("val-tr-width").textContent = `${tr.width.toFixed(2)} mm`;
 
                 document.getElementById("inp-bend-radius").value = String(state.bendRadius);
                 document.getElementById("val-bend-radius").textContent = `${state.bendRadius.toFixed(1)} mm`;
@@ -1945,6 +2020,53 @@
                     if (r) r.textContent = `X: ${fmtSigned(o.dx)} | Y: ${fmtSigned(o.dy)}`;
                 });
             }
+
+            function applyThicknessDelta(delta) {
+                const tr = state.traces[activeTraceKey];
+                if (state.thickenTarget === "whole") {
+                    tr.width = clampWidth(tr.width + delta);
+                    Object.keys(tr.segs).forEach(k => {
+                        if (tr.segs[k] && tr.segs[k].width !== null) {
+                            tr.segs[k].width = clampWidth(tr.segs[k].width + delta);
+                        }
+                    });
+                } else {
+                    const sc = getSegCfg(activeTraceKey, activeSegIdx);
+                    const baseW = sc.width !== null ? sc.width : tr.width;
+                    sc.width = clampWidth(baseW + delta);
+                }
+                syncControls();
+                renderPCB();
+            }
+
+            document.getElementById("btn-toggle-thicken-drag").addEventListener("click", () => {
+                thickenDragMode = !thickenDragMode;
+                syncControls();
+                renderPCB();
+                showToast(thickenDragMode
+                    ? "Mode tarik garis untuk menebalkan jalur aktif."
+                    : "Mode tarik garis kembali ke geser posisi.");
+            });
+
+            document.getElementById("sel-thicken-step").addEventListener("change", e => {
+                state.thickenStep = parseFloat(e.target.value) || 0.5;
+                syncControls();
+                persistAutosave();
+            });
+
+            document.getElementById("sel-thicken-target").addEventListener("change", e => {
+                state.thickenTarget = e.target.value === "whole" ? "whole" : "segment";
+                syncControls();
+                persistAutosave();
+            });
+
+            document.getElementById("btn-thicken-step-plus").addEventListener("click", () => {
+                applyThicknessDelta(Number(state.thickenStep) || 0.5);
+            });
+
+            document.getElementById("btn-thicken-step-minus").addEventListener("click", () => {
+                applyThicknessDelta(-(Number(state.thickenStep) || 0.5));
+            });
 
             function setPadScale(key, val, minV, maxV) {
                 state[key] = Math.max(minV, Math.min(maxV, +val.toFixed(2)));
@@ -2130,7 +2252,7 @@
                 renderPCB();
             });
             document.getElementById("inp-seg-width").addEventListener("input", e => {
-                getSegCfg(activeTraceKey, activeSegIdx).width = parseFloat(e.target.value) || 1.0;
+                getSegCfg(activeTraceKey, activeSegIdx).width = clampWidth(parseFloat(e.target.value) || 1.0);
                 syncControls();
                 renderPCB();
             });
@@ -2143,7 +2265,7 @@
             });
 
             document.getElementById("inp-tr-width").addEventListener("input", e => {
-                const nw = parseFloat(e.target.value) || 1.0;
+                const nw = clampWidth(parseFloat(e.target.value) || 1.0);
                 state.traces[activeTraceKey].width = nw;
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
                 if (sc.width === null) sc.width = nw;
@@ -2543,7 +2665,7 @@
             }, { passive: false });
 
             canvasContainer.addEventListener("pointerdown", e => {
-                if (draggingSeg || draggingBrand) return;
+                if (draggingSeg || draggingThicken || draggingBrand) return;
                 if (e.button !== 0 && e.pointerType === "mouse") return;
                 isPanning = true;
                 panStartX = e.clientX - panX;
@@ -2559,6 +2681,22 @@
                     const dy = pt.y - draggingBrand.startBoardY;
                     state.brandDx = +(draggingBrand.origDx + dx).toFixed(1);
                     state.brandDy = +(draggingBrand.origDy + dy).toFixed(1);
+                    syncControls();
+                    renderPCB();
+                    return;
+                }
+                if (draggingThicken) {
+                    const step = Math.max(0.05, Number(state.thickenStep) || 0.5);
+                    const deltaPx = (e.clientX - draggingThicken.startX) - (e.clientY - draggingThicken.startY);
+                    const stepsMoved = Math.round(deltaPx / 18);
+                    const nextW = clampWidth(draggingThicken.origWidth + stepsMoved * step);
+                    const tr = state.traces[draggingThicken.traceKey];
+                    if (state.thickenTarget === "whole") {
+                        tr.width = nextW;
+                    } else {
+                        const sc = getSegCfg(draggingThicken.traceKey, draggingThicken.segIdx);
+                        sc.width = nextW;
+                    }
                     syncControls();
                     renderPCB();
                     return;
@@ -2584,6 +2722,9 @@
             function endPointerAction(e) {
                 if (draggingBrand) {
                     draggingBrand = null;
+                }
+                if (draggingThicken) {
+                    draggingThicken = null;
                 }
                 if (draggingSeg) {
                     draggingSeg = null;
