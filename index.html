@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — 85×85 mm &amp; Gerber</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Tata Letak Sesuai Referensi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -106,8 +106,8 @@
                 display: inline-block !important;
             }
             #pcb-svg-root {
-                width: var(--print-w, 85mm) !important;
-                height: var(--print-h, 85mm) !important;
+                width: var(--print-w, 122mm) !important;
+                height: var(--print-h, 116mm) !important;
                 max-width: none !important;
                 max-height: none !important;
                 box-shadow: none !important;
@@ -145,7 +145,7 @@
             </div>
             <div id="badge-pcb-size" class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg">
                 <span class="text-emerald-400 font-semibold">PCB:</span>
-                <span class="text-white">85.0 × 85.0 mm</span>
+                <span class="text-white">122.0 × 116.0 mm</span>
             </div>
             <div id="badge-drc" class="bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-emerald-300 font-semibold">
                 DRC: AMAN
@@ -224,7 +224,7 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">R → GPIO16 (Jalur Atas-Kiri)</option>
+                                <option value="nrx">R → GPIO16 (Jalur Tengah)</option>
                                 <option value="ntx">TX2 / GPIO17 → T</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
@@ -335,9 +335,9 @@
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
                                 <label for="inp-bend-radius" class="text-slate-300">Radius Lengkung Global</label>
-                                <span id="val-bend-radius" class="font-mono text-white">2.0 mm</span>
+                                <span id="val-bend-radius" class="font-mono text-white">2.4 mm</span>
                             </div>
-                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="2.0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -345,10 +345,10 @@
 
             <!-- TAB 2: Pad & PCB -->
             <div id="tab-components" class="tab-panel hidden space-y-3">
-                <!-- Kontrol Teks: ALI SMART ENERGY -->
+                <!-- Kontrol Teks: ALI SMART ENERGY (Drag Bebas Tanpa Batas + Rotasi) -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks ALI SMART ENERGY</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Teks ALI SMART ENERGY (Tetap Tampil saat Cetak/Export)</h2>
                         <button id="btn-reset-brand" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
                             Reset Teks
                         </button>
@@ -357,7 +357,7 @@
                     <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                         <span id="readout-brand-xy" class="text-amber-200">X: +0.0 | Y: +0.0 mm</span>
                         <span id="val-brand-rot" class="text-sky-300">Rot: +0.0°</span>
-                        <span id="val-brand-size" class="text-emerald-300">Size: 2.2 mm</span>
+                        <span id="val-brand-size" class="text-emerald-300">Size: 2.4 mm</span>
                     </div>
                     <div class="grid grid-cols-5 gap-1 text-[11px] font-mono">
                         <button id="btn-brand-left" type="button" class="py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-200">← Kiri</button>
@@ -383,9 +383,9 @@
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-300">
                                 <label for="inp-brand-size">Ukuran</label>
-                                <span id="val-brand-size-mini" class="font-mono text-emerald-300">2.2</span>
+                                <span id="val-brand-size-mini" class="font-mono text-emerald-300">2.4</span>
                             </div>
-                            <input id="inp-brand-size" type="range" min="1.2" max="8.0" step="0.1" value="2.2" class="w-full accent-emerald-400 cursor-pointer">
+                            <input id="inp-brand-size" type="range" min="1.2" max="8.0" step="0.1" value="2.4" class="w-full accent-emerald-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-300">
@@ -422,11 +422,11 @@
                         <p class="text-[10px] text-slate-400">Menjaga lubang bor tidak ikut mengecil terlalu sempit saat pad dikecilkan.</p>
                     </div>
 
-                    <!-- 1. Pad Kaki Terminal -->
+                    <!-- 1. Pad Kaki Terminal (Standar lubang Ø1.30 mm) -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
                             <span class="font-semibold text-cyan-300">1. Terminal (Pitch 5.08mm • Bor Ø1.30mm)</span>
-                            <span id="val-pad-term" class="font-mono text-[11px] text-cyan-200">85% (Ø2.64mm)</span>
+                            <span id="val-pad-term" class="font-mono text-[11px] text-cyan-200">100% (Ø3.10mm)</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
                             <button id="btn-pad-term-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Ramping (55%)</button>
@@ -434,51 +434,50 @@
                             <button id="btn-pad-term-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">100%</button>
                             <button id="btn-pad-term-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-term" type="range" min="0.25" max="1.50" step="0.02" value="0.85" class="w-full accent-cyan-400 cursor-pointer">
+                        <input id="inp-pad-term" type="range" min="0.25" max="1.50" step="0.02" value="1.0" class="w-full accent-cyan-400 cursor-pointer">
                     </div>
 
-                    <!-- 2. Pad Kaki ESP32 -->
+                    <!-- 2. Pad Kaki ESP32 (Pitch 2.54 mm, bor Ø0.90 mm) -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
                             <span class="font-semibold text-emerald-300">2. ESP32 (Pitch 2.54mm • Bor Ø0.90mm)</span>
-                            <span id="val-pad-esp" class="font-mono text-[11px] text-emerald-200">80% (Ø1.44mm)</span>
+                            <span id="val-pad-esp" class="font-mono text-[11px] text-emerald-200">85% (Ø1.53mm)</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
                             <button id="btn-pad-esp-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Anti-Short (75%)</button>
                             <button id="btn-pad-esp-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                            <button id="btn-pad-esp-safe" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">80%</button>
+                            <button id="btn-pad-esp-safe" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300">85%</button>
                             <button id="btn-pad-esp-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-esp" type="range" min="0.25" max="1.25" step="0.02" value="0.80" class="w-full accent-emerald-400 cursor-pointer">
+                        <input id="inp-pad-esp" type="range" min="0.25" max="1.25" step="0.02" value="0.85" class="w-full accent-emerald-400 cursor-pointer">
                     </div>
 
                     <!-- 3. Pad Kaki TTL to RS485 -->
                     <div class="bg-slate-900/75 border border-slate-800 rounded-lg p-2 space-y-1.5">
                         <div class="flex justify-between text-xs">
                             <span class="font-semibold text-purple-300">3. TTL to RS485 (Bor Ø0.90 / Ø1.24mm)</span>
-                            <span id="val-pad-rs" class="font-mono text-[11px] text-purple-200">80% (Ø2.08/1.52mm)</span>
+                            <span id="val-pad-rs" class="font-mono text-[11px] text-purple-200">85% (Ø2.21/1.62mm)</span>
                         </div>
                         <div class="grid grid-cols-4 gap-1 text-[11px] font-mono">
                             <button id="btn-pad-rs-mini" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-200">Ramping (70%)</button>
                             <button id="btn-pad-rs-shrink" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">− Perkecil</button>
-                            <button id="btn-pad-rs-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">80%</button>
+                            <button id="btn-pad-rs-reset" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">85%</button>
                             <button id="btn-pad-rs-grow" type="button" class="py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700">+ Perbesar</button>
                         </div>
-                        <input id="inp-pad-rs" type="range" min="0.25" max="1.35" step="0.02" value="0.80" class="w-full accent-purple-400 cursor-pointer">
+                        <input id="inp-pad-rs" type="range" min="0.25" max="1.35" step="0.02" value="0.85" class="w-full accent-purple-400 cursor-pointer">
                     </div>
                 </div>
 
-                <!-- Ukuran PCB & Jarak Antar Komponen (Tidak Dikunci, Bebas Diubah) -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran PCB &amp; Jarak Komponen (Bebas Ubah)</h2>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Ukuran Sisi PCB (Atas / Bawah / Kiri / Kanan)</h2>
                         <button id="btn-reset-all" type="button" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
-                            Reset 85×85
+                            Reset Semua
                         </button>
                     </div>
                     <div class="flex items-center justify-between text-[11px] font-mono bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                         <span class="text-slate-400">Total Papan:</span>
-                        <span id="readout-pcb-total" class="text-emerald-300 font-semibold">85.0 × 85.0 mm</span>
+                        <span id="readout-pcb-total" class="text-emerald-300 font-semibold">122.0 × 116.0 mm</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -487,28 +486,28 @@
                                 <label for="inp-side-top" class="text-slate-300">Sisi Atas</label>
                                 <span id="val-side-top" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-top" type="range" min="-40" max="60" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-top" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-bottom" class="text-slate-300">Sisi Bawah</label>
                                 <span id="val-side-bottom" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-bottom" type="range" min="-40" max="60" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-bottom" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-left" class="text-slate-300">Samping Kiri</label>
                                 <span id="val-side-left" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-left" type="range" min="-40" max="60" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-left" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-side-right" class="text-slate-300">Samping Kanan</label>
                                 <span id="val-side-right" class="font-mono text-white">+0.0 mm</span>
                             </div>
-                            <input id="inp-side-right" type="range" min="-40" max="60" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-side-right" type="range" min="-30" max="30" step="0.5" value="0" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -516,41 +515,41 @@
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-board-w" class="text-slate-300">Lebar Dasar</label>
-                                <span id="val-board-w" class="font-mono text-white">85.0</span>
+                                <span id="val-board-w" class="font-mono text-white">122.0</span>
                             </div>
-                            <input id="inp-board-w" type="range" min="40" max="220" step="0.5" value="85" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-w" type="range" min="60" max="170" step="0.5" value="122" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-board-h" class="text-slate-300">Tinggi Dasar</label>
-                                <span id="val-board-h" class="font-mono text-white">85.0</span>
+                                <span id="val-board-h" class="font-mono text-white">116.0</span>
                             </div>
-                            <input id="inp-board-h" type="range" min="40" max="220" step="0.5" value="85" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-board-h" type="range" min="60" max="170" step="0.5" value="116" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
                     <div>
                         <div class="flex justify-between text-[11px]">
                             <label for="inp-mod-gap" class="text-slate-300">Jarak Antar Modul RS485 ↔ ESP32</label>
-                            <span id="val-mod-gap" class="font-mono text-emerald-300">12.5 mm</span>
+                            <span id="val-mod-gap" class="font-mono text-emerald-300">28.0 mm</span>
                         </div>
-                        <input id="inp-mod-gap" type="range" min="4" max="60" step="0.5" value="12.5" class="w-full accent-emerald-400 cursor-pointer">
+                        <input id="inp-mod-gap" type="range" min="20" max="50" step="0.5" value="28" class="w-full accent-emerald-400 cursor-pointer">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-term-vgap" class="text-slate-300">Term → Modul</label>
-                                <span id="val-term-vgap" class="font-mono text-white">13.0</span>
+                                <span id="val-term-vgap" class="font-mono text-white">34.0</span>
                             </div>
-                            <input id="inp-term-vgap" type="range" min="4" max="55" step="0.5" value="13.0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-term-vgap" type="range" min="26" max="46" step="0.5" value="34" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                         <div>
                             <div class="flex justify-between text-[11px]">
                                 <label for="inp-term-hgap" class="text-slate-300">RS485 ↔ PWR</label>
-                                <span id="val-term-hgap" class="font-mono text-white">14.0</span>
+                                <span id="val-term-hgap" class="font-mono text-white">20.0</span>
                             </div>
-                            <input id="inp-term-hgap" type="range" min="4" max="50" step="0.5" value="14.0" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-term-hgap" type="range" min="14" max="42" step="0.5" value="20" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
 
@@ -619,7 +618,7 @@
                     <div class="space-y-1.5">
                         <label for="inp-save-name" class="text-[11px] text-slate-300 block">Nama Simpanan Projek:</label>
                         <div class="flex gap-2">
-                            <input id="inp-save-name" type="text" value="ALI_SMART_ENERGY_85x85mm" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400">
+                            <input id="inp-save-name" type="text" value="ALI_SMART_ENERGY_85mm" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-400">
                             <button id="btn-save-project" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition shrink-0">
                                 Simpan
                             </button>
@@ -648,13 +647,14 @@
 
             <!-- TAB 4: Gerber & Cetak -->
             <div id="tab-export" class="tab-panel hidden space-y-3">
+                <!-- Download File Gerber -->
                 <div class="bg-slate-800/50 border border-emerald-500/30 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Download File Gerber (RS-274X &amp; Drill)</h2>
                         <span class="text-[10px] font-mono text-emerald-200">mm • 1:1</span>
                     </div>
                     <p class="text-[10px] text-slate-400 leading-relaxed">
-                        File Gerber &amp; Drill berformat koordinat mesin (bukan gambar Word). Buka dengan <strong>Gerber Viewer / KiCad / gerbv</strong> untuk melihat visualnya.
+                        Unduh file Gerber standar metrik (milimeter, format 2.4) untuk tembaga, garis tepi papan, silkscreen (termasuk teks <strong>ALI SMART ENERGY</strong>), dan koordinat lubang bor.
                     </p>
                     <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
                         <button id="btn-dl-gerber-copper" type="button" class="py-2 px-2.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/50 text-emerald-200 transition">
@@ -675,6 +675,7 @@
                     </button>
                 </div>
 
+                <!-- Layer & Cetak 1:1 -->
                 <div class="bg-slate-800/50 border border-slate-700/70 rounded-xl p-3.5 space-y-3">
                     <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Layer &amp; Cetak 1:1</h2>
 
@@ -726,6 +727,10 @@
                             Download / Cetak PDF (1:1)
                         </button>
                     </div>
+
+                    <p class="text-[10px] text-slate-400 leading-relaxed bg-slate-900/60 border border-slate-800 rounded-lg p-2">
+                        Tips hasil tajam 1:1: Gunakan <strong>Mode BW Cetak</strong> sebelum download/cetak. Saat memilih <strong>Save as PDF</strong>, atur <strong>Margins: None/Minimum</strong> dan <strong>Scale: 100%</strong>. Teks <strong>ALI SMART ENERGY</strong> dipertahankan pada hasil SVG &amp; cetak.
+                    </p>
                 </div>
             </div>
         </aside>
@@ -751,9 +756,9 @@
 
                     <g id="pcb-svg-content">
                         <g id="pcb-mirrored-group">
-                            <rect id="pcb-board-bg" x="0" y="0" width="85" height="85" rx="3" ry="3"
+                            <rect id="pcb-board-bg" x="0" y="0" width="122" height="116" rx="3" ry="3"
                                   fill="#064e3b" stroke="#10b981" stroke-width="0.45"/>
-                            <rect id="layer-grid-1mm" x="0" y="0" width="85" height="85" rx="3" ry="3"
+                            <rect id="layer-grid-1mm" x="0" y="0" width="122" height="116" rx="3" ry="3"
                                   fill="url(#grid5mm)" pointer-events="none"/>
                             <g id="layer-mounting"></g>
                             <g id="layer-copper" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
@@ -776,7 +781,7 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
             const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
-            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v3";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_v1";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -794,13 +799,13 @@
             function makeDefaultTraces() {
                 return {
                     nrx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nap:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nbm:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    npe:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    n5v:         { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd:        { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    nap:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nbm:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    npe:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n5v:         { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd:        { width: 2.00, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
                     ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n3v3:        { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
                     ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
@@ -827,27 +832,27 @@
             }
 
             const DEFAULTS = {
-                boardW: 85.0,
-                boardH: 85.0,
+                boardW: 122.0,
+                boardH: 116.0,
                 sideTop: 0.0,
                 sideBottom: 0.0,
                 sideLeft: 0.0,
                 sideRight: 0.0,
-                modGap: 12.5,
-                termVGap: 13.0,
-                termHGap: 14.0,
+                modGap: 28.0,
+                termVGap: 34.0,
+                termHGap: 20.0,
                 usbDir: "top",
                 espDx: 0.0,
                 espDy: 0.0,
                 rsDx: 0.0,
                 rsDy: 0.0,
                 minHoleDia: 0.90,
-                padScaleTerm: 0.85,
-                padScaleEsp: 0.80,
-                padScaleRs: 0.80,
-                bendRadius: 2.0,
+                padScaleTerm: 1.0,
+                padScaleEsp: 0.85,
+                padScaleRs: 0.85,
+                bendRadius: 2.4,
                 brandText: "ALI SMART ENERGY",
-                brandSize: 2.2,
+                brandSize: 2.4,
                 brandDx: 0.0,
                 brandDy: 0.0,
                 brandRot: 0.0,
@@ -926,8 +931,8 @@
             let draggingBrand = null;
 
             let lastGerberExport = {
-                boardW: 85,
-                boardH: 85,
+                boardW: 122,
+                boardH: 116,
                 copperLines: [],
                 copperCircles: [],
                 outlineLines: [],
@@ -1151,7 +1156,7 @@
                         b.textContent = op.label;
                         b.addEventListener("click", () => {
                             const cur = state.termOffsets[def.key][op.axis];
-                            state.termOffsets[def.key][op.axis] = +(cur + op.d).toFixed(1);
+                            state.termOffsets[def.key][op.axis] = Math.max(-25, Math.min(25, +(cur + op.d).toFixed(1)));
                             syncControls();
                             renderPCB();
                         });
@@ -1322,12 +1327,12 @@
 
                 const singleTermW = 5.08;
                 const termH = 10.0;
-                const baseTermPinY = +(7.2 + state.sideTop).toFixed(2);
+                const baseTermPinY = +(10.5 + state.sideTop).toFixed(2);
 
                 const totalModSpan = rsW + state.modGap + espW;
-                const baseRsX = +(state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
+                const baseRsX = +Math.max(10.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalModSpan) * 0.5).toFixed(2);
                 const baseEspX = +(baseRsX + rsW + state.modGap).toFixed(2);
-                const baseModY = +(2.6 + state.sideTop + termH + state.termVGap).toFixed(2);
+                const baseModY = +(5.5 + state.sideTop + termH + state.termVGap).toFixed(2);
 
                 const rsX = +(baseRsX + state.rsDx).toFixed(2);
                 const rsY = +(baseModY + state.rsDy).toFixed(2);
@@ -1335,7 +1340,7 @@
                 const espY = +(baseModY + state.espDy).toFixed(2);
 
                 const totalTermSpan = singleTermW * 3 + state.termHGap + singleTermW * 2;
-                const rsTermStartX = +(state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
+                const rsTermStartX = +Math.max(9.0 + state.sideLeft, state.sideLeft + (w - state.sideLeft - state.sideRight - totalTermSpan) * 0.5).toFixed(2);
                 const pwrStartX = +(rsTermStartX + singleTermW * 3 + state.termHGap).toFixed(2);
 
                 const termPos = {
@@ -1406,63 +1411,69 @@
                 const gCopperLines = [];
                 const gCopperCircles = [];
                 const gOutlineLines = [
-                    { x1: 0, y1: 0, x2: w, y2: 0 },
-                    { x1: w, y1: 0, x2: w, y2: h },
-                    { x1: w, y1: h, x2: 0, y2: h },
-                    { x1: 0, y1: h, x2: 0, y2: 0 }
+                    [0, 0, w, 0],
+                    [w, 0, w, h],
+                    [w, h, 0, h],
+                    [0, h, 0, 0]
                 ];
                 const gSilkLines = [];
                 const gDrills = [];
 
-                const mPad = 2.8;
+                const mPad = 3.2;
                 [[mPad, mPad], [w - mPad, mPad], [mPad, h - mPad], [w - mPad, h - mPad]].forEach(([mx, my]) => {
-                    const mRingR = 1.9;
-                    const mHoleR = 1.15;
+                    const mRingR = 2.1;
+                    const mHoleR = 1.25;
                     el("circle", { cx: mx, cy: my, r: mRingR, fill: "#eab308", class: "mounting-ring" }, mountLayer);
                     el("circle", { cx: mx, cy: my, r: mHoleR, fill: "#0b1120", class: "mounting-hole" }, mountLayer);
                     gCopperCircles.push({ x: mx, y: my, r: mRingR });
                     gDrills.push({ x: mx, y: my, dia: +(mHoleR * 2).toFixed(2) });
                 });
 
+                // Koordinat koridor sesuai gambar referensi:
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(5.5, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(20.0, modTopEdgeY - termBottomEdgeY);
 
-                const xApLeft = +(Math.max(1.5, rsX - 3.6)).toFixed(2);
-                const xBmLeft = +(Math.max(2.6, rsX - 2.2)).toFixed(2);
-                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
-                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.62).toFixed(2);
-                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
+                // A+ belok kiri ke sumbu luar kiri RS485 lalu naik ke pin atas A+
+                const xApLeft = +(rsX - 5.2).toFixed(2);
+                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.34).toFixed(2);
 
-                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.20).toFixed(2);
-                const xRxTurn = +(rsX + rsW + state.modGap * 0.56).toFixed(2);
+                // B- dan PE turun melengkung ke pin atas B- dan PE
+                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.56).toFixed(2);
+                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
 
+                // R (pin bawah RS485) naik ke area atas, belok kanan masuk ke pin 16 ESP32
+                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
+                const xRxTurn = +(espLeftPinX - 6.5).toFixed(2);
+
+                // T (pin 17 ESP32) belok kiri lalu turun ke pin bawah T modul RS485
+                const xTxLeft = +(espLeftPinX - 4.2).toFixed(2);
+                const yTxLow = +(espY + espH + 3.2).toFixed(2);
+                const xTxMid = +((ttlTX + xTxLeft) * 0.5).toFixed(2);
+
+                // 0V turun ke bawah lalu belok kiri menuju pin bawah G modul RS485, dan bercabang ke pin GND kiri ESP32
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yTxLow = +(Math.min(h - 1.4, modMaxBotY + 1.0)).toFixed(2);
-                const yBotGnd = +(Math.min(h - 0.9, modMaxBotY + 2.1)).toFixed(2);
-                const yBot3V3 = +(Math.min(h - 0.5, modMaxBotY + 3.2)).toFixed(2);
+                const yBot0V = +(modMaxBotY + 6.2).toFixed(2);
+                const yBot3V3 = +(modMaxBotY + 8.8).toFixed(2);
+                const xGndBusLeft = +(ttlGX - 4.2).toFixed(2);
+                const xGndLeftPin = +(espLeftPinX - 2.6).toFixed(2);
 
-                const xTxMid = +(rsX + rsW + state.modGap * 0.34).toFixed(2);
-                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.16).toFixed(2);
-                const xGndBusLeft = +(Math.max(1.2, rsX - 5.0)).toFixed(2);
-                const xRightBus3V3 = +(Math.min(w - 0.8, espRightPinX + 2.6)).toFixed(2);
-                const xRightBus5V = +(Math.min(w - 1.6, espRightPinX + 1.4)).toFixed(2);
+                // 5V turun ke bawah lalu naik di sisi kanan luar ESP32 menuju pin 5V kanan ESP32
+                const xRightBus = +(espRightPinX + 4.2).toFixed(2);
 
                 const baseTracePts = {
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
                         [termPos.tdp.x, yApDrop],
                         [xApLeft, yApDrop],
-                        [xApLeft, rsTopPinY - 1.5],
-                        [rsApX, rsTopPinY - 1.5],
+                        [xApLeft, rsTopPinY - 2.2],
+                        [rsApX, rsTopPinY - 2.2],
                         [rsApX, rsTopPinY]
                     ],
                     nbm: [
                         [termPos.tdm.x, termPos.tdm.y],
                         [termPos.tdm.x, yBmDrop],
-                        [xBmLeft, yBmDrop],
-                        [xBmLeft, rsTopPinY - 0.9],
-                        [rsBmX, rsTopPinY - 0.9],
+                        [rsBmX, yBmDrop],
                         [rsBmX, rsTopPinY]
                     ],
                     npe: [
@@ -1480,45 +1491,49 @@
                     ],
                     ntx: [
                         [espLeftPinX, pinTx17Y],
-                        [xTxMid, pinTx17Y],
+                        [xTxLeft, pinTx17Y],
+                        [xTxLeft, yTxLow],
                         [xTxMid, yTxLow],
-                        [ttlTX, yTxLow],
+                        [xTxMid, rsBotPinY + 3.2],
+                        [ttlTX, rsBotPinY + 3.2],
                         [ttlTX, rsBotPinY]
                     ],
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, yBotGnd],
-                        [xGndBusLeft, yBotGnd],
-                        [xGndBusLeft, rsBotPinY + 2.2],
-                        [ttlGX, rsBotPinY + 2.2],
+                        [termPos.t0v.x, yBot0V],
+                        [xGndBusLeft, yBot0V],
+                        [xGndBusLeft, rsBotPinY + 5.2],
+                        [ttlGX, rsBotPinY + 5.2],
                         [ttlGX, rsBotPinY]
                     ],
                     ngnd_branch: [
                         [espLeftPinX, pinGndLeftY],
                         [xGndLeftPin, pinGndLeftY],
-                        [xGndLeftPin, yBotGnd]
-                    ],
-                    n3v3: [
-                        [espRightPinX, pin3v3Y],
-                        [xRightBus3V3, pin3v3Y],
-                        [xRightBus3V3, yBot3V3],
-                        [ttlVX, yBot3V3],
-                        [ttlVX, rsBotPinY]
+                        [xGndLeftPin, yBot0V]
                     ],
                     n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, pin5vY - 2.0],
-                        [xRightBus5V, pin5vY - 2.0],
-                        [xRightBus5V, pin5vY],
+                        [termPos.t5v.x, yBot0V + 1.4],
+                        [xRightBus, yBot0V + 1.4],
+                        [xRightBus, pin5vY],
                         [espRightPinX, pin5vY]
+                    ],
+                    n3v3: [
+                        [espRightPinX, pin3v3Y],
+                        [espRightPinX + 2.4, pin3v3Y],
+                        [espRightPinX + 2.4, yBot3V3],
+                        [ttlVX, yBot3V3],
+                        [ttlVX, rsBotPinY]
                     ]
                 };
 
                 const allTraceSegsMap = {};
+                const fullTracePtsMap = {};
                 TRACE_KEYS.forEach(k => {
                     const cfg = state.traces[k];
                     const built = buildConnectedTrace(k, baseTracePts[k]);
                     allTraceSegsMap[k] = built.segments;
+                    fullTracePtsMap[k] = built.fullPts;
 
                     const isActiveTrace = (k === activeTraceKey);
                     const clsBase = ["copper-trace", cfg.power ? "is-power" : ""];
@@ -1589,7 +1604,7 @@
                         fill: def.group === "PWR" ? "#0284c7" : "#16a34a", "fill-opacity": 0.22,
                         stroke: def.color, "stroke-width": 0.36
                     }, outlineLayer);
-                    el("text", { x: tp.x, y: by - 0.9, "font-size": 1.8, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
+                    el("text", { x: tp.x, y: by - 1.1, "font-size": 1.9, "font-weight": 700, "text-anchor": "middle", fill: def.color }, silkLayer).textContent = def.label;
                 });
 
                 const espRect = { x: espX, y: espY, w: espW, h: espH };
@@ -1637,7 +1652,7 @@
                 });
 
                 const brandTextVal = state.brandText || "ALI SMART ENERGY";
-                const brandX = +(2.0 + state.brandDx).toFixed(2);
+                const brandX = +(2.6 + state.brandDx).toFixed(2);
                 const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
                 const brandScaleX = state.brandMirror ? -1 : 1;
                 const brandRotTotal = +(-90 + (Number(state.brandRot) || 0)).toFixed(2);
@@ -1896,24 +1911,24 @@
                 document.getElementById("inp-pad-rs").value = String(state.padScaleRs);
                 document.getElementById("val-pad-rs").textContent = `${Math.round(state.padScaleRs * 100)}% (Ø${rsTopDia}/${rsBotDia}mm)`;
 
-                syncRangeUnclamped(document.getElementById("inp-board-w"), state.boardW);
+                document.getElementById("inp-board-w").value = String(state.boardW);
                 document.getElementById("val-board-w").textContent = `${state.boardW.toFixed(1)}`;
-                syncRangeUnclamped(document.getElementById("inp-board-h"), state.boardH);
+                document.getElementById("inp-board-h").value = String(state.boardH);
                 document.getElementById("val-board-h").textContent = `${state.boardH.toFixed(1)}`;
 
                 [["inp-side-top", "val-side-top", state.sideTop],
                  ["inp-side-bottom", "val-side-bottom", state.sideBottom],
                  ["inp-side-left", "val-side-left", state.sideLeft],
                  ["inp-side-right", "val-side-right", state.sideRight]].forEach(([id, vid, val]) => {
-                    syncRangeUnclamped(document.getElementById(id), val);
+                    document.getElementById(id).value = String(val);
                     document.getElementById(vid).textContent = `${fmtSigned(val)} mm`;
                 });
 
-                syncRangeUnclamped(document.getElementById("inp-mod-gap"), state.modGap);
+                document.getElementById("inp-mod-gap").value = String(state.modGap);
                 document.getElementById("val-mod-gap").textContent = `${state.modGap.toFixed(1)} mm`;
-                syncRangeUnclamped(document.getElementById("inp-term-vgap"), state.termVGap);
+                document.getElementById("inp-term-vgap").value = String(state.termVGap);
                 document.getElementById("val-term-vgap").textContent = `${state.termVGap.toFixed(1)} mm`;
-                syncRangeUnclamped(document.getElementById("inp-term-hgap"), state.termHGap);
+                document.getElementById("inp-term-hgap").value = String(state.termHGap);
                 document.getElementById("val-term-hgap").textContent = `${state.termHGap.toFixed(1)} mm`;
 
                 document.getElementById("readout-esp-xy").textContent = `X: ${fmtSigned(state.espDx)} | Y: ${fmtSigned(state.espDy)}`;
@@ -1938,23 +1953,23 @@
                 renderPCB();
             });
 
-            document.getElementById("inp-pad-term").addEventListener("input", e => setPadScale("padScaleTerm", parseFloat(e.target.value) || 0.85, 0.25, 1.50));
+            document.getElementById("inp-pad-term").addEventListener("input", e => setPadScale("padScaleTerm", parseFloat(e.target.value) || 1.0, 0.25, 1.50));
             document.getElementById("btn-pad-term-mini").addEventListener("click", () => setPadScale("padScaleTerm", 0.55, 0.25, 1.50));
             document.getElementById("btn-pad-term-shrink").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm - 0.05, 0.25, 1.50));
             document.getElementById("btn-pad-term-grow").addEventListener("click", () => setPadScale("padScaleTerm", state.padScaleTerm + 0.05, 0.25, 1.50));
             document.getElementById("btn-pad-term-reset").addEventListener("click", () => setPadScale("padScaleTerm", 1.0, 0.25, 1.50));
 
-            document.getElementById("inp-pad-esp").addEventListener("input", e => setPadScale("padScaleEsp", parseFloat(e.target.value) || 0.80, 0.25, 1.25));
+            document.getElementById("inp-pad-esp").addEventListener("input", e => setPadScale("padScaleEsp", parseFloat(e.target.value) || 0.85, 0.25, 1.25));
             document.getElementById("btn-pad-esp-mini").addEventListener("click", () => setPadScale("padScaleEsp", 0.75, 0.25, 1.25));
             document.getElementById("btn-pad-esp-shrink").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp - 0.05, 0.25, 1.25));
             document.getElementById("btn-pad-esp-grow").addEventListener("click", () => setPadScale("padScaleEsp", state.padScaleEsp + 0.05, 0.25, 1.25));
-            document.getElementById("btn-pad-esp-safe").addEventListener("click", () => setPadScale("padScaleEsp", 0.80, 0.25, 1.25));
+            document.getElementById("btn-pad-esp-safe").addEventListener("click", () => setPadScale("padScaleEsp", 0.85, 0.25, 1.25));
 
-            document.getElementById("inp-pad-rs").addEventListener("input", e => setPadScale("padScaleRs", parseFloat(e.target.value) || 0.80, 0.25, 1.35));
+            document.getElementById("inp-pad-rs").addEventListener("input", e => setPadScale("padScaleRs", parseFloat(e.target.value) || 0.85, 0.25, 1.35));
             document.getElementById("btn-pad-rs-mini").addEventListener("click", () => setPadScale("padScaleRs", 0.70, 0.25, 1.35));
             document.getElementById("btn-pad-rs-shrink").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs - 0.05, 0.25, 1.35));
             document.getElementById("btn-pad-rs-grow").addEventListener("click", () => setPadScale("padScaleRs", state.padScaleRs + 0.05, 0.25, 1.35));
-            document.getElementById("btn-pad-rs-reset").addEventListener("click", () => setPadScale("padScaleRs", 0.80, 0.25, 1.35));
+            document.getElementById("btn-pad-rs-reset").addEventListener("click", () => setPadScale("padScaleRs", 0.85, 0.25, 1.35));
 
             document.getElementById("btn-pad-reset-all").addEventListener("click", () => {
                 state.minHoleDia = DEFAULTS.minHoleDia;
@@ -2004,7 +2019,7 @@
                 renderPCB();
             });
             document.getElementById("inp-brand-size").addEventListener("input", e => {
-                state.brandSize = parseFloat(e.target.value) || 2.2;
+                state.brandSize = parseFloat(e.target.value) || 2.4;
                 syncControls();
                 renderPCB();
             });
@@ -2074,14 +2089,14 @@
 
             function stepSeg(axis, delta) {
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
-                sc[axis] = +(sc[axis] + delta).toFixed(1);
+                sc[axis] = Math.max(-25, Math.min(25, +(sc[axis] + delta).toFixed(1)));
                 syncControls();
                 renderPCB();
             }
 
             function stepSegLen(delta) {
                 const sc = getSegCfg(activeTraceKey, activeSegIdx);
-                sc.extLen = +(sc.extLen + delta).toFixed(1);
+                sc.extLen = Math.max(-20, Math.min(20, +(sc.extLen + delta).toFixed(1)));
                 renderPCB();
                 syncControls();
             }
@@ -2150,7 +2165,7 @@
                 showToast("Semua jalur tembaga berhasil direset.");
             });
             document.getElementById("inp-bend-radius").addEventListener("input", e => {
-                state.bendRadius = parseFloat(e.target.value) || 2.0;
+                state.bendRadius = parseFloat(e.target.value) || 2.4;
                 syncControls();
                 renderPCB();
             });
@@ -2169,7 +2184,7 @@
             document.getElementById("btn-usb-top").addEventListener("click", () => { state.usbDir = "top"; renderPCB(); });
 
             function stepMod(key, delta) {
-                state[key] = +(state[key] + delta).toFixed(1);
+                state[key] = Math.max(-25, Math.min(25, +(state[key] + delta).toFixed(1)));
                 syncControls();
                 renderPCB();
             }
@@ -2192,7 +2207,7 @@
                 state = cloneState(DEFAULTS);
                 syncControls();
                 renderPCB();
-                showToast("Ukuran PCB dikembalikan ke 85.0 × 85.0 mm.");
+                showToast("Semua parameter dikembalikan ke default.");
             });
 
             function getSavedList() {
@@ -2338,7 +2353,7 @@
             }
 
             function fmtGerberY(mm) {
-                const h = lastGerberExport.boardH || 85;
+                const h = lastGerberExport.boardH || 116;
                 return Math.round((h - Number(mm)) * 10000);
             }
 
@@ -2413,7 +2428,7 @@
                     }
                     drillGroups.get(dk).holes.push(d);
                 });
-                const hBoard = exp.boardH || 85;
+                const hBoard = exp.boardH || 116;
                 const drillLines = ["M48", "METRIC,TZ"];
                 drillGroups.forEach(g => {
                     drillLines.push(`${g.tool}C${g.dia.toFixed(2)}`);
@@ -2549,8 +2564,8 @@
                     if (pcbSideView === "bottom") dx = -dx;
                     const dy = pt.y - draggingSeg.startBoardY;
                     const sc = getSegCfg(draggingSeg.traceKey, draggingSeg.segIdx);
-                    sc.dx = +(draggingSeg.origDx + dx).toFixed(1);
-                    sc.dy = +(draggingSeg.origDy + dy).toFixed(1);
+                    sc.dx = Math.max(-25, Math.min(25, +(draggingSeg.origDx + dx).toFixed(1)));
+                    sc.dy = Math.max(-25, Math.min(25, +(draggingSeg.origDy + dy).toFixed(1)));
                     syncControls();
                     renderPCB();
                     return;
