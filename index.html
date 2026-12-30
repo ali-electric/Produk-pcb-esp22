@@ -182,7 +182,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Tata letak, rute jalur tembaga &amp; ukuran jarak komponen sesuai gambar • Dimensi jarak aktif.
+                    Jalur Pin 17, Pin 16, dan 0V terpisah tanpa tumpang tindih • Dimensi jarak aktif.
                 </p>
             </div>
 
@@ -224,14 +224,14 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">R → GPIO16 (Jalur Atas-Kiri)</option>
-                                <option value="ntx">TX2 / GPIO17 → T</option>
+                                <option value="ntx">TX2 / GPIO17 → T (Lewat Atas CLK)</option>
+                                <option value="nrx">R → GPIO16 (Koridor RS485)</option>
+                                <option value="ngnd">0V / GND (Koridor ESP32 → G)</option>
+                                <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
                                 <option value="npe">RS485 PE (GND → PE)</option>
                                 <option value="n5v">5V (Terminal → ESP32 5V)</option>
-                                <option value="ngnd">0V / GND (Terminal → G Bawah)</option>
-                                <option value="ngnd_branch">Cabang GND (ESP32 Kiri → 0V)</option>
                                 <option value="n3v3">3V3 (ESP32 → V)</option>
                             </select>
                         </div>
@@ -776,7 +776,7 @@
         (function() {
             const SVG_NS = "http://www.w3.org/2000/svg";
             const STORAGE_KEY = "pcb_1layer_studio_pro_saves_v1";
-            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v4";
+            const AUTOSAVE_KEY = "pcb_1layer_studio_pro_autosave_85_v5";
 
             const ESP_LEFT_PINS = ["CLK", "D0", "D1", "15", "2", "0", "4", "16", "17", "5", "18", "19", "GND", "21", "RX", "TX", "22", "23", "GND"];
             const ESP_RIGHT_PINS = ["5V", "CMD", "D3", "D2", "13", "GND", "12", "14", "27", "26", "25", "33", "32", "35", "34", "VN", "VP", "EN", "3V3"];
@@ -789,19 +789,19 @@
                 { key: "t5v", label: "5V", group: "PWR", color: "#fbbf24" }
             ];
 
-            const TRACE_KEYS = ["nrx", "nap", "nbm", "npe", "n5v", "ngnd", "ngnd_branch", "n3v3", "ntx"];
+            const TRACE_KEYS = ["ntx", "nrx", "ngnd", "ngnd_branch", "nap", "nbm", "npe", "n5v", "n3v3"];
 
             function makeDefaultTraces() {
                 return {
+                    ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
                     nrx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    ngnd:        { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
                     nap:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
                     nbm:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
                     npe:         { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
                     n5v:         { width: 1.75, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd:        { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
+                    n3v3:        { width: 1.40, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
 
@@ -914,7 +914,7 @@
             }
 
             let state = loadInitialState();
-            let activeTraceKey = "nrx";
+            let activeTraceKey = "ntx";
             let activeSegIdx = 0;
             let currentSegCounts = {};
             let currentSegLengths = {};
@@ -1359,6 +1359,7 @@
                     return +(espPinStartY + (idx >= 0 ? idx : 0) * 2.54).toFixed(2);
                 }
 
+                const pinClkY = leftPinY("CLK");
                 const pinRx16Y = leftPinY("16");
                 const pinTx17Y = leftPinY("17");
                 const pinGndLeftY = leftPinY("GND");
@@ -1426,27 +1427,36 @@
 
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
-                const topBandSpan = Math.max(5.5, modTopEdgeY - termBottomEdgeY);
+                const topBandSpan = Math.max(6.0, modTopEdgeY - termBottomEdgeY);
 
                 const xApLeft = +(Math.max(1.5, rsX - 3.6)).toFixed(2);
                 const xBmLeft = +(Math.max(2.6, rsX - 2.2)).toFixed(2);
-                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.36).toFixed(2);
+                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.34).toFixed(2);
                 const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.62).toFixed(2);
                 const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.48).toFixed(2);
 
-                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.20).toFixed(2);
-                const xRxTurn = +(rsX + rsW + state.modGap * 0.56).toFixed(2);
-
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yTxLow = +(Math.min(h - 1.4, modMaxBotY + 1.0)).toFixed(2);
-                const yBotGnd = +(Math.min(h - 0.9, modMaxBotY + 2.1)).toFixed(2);
-                const yBot3V3 = +(Math.min(h - 0.5, modMaxBotY + 3.2)).toFixed(2);
+                const yTxLow = +(Math.min(h - 1.4, modMaxBotY + 1.1)).toFixed(2);
+                const yBotGnd = +(Math.min(h - 0.9, modMaxBotY + 2.3)).toFixed(2);
+                const yBot3V3 = +(Math.min(h - 0.5, modMaxBotY + 3.5)).toFixed(2);
 
-                const xTxMid = +(rsX + rsW + state.modGap * 0.34).toFixed(2);
-                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.16).toFixed(2);
-                const xGndBusLeft = +(Math.max(1.2, rsX - 5.0)).toFixed(2);
-                const xRightBus3V3 = +(Math.min(w - 0.8, espRightPinX + 2.6)).toFixed(2);
-                const xRightBus5V = +(Math.min(w - 1.6, espRightPinX + 1.4)).toFixed(2);
+                // Pin 16 -> lurus ke koridor tengah TTL to RS485 -> turun ke pin R
+                const xRsCorridor = +(rsX + rsW * 0.5).toFixed(2);
+
+                // Pin 17 -> ke koridor tengah ESP32 -> ke atas melewati pin CLK -> belok di bawah A+ B- PE -> ke pin T TTL
+                const xEspMidCorridor = +(espX + espW * 0.42).toFixed(2);
+                const yAboveClk = +(Math.min(pinClkY - 2.2, espY - 1.4)).toFixed(2);
+                const yBelowRsTop = +(rsTopPinY + 5.6).toFixed(2);
+                const xTxLeftLane = +(Math.max(1.2, rsX - 4.8)).toFixed(2);
+
+                // 0V -> lurus ke bawah pakai koridor tengah ESP32 -> belok menuju pin GND di ESP dan GND TTL to RS485
+                const xEspGndCorridor = +(espX + espW * 0.58).toFixed(2);
+                const xGndLeftPin = +(rsX + rsW + state.modGap * 0.22).toFixed(2);
+                const xGndBusLeft = +(Math.max(0.8, rsX - 6.0)).toFixed(2);
+
+                // 3V3 dan 5V di jalur kanan terpisah agar tidak bertabrakan dengan 0V atau Pin 17
+                const xRightBus3V3 = +(Math.min(w - 0.8, espRightPinX + 2.8)).toFixed(2);
+                const xRightBus5V = +(Math.min(w - 1.7, espRightPinX + 1.5)).toFixed(2);
 
                 const baseTracePts = {
                     nap: [
@@ -1472,22 +1482,26 @@
                         [rsPeX, rsTopPinY]
                     ],
                     nrx: [
-                        [ttlRX, rsBotPinY],
-                        [ttlRX, yRxTop],
-                        [xRxTurn, yRxTop],
-                        [xRxTurn, pinRx16Y],
-                        [espLeftPinX, pinRx16Y]
+                        [espLeftPinX, pinRx16Y],
+                        [xRsCorridor, pinRx16Y],
+                        [xRsCorridor, rsBotPinY - 1.2],
+                        [ttlRX, rsBotPinY - 1.2],
+                        [ttlRX, rsBotPinY]
                     ],
                     ntx: [
                         [espLeftPinX, pinTx17Y],
-                        [xTxMid, pinTx17Y],
-                        [xTxMid, yTxLow],
-                        [ttlTX, yTxLow],
+                        [xEspMidCorridor, pinTx17Y],
+                        [xEspMidCorridor, yAboveClk],
+                        [xTxLeftLane, yAboveClk],
+                        [xTxLeftLane, yBelowRsTop],
+                        [ttlTX, yBelowRsTop],
                         [ttlTX, rsBotPinY]
                     ],
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, yBotGnd],
+                        [termPos.t0v.x, espY - 2.6],
+                        [xEspGndCorridor, espY - 2.6],
+                        [xEspGndCorridor, yBotGnd],
                         [xGndBusLeft, yBotGnd],
                         [xGndBusLeft, rsBotPinY + 2.2],
                         [ttlGX, rsBotPinY + 2.2],
@@ -1507,8 +1521,8 @@
                     ],
                     n5v: [
                         [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, pin5vY - 2.0],
-                        [xRightBus5V, pin5vY - 2.0],
+                        [termPos.t5v.x, pin5vY - 2.2],
+                        [xRightBus5V, pin5vY - 2.2],
                         [xRightBus5V, pin5vY],
                         [espRightPinX, pin5vY]
                     ]
