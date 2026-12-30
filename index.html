@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — Tata Letak Sesuai Referensi</title>
+    <title>PCB 1-Layer Studio Pro (Skala 1:1 mm) — ALI SMART ENERGY, Simpan &amp; Gerber</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -182,7 +182,7 @@
                     <span id="drc-min-val" class="font-mono text-emerald-200">1-Layer • 1:1</span>
                 </div>
                 <p id="drc-desc" class="text-[11px] text-slate-300 leading-relaxed">
-                    Tata letak &amp; rute jalur tembaga sesuai gambar referensi • Dimensi jarak aktif.
+                    Jalur Pin R → 16 naik ke koridor atas lalu masuk pin 16 rapi • Pin 17 → T sesuai gambar • Dimensi jarak aktif.
                 </p>
             </div>
 
@@ -224,14 +224,14 @@
                         <div class="space-y-1">
                             <label for="sel-active-trace" class="text-[11px] text-slate-300 block">Pilih Jalur Tembaga:</label>
                             <select id="sel-active-trace" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-amber-400">
-                                <option value="nrx">R → GPIO16 (Jalur Tengah)</option>
-                                <option value="ntx">TX2 / GPIO17 → T</option>
+                                <option value="nrx">R → GPIO16 (Koridor Atas)</option>
+                                <option value="ntx">TX2 / GPIO17 → T (Sesuai Gambar)</option>
                                 <option value="nap">RS485 A+ (D+ → A+)</option>
                                 <option value="nbm">RS485 B- (D- → B-)</option>
                                 <option value="npe">RS485 PE (GND → PE)</option>
-                                <option value="n5v">5V (Terminal → ESP32 5V)</option>
-                                <option value="ngnd">0V / GND (Terminal → G Bawah)</option>
-                                <option value="ngnd_branch">Cabang GND (ESP32 Kiri → 0V)</option>
+                                <option value="n5v">5V (Terminal → ESP32)</option>
+                                <option value="ngnd">0V / GND (Terminal → G)</option>
+                                <option value="ngnd_branch">Cabang GND (ESP32 → 0V)</option>
                                 <option value="n3v3">3V3 (ESP32 → V)</option>
                             </select>
                         </div>
@@ -326,8 +326,8 @@
                         <div class="space-y-1">
                             <label for="sel-tr-bend" class="text-xs text-slate-300 block">Gaya Lekukan Jalur Terpilih</label>
                             <select id="sel-tr-bend" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400">
-                                <option value="arc">Melengkung Halus (Arc)</option>
                                 <option value="chamfer">Sudut 45° (Chamfer)</option>
+                                <option value="arc">Melengkung Halus (Arc)</option>
                                 <option value="ortho">Siku 90° (Orthogonal)</option>
                             </select>
                         </div>
@@ -335,9 +335,9 @@
                         <div class="space-y-1">
                             <div class="flex justify-between text-xs">
                                 <label for="inp-bend-radius" class="text-slate-300">Radius Lengkung Global</label>
-                                <span id="val-bend-radius" class="font-mono text-white">2.4 mm</span>
+                                <span id="val-bend-radius" class="font-mono text-white">1.8 mm</span>
                             </div>
-                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="2.4" class="w-full accent-sky-400 cursor-pointer">
+                            <input id="inp-bend-radius" type="range" min="0.5" max="4.5" step="0.1" value="1.8" class="w-full accent-sky-400 cursor-pointer">
                         </div>
                     </div>
                 </div>
@@ -671,7 +671,7 @@
                         </button>
                     </div>
                     <button id="btn-dl-gerber-bundle" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
-                        Download Semua File Gerber (.gbr / .gko / .gto / .drl)
+                        Download Semua File Gerber (.txt / .gbr)
                     </button>
                 </div>
 
@@ -798,15 +798,15 @@
 
             function makeDefaultTraces() {
                 return {
-                    nrx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nap:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    nbm:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    npe:         { width: 1.45, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    n5v:         { width: 1.85, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd:        { width: 2.00, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    ngnd_branch: { width: 1.55, bend: "arc", rotDeg: 0, pivot: "start", power: true,  segs: {} },
-                    n3v3:        { width: 1.30, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} },
-                    ntx:         { width: 1.35, bend: "arc", rotDeg: 0, pivot: "start", power: false, segs: {} }
+                    nrx:         { width: 0.85, bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nap:         { width: 1.0,  bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    nbm:         { width: 1.0,  bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    npe:         { width: 1.0,  bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    n5v:         { width: 1.5,  bend: "chamfer", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd:        { width: 1.7,  bend: "chamfer", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    ngnd_branch: { width: 1.3,  bend: "chamfer", rotDeg: 0, pivot: "start", power: true,  segs: {} },
+                    n3v3:        { width: 0.9,  bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} },
+                    ntx:         { width: 0.8,  bend: "chamfer", rotDeg: 0, pivot: "start", power: false, segs: {} }
                 };
             }
 
@@ -850,7 +850,7 @@
                 padScaleTerm: 1.0,
                 padScaleEsp: 0.85,
                 padScaleRs: 0.85,
-                bendRadius: 2.4,
+                bendRadius: 1.8,
                 brandText: "ALI SMART ENERGY",
                 brandSize: 2.4,
                 brandDx: 0.0,
@@ -930,6 +930,7 @@
             let draggingSeg = null;
             let draggingBrand = null;
 
+            // Data export Gerber terakhir
             let lastGerberExport = {
                 boardW: 122,
                 boardH: 116,
@@ -1266,7 +1267,7 @@
                         continue;
                     }
 
-                    const maxR = Math.min(radius, len1 * 0.42, len2 * 0.42);
+                    const maxR = Math.min(radius, len1 * 0.4, len2 * 0.4);
                     const p1x = curr[0] + (v1x / len1) * maxR;
                     const p1y = curr[1] + (v1y / len1) * maxR;
                     const p2x = curr[0] + (v2x / len2) * maxR;
@@ -1364,6 +1365,7 @@
                     return +(espPinStartY + (idx >= 0 ? idx : 0) * 2.54).toFixed(2);
                 }
 
+                const pinClkY = leftPinY("CLK");
                 const pinRx16Y = leftPinY("16");
                 const pinTx17Y = leftPinY("17");
                 const pinGndLeftY = leftPinY("GND");
@@ -1429,99 +1431,95 @@
                     gDrills.push({ x: mx, y: my, dia: +(mHoleR * 2).toFixed(2) });
                 });
 
-                // Koordinat koridor sesuai gambar referensi:
                 const termBottomEdgeY = baseTermPinY + termH * 0.5;
                 const modTopEdgeY = Math.min(espY, rsY);
                 const topBandSpan = Math.max(20.0, modTopEdgeY - termBottomEdgeY);
 
-                // A+ belok kiri ke sumbu luar kiri RS485 lalu naik ke pin atas A+
-                const xApLeft = +(rsX - 5.2).toFixed(2);
-                const yApDrop = +(termBottomEdgeY + topBandSpan * 0.34).toFixed(2);
+                const yTopAP = +(termBottomEdgeY + topBandSpan * 0.11).toFixed(2);
+                const yTopBM = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
+                const yTopPE = +(termBottomEdgeY + topBandSpan * 0.33).toFixed(2);
+                const yTop0V = +(termBottomEdgeY + topBandSpan * 0.54).toFixed(2);
+                const yTop5V = +(termBottomEdgeY + topBandSpan * 0.66).toFixed(2);
+                const yTop17 = +(termBottomEdgeY + topBandSpan * 0.78).toFixed(2);
+                const yTopR16 = +(termBottomEdgeY + topBandSpan * 0.90).toFixed(2);
 
-                // B- dan PE turun melengkung ke pin atas B- dan PE
-                const yBmDrop = +(termBottomEdgeY + topBandSpan * 0.56).toFixed(2);
-                const yPeDrop = +(termBottomEdgeY + topBandSpan * 0.42).toFixed(2);
+                const xMid17 = +(espLeftPinX + 6.5).toFixed(2);
+                const xMid0V = +(espLeftPinX + 17.5).toFixed(2);
+                const yAboveClk = +(pinClkY - 2.2).toFixed(2);
 
-                // R (pin bawah RS485) naik ke area atas, belok kanan masuk ke pin 16 ESP32
-                const yRxTop = +(termBottomEdgeY + topBandSpan * 0.22).toFixed(2);
-                const xRxTurn = +(espLeftPinX - 6.5).toFixed(2);
+                const gapLeft = rsX + rsW;
+                const gapRight = espX;
+                const gapWidth = Math.max(4.0, gapRight - gapLeft);
+                const xCorridorR16 = +(gapLeft + gapWidth * 0.42).toFixed(2);
+                const xSide17 = +(gapLeft + gapWidth * 0.78).toFixed(2);
+                const rsMidBottomX = +((ttlTX + ttlRX) * 0.5).toFixed(2);
 
-                // T (pin 17 ESP32) belok kiri lalu turun ke pin bawah T modul RS485
-                const xTxLeft = +(espLeftPinX - 4.2).toFixed(2);
-                const yTxLow = +(espY + espH + 3.2).toFixed(2);
-                const xTxMid = +((ttlTX + xTxLeft) * 0.5).toFixed(2);
+                const xRight3V3 = +(espRightPinX + 3.0).toFixed(2);
+                const xRight5V  = +(espRightPinX + 6.0).toFixed(2);
 
-                // 0V turun ke bawah lalu belok kiri menuju pin bawah G modul RS485, dan bercabang ke pin GND kiri ESP32
                 const modMaxBotY = Math.max(espY + espH, rsY + rsH);
-                const yBot0V = +(modMaxBotY + 6.2).toFixed(2);
-                const yBot3V3 = +(modMaxBotY + 8.8).toFixed(2);
-                const xGndBusLeft = +(ttlGX - 4.2).toFixed(2);
-                const xGndLeftPin = +(espLeftPinX - 2.6).toFixed(2);
-
-                // 5V turun ke bawah lalu naik di sisi kanan luar ESP32 menuju pin 5V kanan ESP32
-                const xRightBus = +(espRightPinX + 4.2).toFixed(2);
+                const botFloorY = Math.min(h - 9.6, modMaxBotY + 1.5);
+                const yBot0V  = +(botFloorY + 4.4).toFixed(2);
+                const yBot3V3 = +(botFloorY + 7.2).toFixed(2);
 
                 const baseTracePts = {
+                    nrx: [
+                        [ttlRX, rsBotPinY],
+                        [ttlRX, yTopR16],
+                        [xCorridorR16, yTopR16],
+                        [xCorridorR16, pinRx16Y],
+                        [espLeftPinX, pinRx16Y]
+                    ],
                     nap: [
                         [termPos.tdp.x, termPos.tdp.y],
-                        [termPos.tdp.x, yApDrop],
-                        [xApLeft, yApDrop],
-                        [xApLeft, rsTopPinY - 2.2],
-                        [rsApX, rsTopPinY - 2.2],
+                        [termPos.tdp.x, yTopAP],
+                        [rsApX, yTopAP],
                         [rsApX, rsTopPinY]
                     ],
                     nbm: [
                         [termPos.tdm.x, termPos.tdm.y],
-                        [termPos.tdm.x, yBmDrop],
-                        [rsBmX, yBmDrop],
+                        [termPos.tdm.x, yTopBM],
+                        [rsBmX, yTopBM],
                         [rsBmX, rsTopPinY]
                     ],
                     npe: [
                         [termPos.tgnd.x, termPos.tgnd.y],
-                        [termPos.tgnd.x, yPeDrop],
-                        [rsPeX, yPeDrop],
+                        [termPos.tgnd.x, yTopPE],
+                        [rsPeX, yTopPE],
                         [rsPeX, rsTopPinY]
                     ],
-                    nrx: [
-                        [ttlRX, rsBotPinY],
-                        [ttlRX, yRxTop],
-                        [xRxTurn, yRxTop],
-                        [xRxTurn, pinRx16Y],
-                        [espLeftPinX, pinRx16Y]
-                    ],
-                    ntx: [
-                        [espLeftPinX, pinTx17Y],
-                        [xTxLeft, pinTx17Y],
-                        [xTxLeft, yTxLow],
-                        [xTxMid, yTxLow],
-                        [xTxMid, rsBotPinY + 3.2],
-                        [ttlTX, rsBotPinY + 3.2],
-                        [ttlTX, rsBotPinY]
+                    n5v: [
+                        [termPos.t5v.x, termPos.t5v.y],
+                        [termPos.t5v.x, yTop5V],
+                        [xRight5V, yTop5V],
+                        [xRight5V, pin5vY],
+                        [espRightPinX, pin5vY]
                     ],
                     ngnd: [
                         [termPos.t0v.x, termPos.t0v.y],
-                        [termPos.t0v.x, yBot0V],
-                        [xGndBusLeft, yBot0V],
-                        [xGndBusLeft, rsBotPinY + 5.2],
-                        [ttlGX, rsBotPinY + 5.2],
+                        [termPos.t0v.x, yTop0V],
+                        [xMid0V, yTop0V],
+                        [xMid0V, yBot0V],
+                        [ttlGX, yBot0V],
                         [ttlGX, rsBotPinY]
                     ],
                     ngnd_branch: [
                         [espLeftPinX, pinGndLeftY],
-                        [xGndLeftPin, pinGndLeftY],
-                        [xGndLeftPin, yBot0V]
+                        [xMid0V, pinGndLeftY]
                     ],
-                    n5v: [
-                        [termPos.t5v.x, termPos.t5v.y],
-                        [termPos.t5v.x, yBot0V + 1.4],
-                        [xRightBus, yBot0V + 1.4],
-                        [xRightBus, pin5vY],
-                        [espRightPinX, pin5vY]
+                    ntx: [
+                        [espLeftPinX, pinTx17Y],
+                        [xMid17, pinTx17Y],
+                        [xMid17, yAboveClk],
+                        [xSide17, yAboveClk],
+                        [xSide17, yTop17],
+                        [rsMidBottomX, yTop17],
+                        [ttlTX, rsBotPinY]
                     ],
                     n3v3: [
                         [espRightPinX, pin3v3Y],
-                        [espRightPinX + 2.4, pin3v3Y],
-                        [espRightPinX + 2.4, yBot3V3],
+                        [xRight3V3, pin3v3Y],
+                        [xRight3V3, yBot3V3],
                         [ttlVX, yBot3V3],
                         [ttlVX, rsBotPinY]
                     ]
@@ -1651,6 +1649,7 @@
                     }, silkLayer).textContent = pName;
                 });
 
+                // Teks ALI SMART ENERGY (tidak memakai no-print agar tetap tampil saat cetak & export)
                 const brandTextVal = state.brandText || "ALI SMART ENERGY";
                 const brandX = +(2.6 + state.brandDx).toFixed(2);
                 const brandY = +(h * 0.5 + state.brandDy).toFixed(2);
@@ -1671,6 +1670,7 @@
                 }, silkLayer);
                 brandEl.textContent = brandTextVal;
 
+                // Konversi vektor stroke sederhana untuk silkscreen Gerber
                 const approxLen = Math.max(8, brandTextVal.length * state.brandSize * 0.42);
                 const pA = rotatePointAround([-approxLen * 0.5, 0], [0, 0], brandRotTotal);
                 const pB = rotatePointAround([approxLen * 0.5, 0], [0, 0], brandRotTotal);
@@ -1694,6 +1694,7 @@
                     };
                 });
 
+                // Fungsi addPad fleksibel: skala pad bisa diperkecil lebih jauh sambil menjaga lubang bor aman (minHoleR)
                 function addPad(px, py, rOut, rIn, color, groupScale, minHoleR) {
                     const floorR = typeof minHoleR === "number" ? minHoleR : Math.max(0.45, (state.minHoleDia || 0.90) * 0.5);
                     const rawHoleR = rIn * Math.min(1.25, Math.max(0.55, groupScale));
@@ -1712,16 +1713,19 @@
 
                 const minHoleRadius = Math.max(0.45, (Number(state.minHoleDia) || 0.90) * 0.5);
 
+                // 1. Terminal (standar lubang Ø1.30 mm -> rIn = 0.65 mm, pad dasar Ø3.10 mm -> rOut = 1.55 mm)
                 addPad(termPos.t0v.x, termPos.t0v.y, 1.55, 0.65, "#38bdf8", state.padScaleTerm, minHoleRadius);
                 addPad(termPos.t5v.x, termPos.t5v.y, 1.55, 0.65, "#fbbf24", state.padScaleTerm, minHoleRadius);
                 [termPos.tdp, termPos.tdm, termPos.tgnd].forEach(tp => addPad(tp.x, tp.y, 1.55, 0.65, "#4ade80", state.padScaleTerm, minHoleRadius));
 
+                // 2. ESP32 (pitch 2.54 mm, dasar rOut = 0.90 mm -> Ø1.80 mm at 100%, lubang Ø0.90 mm -> rIn = 0.45 mm)
                 for (let i = 0; i < 19; i++) {
                     const py = +(espPinStartY + i * 2.54).toFixed(2);
                     addPad(espLeftPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp, minHoleRadius);
                     addPad(espRightPinX, py, 0.90, 0.45, "#eab308", state.padScaleEsp, minHoleRadius);
                 }
 
+                // 3. TTL to RS485 (sisi atas lebih lebar rIn = 0.62 mm / Ø1.24 mm, sisi bawah header rIn = 0.45 mm / Ø0.90 mm)
                 [rsApX, rsBmX, rsPeX].forEach(px => addPad(px, rsTopPinY, 1.30, 0.62, "#a855f7", state.padScaleRs, minHoleRadius));
                 [ttlVX, ttlTX, ttlRX, ttlGX].forEach(px => addPad(px, rsBotPinY, 0.95, 0.45, "#eab308", state.padScaleRs, minHoleRadius));
 
@@ -2165,7 +2169,7 @@
                 showToast("Semua jalur tembaga berhasil direset.");
             });
             document.getElementById("inp-bend-radius").addEventListener("input", e => {
-                state.bendRadius = parseFloat(e.target.value) || 2.4;
+                state.bendRadius = parseFloat(e.target.value) || 1.8;
                 syncControls();
                 renderPCB();
             });
@@ -2210,6 +2214,7 @@
                 showToast("Semua parameter dikembalikan ke default.");
             });
 
+            // Fitur Simpan / Muat Projek di Aplikasi
             function getSavedList() {
                 try {
                     const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -2348,6 +2353,15 @@
                 e.target.value = "";
             });
 
+            // Pembuat File Gerber RS-274X & Excellon Drill (mm, format 2.4 -> kalikan 10000)
+            function fmtGerberCoord(mm) {
+                // Konversi ke format 2.4 mm (1 mm = 10000 unit, koordinat Y dibalik agar origin kiri-bawah standar Gerber)
+                const h = lastGerberExport.boardH || 116;
+                const gx = Math.round(Number(mm) * 10000);
+                const gy = Math.round((h - Number(mm)) * 10000);
+                return { gx, gy };
+            }
+
             function fmtGerberX(mm) {
                 return Math.round(Number(mm) * 10000);
             }
@@ -2366,6 +2380,7 @@
                     "%LPD*%"
                 ].join("\n");
 
+                // 1. Copper (.gbr)
                 const copperApMap = new Map();
                 let nextAp = 10;
                 function getCopperAp(diaMm) {
@@ -2395,6 +2410,7 @@
 
                 const copperGerber = `${header}\n${copperDefs}\n${copperBody.join("\n")}\nM02*\n`;
 
+                // 2. Outline (.gko)
                 const outlineLines = [`%ADD10C,0.20*%`, `D10*`];
                 exp.outlineLines.forEach(ln => {
                     outlineLines.push(`X${fmtGerberX(ln.x1)}Y${fmtGerberY(ln.y1)}D02*`);
@@ -2402,6 +2418,7 @@
                 });
                 const outlineGerber = `${header}\n${outlineLines.join("\n")}\nM02*\n`;
 
+                // 3. Silkscreen (.gto) termasuk penanda ALI SMART ENERGY
                 const silkLines = [
                     `%ADD10C,0.20*%`,
                     `%ADD11C,0.35*%`,
@@ -2419,6 +2436,7 @@
                 });
                 const silkGerber = `${header}\n${silkLines.join("\n")}\nM02*\n`;
 
+                // 4. Excellon Drill (.drl)
                 const drillGroups = new Map();
                 let tIdx = 1;
                 exp.drills.forEach(d => {
